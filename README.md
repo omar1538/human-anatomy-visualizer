@@ -95,7 +95,8 @@ human-anatomy-visualizer/
 │   │   │   ├── scene.mjs        Scene, camera, lights, framing the model on screen
 │   │   │   ├── controls.mjs     Orbit, zoom and pan (mouse and touch)
 │   │   │   ├── camera.mjs       Fly-to: framing a structure and the smooth camera move
-│   │   │   ├── loader.mjs       Loads heart.glb and organs.json
+│   │   │   ├── loader.mjs       Loads a GLB and organs.json
+│   │   │   ├── catalogue.mjs    The organs the app can show; loads each one once, when asked
 │   │   │   ├── layers.mjs       Layers (the 5 groups) and isolate mode
 │   │   │   ├── picking.mjs      Click or tap to select a structure, highlight
 │   │   │   ├── slicing.mjs      Cutting plane with a filled cross-section

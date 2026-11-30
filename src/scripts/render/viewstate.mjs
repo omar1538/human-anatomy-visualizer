@@ -19,6 +19,7 @@ const isVector = (v) => Array.isArray(v) && v.length === 3 && v.every(Number.isF
  * @param {{ axis: string, position: number, flip: boolean } | null} parts.slice
  * @param {boolean} parts.xray
  * @param {string | null} [parts.isolated] id of the isolated organ or group
+ * @param {string | null} [parts.organ] id of the organ on screen (getModelId)
  */
 export function captureViewState({
   camera,
@@ -28,10 +29,12 @@ export function captureViewState({
   slice,
   xray,
   isolated = null,
+  organ = null,
 }) {
   const vector = (v) => [round(v.x), round(v.y), round(v.z)];
   return {
     v: VIEW_STATE_VERSION,
+    organ: organ ?? null,
     camera: { position: vector(camera.position), target: vector(camera.target) },
     selection: selection ?? null,
     hidden: systems.filter((s) => !isSystemVisible(s)),
@@ -60,6 +63,8 @@ export function parseViewState(input) {
   if (state.v !== undefined && state.v !== VIEW_STATE_VERSION) return null; // a future format
 
   const clean = {};
+  // Only a valid id is kept: null or a missing organ means "the organ already on screen".
+  if (typeof state.organ === 'string' && ID.test(state.organ)) clean.organ = state.organ;
   const cam = state.camera;
   if (cam && isVector(cam.position) && isVector(cam.target)) {
     clean.camera = { position: [...cam.position], target: [...cam.target] };

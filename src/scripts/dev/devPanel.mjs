@@ -1,5 +1,6 @@
 // Developer panel to exercise the viewer API: backend, raw ids, test controls.
 // Shown only with ?dev in the URL; users get the real interface in scripts/ui/.
+import { createPlaceholderBody } from '../render/placeholder.mjs';
 
 /** @param {Awaited<ReturnType<typeof import('../render/index.mjs').createViewer>>} viewer */
 export function mountDevPanel(viewer) {
@@ -13,7 +14,17 @@ export function mountDevPanel(viewer) {
   backend.style.fontWeight = '600';
   panel.append(backend);
 
-  viewer.systems().forEach((system) => {
+  panel.append(createOrganSection(viewer));
+
+  // The layers depend on the organ: rebuilt after every organ switch.
+  const layers = document.createElement('div');
+  layers.id = 'layers';
+  panel.append(layers);
+  const showLayers = () => layers.replaceChildren(...viewer.systems().map(layerRow));
+  showLayers();
+  viewer.onModelChange(showLayers);
+
+  function layerRow(system) {
     const label = document.createElement('label');
     label.style.cssText = 'display:block;margin-top:6px;cursor:pointer';
     const box = document.createElement('input');
@@ -31,8 +42,8 @@ export function mountDevPanel(viewer) {
       viewer.select(system);
     });
     label.append(box, ` ${system}`, pick);
-    panel.append(label);
-  });
+    return label;
+  }
 
   const selected = document.createElement('div');
   selected.id = 'selected';
@@ -54,6 +65,44 @@ export function mountDevPanel(viewer) {
   });
 
   document.body.append(panel);
+}
+
+// Switches the organ on screen: the organs of organs.json, plus the stand-in body for testing.
+function createOrganSection(viewer) {
+  const section = document.createElement('div');
+  section.style.marginTop = '8px';
+  const select = document.createElement('select');
+  select.id = 'organ';
+  const options = [...viewer.organs().map((o) => [o.id, o.name.en]), ['', 'Placeholder body']];
+  for (const [value, text] of options) {
+    const option = document.createElement('option');
+    option.value = value;
+    option.textContent = `Organ: ${text}`;
+    select.append(option);
+  }
+  select.value = viewer.getModelId() ?? '';
+  const status = document.createElement('div');
+  status.style.fontSize = '12px';
+
+  let placeholder = null; // made once, then reused like a cached organ
+  select.addEventListener('change', async () => {
+    if (!select.value) {
+      placeholder ??= createPlaceholderBody();
+      viewer.setModel(placeholder);
+      return;
+    }
+    status.textContent = 'Loading…';
+    const shown = await viewer.showOrgan(select.value, {
+      onProgress: (r) => (status.textContent = `Loading… ${Math.round(r * 100)} %`),
+    });
+    status.textContent = shown ? '' : `Could not show "${select.value}"`;
+    if (!shown) select.value = viewer.getModelId() ?? '';
+  });
+  // Keep the menu right when the organ changes some other way (a link, the console).
+  viewer.onModelChange((id) => (select.value = id ?? ''));
+
+  section.append(select, status);
+  return section;
 }
 
 // Cuts the model with a plane to show the inside (for example the chambers of the heart).
@@ -103,6 +152,11 @@ function createSliceSection(viewer) {
     });
   }
   axis.addEventListener('change', apply);
+  // A new organ starts without a cut: show that in the menu.
+  viewer.onModelChange(() => {
+    axis.value = '';
+    apply();
+  });
   position.addEventListener('input', apply);
   flip.addEventListener('change', apply);
   apply();

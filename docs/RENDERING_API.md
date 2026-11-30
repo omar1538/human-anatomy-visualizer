@@ -13,6 +13,7 @@ const viewer = await createViewer({ container, model, meta });
 | `container` | HTML element that will hold the canvas                                                      |
 | `model`     | Root `Object3D` (a loaded GLB scene, see `loadGLB`)                                         |
 | `meta`      | Optional `organs.json` indexed by id (see `loadOrganIndex`), used for layers and Learn mode |
+| `modelId`   | Optional id of the organ in `model` (for example `'heart'`), returned by `getModelId()`     |
 
 ## Viewer methods
 
@@ -75,6 +76,30 @@ each other. The shader is explained in [`SHADERS.md`](SHADERS.md).
   a layer never undoes the isolation. `isSystemVisible` reports the layer switch only.
 - There is no button yet: Track C adds it to the toolbar.
 
+## Organs (one at a time)
+
+The viewer shows one organ at a time and can switch to another one. The organs follow the
+[data contract v2.0 draft](DATA_CONTRACT.md): one GLB per organ, `assets/models/<id>.glb`, and one
+`organs.json` record per organ, recognised by `"organ"` equal to its own `"id"`.
+
+| Member                                       | Description                                                                                        |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `viewer.organs()`                            | The organs the app can show: `[{ id, name: { en, fr } }]`. With `organs.json` v1.0: the heart only |
+| `await viewer.showOrgan(id, { onProgress })` | Show an organ of that list. Downloaded the first time, then kept: showing it again is instant      |
+| `viewer.getModelId()`                        | Id of the organ on screen, or `null` (placeholder, or a model opened with `?model=`)               |
+| `viewer.onModelChange((id) => ...)`          | Called after every switch. Returns an unsubscribe function                                         |
+| `viewer.setModel(object, meta, { id })`      | Show a model that is already loaded (for example the placeholder). Returns `false` during AR       |
+
+- `showOrgan` returns a promise: `true` once the organ is on screen (or already was), `false` for
+  an invalid id, a failed download (logged), during AR, or when another organ was asked for meanwhile
+  (the latest request wins). `onProgress` gets the download progress from 0 to 1.
+- A switch clears the selection, isolation and cut, keeps x-ray mode, and frames the new organ.
+- **The layers change with the organ.** A layers panel must rebuild itself in `onModelChange`
+  (the developer panel does; the toolbar's Layers menu does not yet: Track C).
+- Opened organs work offline afterwards: the service worker keeps every model it has served.
+- `?organ=<id>` in the address opens that organ first (default `heart`). The developer panel
+  (`?dev`) has an organ menu, with the placeholder body to test a switch while only the heart exists.
+
 ## Frame rate
 
 `await viewer.measureFps({ seconds: 10 })` draws every frame for that time and returns
@@ -108,6 +133,7 @@ The object looks like this (version 1):
 ```json
 {
   "v": 1,
+  "organ": "heart",
   "camera": { "position": [0.012, 0.03, 0.31], "target": [0.0, 0.01, 0.0] },
   "selection": "left_ventricle",
   "hidden": ["cardiac_veins"],
@@ -120,9 +146,12 @@ The object looks like this (version 1):
 - Coordinates are rounded to 0.1 mm, so the JSON stays short enough for a link (Track C chooses
   the URL format, for example `?view=` + `encodeURIComponent(JSON.stringify(state))`).
 - `setViewState` checks everything, because a link can contain anything: invalid parts are
-  ignored, and missing parts leave that part of the view as it is. `selection: null` clears the
-  selection, `slice: null` removes the cut, `isolated: null` shows everything again. A state from a future version (`v` other than 1) is
-  refused (`false`).
+  ignored, and missing parts leave that part of the view as it is.
+- `organ` is the organ on screen. `setViewState` refuses (`false`) a state for another organ: open
+  the link with `if (state.organ) await viewer.showOrgan(state.organ);` then `viewer.setViewState(state)`.
+  A state without `organ` (or `null`) applies to the organ on screen.
+- `selection: null` clears the selection, `slice: null` removes the cut, `isolated: null` shows
+  everything again. A state from a future version (`v` other than 1) is refused (`false`).
 
 ## Augmented reality (WebXR)
 
@@ -193,4 +222,4 @@ The app follows `docs/DATA_CONTRACT.md`:
 
 AR gestures to move, rotate and scale, and choosing an organ inside AR (waiting for the decision on
 AR with WebGPU), labels in AR (week 5). These method names are proposals until
-they ship. (Lazy loading per system does not apply while the app has a single model, `heart.glb`.)
+they ship.

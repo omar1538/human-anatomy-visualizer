@@ -1,6 +1,7 @@
 // Application entry point.
 import { createViewer } from './render/index.mjs';
 import { loadGLB, loadOrganIndex } from './render/loader.mjs';
+import { isOrganId, organModelUrl } from './render/catalogue.mjs';
 import { createPlaceholderBody } from './render/placeholder.mjs';
 import { mountDevPanel } from './dev/devPanel.mjs';
 import { registerServiceWorker } from './pwa/register.mjs';
@@ -13,28 +14,36 @@ registerServiceWorker();
 
 const container = document.getElementById('viewer');
 
-// The heart model and its metadata follow docs/DATA_CONTRACT.md (Track B).
-// ?model=<url> loads another GLB, and ?model=placeholder shows the stand-in body.
-const DEFAULT_MODEL = 'assets/models/heart.glb';
+// The models and their metadata follow docs/DATA_CONTRACT.md (Track B). The heart opens first;
+// ?organ=<id> opens another organ of the catalogue (assets/models/<id>.glb).
+// ?model=<url> loads any GLB, and ?model=placeholder shows the stand-in body.
+const DEFAULT_ORGAN = 'heart';
 const ORGANS_URL = 'assets/data/organs.json';
 
-async function loadModel(url) {
-  if (url === 'placeholder') return createPlaceholderBody();
+/** @returns {Promise<{ model: object, id: string | null }>} id null: not an organ of the catalogue */
+async function loadModel(url, id) {
+  if (url === 'placeholder') return { model: createPlaceholderBody(), id: null };
   try {
-    return await loadGLB(url);
+    return { model: await loadGLB(url), id };
   } catch (error) {
     console.error(`Model ${url} could not be loaded, showing the placeholder body:`, error);
-    return createPlaceholderBody();
+    return { model: createPlaceholderBody(), id: null };
   }
 }
 
 const params = new URLSearchParams(location.search);
-const modelUrl = params.get('model') ?? DEFAULT_MODEL;
-const [model, meta] = await Promise.all([loadModel(modelUrl), loadOrganIndex(ORGANS_URL)]);
+const askedOrgan = params.get('organ');
+const organId = isOrganId(askedOrgan) ? askedOrgan : DEFAULT_ORGAN;
+const [first, meta] = await Promise.all([
+  params.has('model')
+    ? loadModel(params.get('model'), null)
+    : loadModel(organModelUrl(organId), organId),
+  loadOrganIndex(ORGANS_URL),
+]);
 
 let viewer;
 try {
-  viewer = await createViewer({ container, model, meta });
+  viewer = await createViewer({ container, model: first.model, meta, modelId: first.id });
 } catch (error) {
   // WebGPU only: without it there is no viewer, so explain why instead of a blank page.
   if (error?.name !== 'WebGPUUnavailableError') throw error;

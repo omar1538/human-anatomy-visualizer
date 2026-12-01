@@ -4,7 +4,13 @@ import { test, describe, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three/webgpu';
 import { createPicker } from '../render/picking.mjs';
-import { buildPlacement, createAR, isARSupported } from '../render/xr.mjs';
+import {
+  buildPlacement,
+  createAR,
+  isARSupported,
+  MAX_AR_SCALE,
+  MIN_AR_SCALE,
+} from '../render/xr.mjs';
 import { loadOrganIndex } from '../render/loader.mjs';
 
 const highlighted = (mesh) => mesh.material.emissive.getHex() !== 0;
@@ -392,5 +398,177 @@ describe('organs.json loading', () => {
       globalThis.fetch = fetchBefore;
       console.warn = warn;
     }
+  });
+});
+
+describe('AR interaction', () => {
+  /** A fake AR session with an overlay that receives pointer events. */
+  async function startSession() {
+    class Session extends EventTarget {
+      async requestReferenceSpace() {
+        return {};
+      }
+      async requestHitTestSource() {
+        throw new Error('no hit test');
+      }
+      async end() {
+        this.dispatchEvent(new Event('end'));
+      }
+    }
+    class Overlay extends EventTarget {
+      style = { touchAction: 'auto' };
+    }
+    let session;
+    const navigatorBefore = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+    Object.defineProperty(globalThis, 'navigator', {
+      value: { xr: { requestSession: async () => (session = new Session()) } },
+      configurable: true,
+      writable: true,
+    });
+    const warn = console.warn;
+    console.warn = () => {};
+    const t = heartTree();
+    const scene = new THREE.Scene();
+    scene.add(t.heart);
+    const xrCamera = new THREE.PerspectiveCamera();
+    xrCamera.matrixWorld.makeTranslation(0, 1.5, 0); // the phone, 1.5 m up, looking along -Z
+    const renderer = {
+      xr: {
+        setReferenceSpaceType() {},
+        async setSession() {},
+        getCamera: () => xrCamera,
+        getReferenceSpace: () => ({}),
+      },
+    };
+    const picker = createPicker({
+      camera: new THREE.PerspectiveCamera(),
+      domElement: fakeDom(),
+      root: t.heart,
+      onChange() {},
+    });
+    const ar = createAR({
+      renderer,
+      scene,
+      camera: new THREE.PerspectiveCamera(),
+      model: t.heart,
+      picker,
+      onChange() {},
+    });
+    const overlay = new Overlay();
+    await ar.enter({ overlay });
+    const pointer = (type, id, x, y) =>
+      overlay.dispatchEvent(
+        Object.assign(new Event(type), { pointerId: id, clientX: x, clientY: y }),
+      );
+    const select = () => session.dispatchEvent(new Event('select')); // what WebXR sends on a touch
+    const tap = (x = 50, y = 50) => {
+      pointer('pointerdown', 1, x, y);
+      pointer('pointerup', 1, x, y);
+      select();
+    };
+    const placedMeshes = () => {
+      const names = [];
+      ar.placedObject()?.traverse((o) => o.isMesh && names.push(o.name));
+      return names.sort();
+    };
+    const restore = async () => {
+      await session?.end();
+      console.warn = warn;
+      if (navigatorBefore) Object.defineProperty(globalThis, 'navigator', navigatorBefore);
+      else delete globalThis.navigator;
+    };
+    return { t, ar, picker, overlay, pointer, select, tap, placedMeshes, xrCamera, restore };
+  }
+
+  test('a one-finger drag turns the placed organ, and its end does not move it', async () => {
+    const s = await startSession();
+    try {
+      s.tap();
+      const object = s.ar.placedObject();
+      const position = object.position.clone();
+      const angle = object.rotation.y;
+      s.pointer('pointerdown', 1, 100, 100);
+      s.pointer('pointermove', 1, 140, 100);
+      s.pointer('pointermove', 1, 300, 100);
+      s.pointer('pointerup', 1, 300, 100);
+      s.xrCamera.matrixWorld.makeTranslation(2, 1.5, 0); // the phone moved meanwhile
+      s.select(); // WebXR's select for the touch that was a drag: must not move the organ
+      assert.ok(object.rotation.y > angle, 'turned to the right');
+      assert.ok(object.position.equals(position), 'not moved by the drag');
+    } finally {
+      await s.restore();
+    }
+  });
+
+  test('a pinch resizes the placed organ, within the limits', async () => {
+    const s = await startSession();
+    try {
+      s.tap();
+      const object = s.ar.placedObject();
+      s.pointer('pointerdown', 1, 100, 100);
+      s.pointer('pointerdown', 2, 200, 100);
+      s.pointer('pointermove', 2, 300, 100); // distance 100 -> 200
+      assert.ok(Math.abs(object.scale.x - 2) < 1e-9, `twice the size, got ${object.scale.x}`);
+      s.pointer('pointermove', 2, 100000, 100); // far beyond the limit
+      assert.equal(object.scale.x, MAX_AR_SCALE);
+      s.pointer('pointermove', 2, 100.001, 100); // fingers almost together
+      assert.equal(object.scale.x, MIN_AR_SCALE);
+      s.pointer('pointerup', 2, 0, 0);
+      s.pointer('pointerup', 1, 0, 0);
+    } finally {
+      await s.restore();
+    }
+  });
+
+  test('a tap after turning moves the organ but keeps the angle the user chose', async () => {
+    const s = await startSession();
+    try {
+      s.tap();
+      const object = s.ar.placedObject();
+      s.pointer('pointerdown', 1, 100, 100);
+      s.pointer('pointermove', 1, 200, 100);
+      s.pointer('pointerup', 1, 200, 100);
+      const angle = object.rotation.y;
+      const before = object.position.clone();
+      s.xrCamera.matrixWorld.makeTranslation(1, 1.5, 0);
+      s.tap();
+      assert.equal(s.ar.placedObject(), object, 'same copy, not rebuilt');
+      assert.ok(!object.position.equals(before), 'moved');
+      assert.equal(object.rotation.y, angle, 'angle kept');
+    } finally {
+      await s.restore();
+    }
+  });
+
+  test('choosing another structure during AR swaps the placed copy in place', async () => {
+    const s = await startSession();
+    try {
+      s.picker.selectById('valves');
+      s.ar.selectionChanged(); // before the first tap: nothing is placed yet
+      assert.equal(s.ar.placedObject(), null);
+      s.tap();
+      assert.deepEqual(s.placedMeshes(), ['mitral_valve']);
+      const old = s.ar.placedObject();
+      old.rotation.y = 1.25;
+      old.scale.setScalar(1.5);
+      s.picker.selectById('chambers');
+      s.ar.selectionChanged();
+      const now = s.ar.placedObject();
+      assert.notEqual(now, old);
+      assert.deepEqual(s.placedMeshes(), ['left_ventricle', 'right_ventricle']);
+      assert.ok(now.position.equals(old.position), 'same place');
+      assert.ok(Math.abs(now.rotation.y - 1.25) < 1e-9, 'same angle');
+      assert.equal(now.scale.x, 1.5, 'same size');
+      assert.equal(old.parent, null, 'the old copy is removed');
+    } finally {
+      await s.restore();
+    }
+  });
+
+  test('the overlay gets touch-action: none during the session only', async () => {
+    const s = await startSession();
+    assert.equal(s.overlay.style.touchAction, 'none');
+    await s.restore();
+    assert.equal(s.overlay.style.touchAction, 'auto');
   });
 });

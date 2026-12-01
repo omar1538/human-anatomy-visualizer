@@ -171,6 +171,16 @@ AR is the core of the product. Select an organ on the phone, enter AR, then tap 
 - A tap places the selection (an organ, or a whole group such as all valves), or the whole model if
   nothing is selected. It keeps its real colours, without the selection highlight. Another tap moves it.
   With no surface detected, it floats 0.8 m in front of the phone.
+- **Gestures** (only with an `overlay`, which receives the touches): drag one finger sideways to
+  turn the placed organ, pinch two fingers to resize it (from 0.25× to 4× the placed size: 10 cm to
+  1.6 m by default), twist two fingers to turn it too. The end of a drag or pinch does not move the
+  organ; a tap still does, and keeps the angle the user chose. The overlay gets
+  `touch-action: none` during the session.
+- **Choosing what is placed, inside AR:** call `viewer.select(id)` (for example from a menu in the
+  overlay, with `preventDefault()` on its `beforexrselect`). The placed copy is replaced by the new
+  selection at the same place, angle and size; `select(null)` places the whole organ. The developer
+  panel's AR overlay has such a menu (whole organ, its groups, the structure selected before).
+  Switching to another organ (`showOrgan`) is not possible during AR.
 - AR runs through WebGPU, so it is only offered where the browser provides the WebXR/WebGPU binding (`XRGPUBinding`) and the session gets the `webgpu` feature. Most phones do not have it yet; there `viewer.arSupported` is `false`.
 
 ### Testing AR in a desktop browser
@@ -220,6 +230,4 @@ The app follows `docs/DATA_CONTRACT.md`:
 
 ## Coming in later weeks
 
-AR gestures to move, rotate and scale, and choosing an organ inside AR (waiting for the decision on
-AR with WebGPU), labels in AR (week 5). These method names are proposals until
-they ship.
+Labels in AR (week 5).

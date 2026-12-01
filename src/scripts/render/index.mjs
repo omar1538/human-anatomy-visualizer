@@ -97,6 +97,8 @@ export async function createViewer({
     accept: (hit) => slicer.keeps(hit.point),
     onChange: (id, mesh) => {
       needsRender = true;
+      // Choosing another structure during AR swaps the organ already placed in the room.
+      if (ar.isActive()) ar.selectionChanged();
       listeners.forEach((cb) => cb(id, mesh));
     },
   });

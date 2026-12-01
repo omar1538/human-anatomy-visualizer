@@ -180,14 +180,37 @@ function createARSection(viewer) {
   overlay.style.cssText =
     'display:none;position:fixed;top:0;left:0;z-index:2147483647;padding:12px;font-size:16px;text-shadow:0 1px 2px #000';
   const hint = document.createElement('div');
-  hint.textContent = 'Point at a surface and tap to place. Tap again to move.';
+  hint.textContent =
+    'Point at a surface and tap to place. Tap again to move. Drag to turn, pinch to resize.';
+
+  // Choose what is placed without leaving AR: the whole organ, one of its groups, or the
+  // structure that was selected before entering AR.
+  const choice = document.createElement('select');
+  choice.id = 'ar-choice';
+  choice.style.cssText = 'display:block;margin-top:10px;font-size:16px';
+  const fillChoice = (selected) => {
+    const ids = viewer.systems();
+    if (selected && !ids.includes(selected)) ids.unshift(selected);
+    const entries = [['', 'Whole organ'], ...ids.map((id) => [id, id])];
+    choice.replaceChildren(
+      ...entries.map(([value, text]) => {
+        const option = document.createElement('option');
+        option.value = value;
+        option.textContent = `Place: ${text}`;
+        return option;
+      }),
+    );
+  };
+  choice.addEventListener('beforexrselect', (e) => e.preventDefault());
+  choice.addEventListener('change', () => viewer.select(choice.value || null));
+
   const exit = document.createElement('button');
   exit.textContent = 'Exit AR';
   exit.style.marginTop = '10px';
   // Without this, tapping the button would also place the organ.
   exit.addEventListener('beforexrselect', (e) => e.preventDefault());
   exit.addEventListener('click', () => viewer.exitAR());
-  overlay.append(hint, exit);
+  overlay.append(hint, choice, exit);
   document.body.append(overlay);
 
   const enter = document.createElement('button');
@@ -202,6 +225,10 @@ function createARSection(viewer) {
   });
   viewer.onARChange((active) => {
     overlay.style.display = active ? 'block' : 'none';
+    if (!active) return;
+    const selected = viewer.getViewState().selection;
+    fillChoice(selected); // the groups of the organ on screen now
+    choice.value = selected ?? '';
   });
   section.append(enter, status);
   return section;

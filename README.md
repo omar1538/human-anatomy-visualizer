@@ -35,8 +35,8 @@ Add `?dev` to the address to see the active renderer (`Renderer: WebGPU`).
 | -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **3D viewer on WebGPU** (no WebGL 2 fallback), mouse and touch controls                                              | Done: runs on WebGPU in Edge on a laptop GPU; phones pending                                                                                        |
 | **Place an organ, a group or the whole heart in your room** with WebXR, on a detected surface or floating in the air | Written; now needs WebXR through WebGPU (`XRGPUBinding`), which most phone browsers do not have yet                                                 |
-| **Move, rotate and scale** the placed organ with gestures                                                            | Planned                                                                                                                                             |
-| **Choose organs and see labels inside AR**                                                                           | Planned                                                                                                                                             |
+| **Move, rotate and scale** the placed organ with gestures                                                            | Written: tap to move, drag or twist to turn, pinch to resize; tested with a simulated session, not on a phone                                       |
+| **Choose organs and see labels inside AR**                                                                           | Choosing what is placed: written (`viewer.select` during AR). Labels: planned                                                                       |
 | **Explore the heart by layer** (chambers, valves, coronary arteries, cardiac veins, great vessels)                   | Done                                                                                                                                                |
 | **Learn mode**: select a structure to get its function, location and key facts (EN/FR)                               | Working: the Learn panel (`src/scripts/learn/`) shows the FR/EN record of the selected structure or group; texts are drafts until the Week 6 review |
 | **Quiz mode**: "find this organ", "name this organ", with progress saved on the device                               | Planned                                                                                                                                             |
@@ -105,6 +105,7 @@ human-anatomy-visualizer/
 │   │   │   ├── viewstate.mjs    The view as data, for shareable links
 │   │   │   ├── perf.mjs         Frame-rate measurement
 │   │   │   ├── xr.mjs           Optional WebXR AR: place the organ in the room
+│   │   │   ├── gestures.mjs     AR touch gestures: turn and resize the placed organ
 │   │   │   └── placeholder.mjs  Stand-in body shown if the model cannot load
 │   │   ├── ui/                  Track C: toolbar, About window, "WebGPU is required" message
 │   │   ├── learn/               Track C: Learn mode, current language (EN/FR)

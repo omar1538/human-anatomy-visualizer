@@ -10,13 +10,13 @@ Les champs marqués *[À compléter — Track X]* sont à remplir par le membre 
 
 ## 1. Modèles 3D, Textures et Assets Graphiques
 
-*   **Asset :** `public/assets/models/heart.glb`, structures des groupes `coronary_arteries`, `cardiac_veins`, `great_vessels` (artères coronaires, veines cardiaques, gros vaisseaux)
+*   **Asset :** `src/assets/models/heart.glb`, structures des groupes `coronary_arteries`, `cardiac_veins`, `great_vessels` (artères coronaires, veines cardiaques, gros vaisseaux)
     *   **Source originale :** BodyParts3D 4.0, arbre PART-OF, réduction 99 % (`partof_BP3D_4.0_obj_99.zip`) : https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html
     *   **Auteur / Créateur :** The Database Center for Life Science (DBCLS)
     *   **Licence :** CC BY 4.0 (depuis le 2025-02-25, voir https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html). Mention : « BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International »
-    *   **Modifications apportées par l'équipe :** fusion des fichiers OBJ élémentaires par structure (ids FMA dans `scripts/data-pipeline/config/heart.json`), conversion mm → m et Z-up → Y-up, centrage sur le cœur, aorte descendante et veine cave inférieure coupées 75 mm sous le centre du cœur et refermées, nettoyage, décimation, renommage en snake_case, export GLB par le pipeline `scripts/data-pipeline/build.py`
+    *   **Modifications apportées par l'équipe :** fusion des fichiers OBJ élémentaires par structure (ids FMA dans `data_pipeline/config/heart.json`), conversion mm → m et Z-up → Y-up, centrage sur le cœur, aorte descendante et veine cave inférieure coupées 75 mm sous le centre du cœur et refermées, nettoyage, décimation, renommage en snake_case, export GLB par le pipeline `data_pipeline/build.py`
 
-*   **Asset :** `public/assets/models/heart.glb`, structures des groupes `chambers`, `valves` (cavités, septum, muscles papillaires, valves)
+*   **Asset :** `src/assets/models/heart.glb`, structures des groupes `chambers`, `valves` (cavités, septum, muscles papillaires, valves)
     *   **Source originale :** HuBMAP Human Reference Atlas, « 3D Reference Organ for Heart, Male v1.3 » : https://doi.org/10.48539/HBM564.WKNG.249 (fichier https://cdn.humanatlas.io/digital-objects/ref-organ/heart-male/latest/assets/3d-vh-m-heart.glb)
     *   **Auteur / Créateur :** Kristen Browne, Heidi Schlehlein (2024), HuBMAP CCF 3D Reference Object Library
     *   **Licence :** CC BY 4.0
@@ -28,7 +28,7 @@ Les champs marqués *[À compléter — Track X]* sont à remplir par le membre 
     *   **Licence :** CC BY 4.0
     *   **Modifications apportées par l'équipe :** aucune (copies exactes, sommes SHA-256 dans `docs/DATA_SOURCES.md`)
 
-*   **Asset :** icônes de l'application (`public/icons/icon-192.png`, `icon-512.png`)
+*   **Asset :** icônes de l'application (`src/icons/icon-192.png`, `icon-512.png`)
     *   **Source originale :** générées par l'équipe (provisoires) avec un petit script Node (disque bleu sur fond sombre), sans image externe
     *   **Auteur / Créateur :** Mohamed Amine Msaddak (Track C), avec l'assistant Claude ; commit `08250a5` du 5 novembre 2026
     *   **Licence :** même licence que ce dépôt
@@ -40,7 +40,7 @@ Les champs marqués *[À compléter — Track X]* sont à remplir par le membre 
     *   **Licence :** même licence que ce dépôt
     *   **Modifications apportées par l'équipe :** sans objet. Utilisé seulement avec `?model=placeholder`
 
-*   **Contenu pédagogique :** `public/assets/data/organs.json` (34 fiches) et `public/assets/data/quiz.json` (71 questions), en anglais et en français
+*   **Contenu pédagogique :** `src/assets/data/organs.json` (34 fiches) et `src/assets/data/quiz.json` (71 questions), en anglais et en français
     *   **Source originale :** rédigé pour le projet (voir section 4) ; aucun passage copié d'un manuel
     *   **Auteur / Créateur :** équipe, Track B
     *   **Licence :** même licence que ce dépôt
@@ -90,7 +90,7 @@ L'application installe ses dépendances par npm, avec des versions exactes figé
 
 ### Pipeline de données (Track B, Python 3.13, hors application)
 
-Versions figées dans `scripts/data-pipeline/requirements.txt`, installées par pip depuis PyPI (pas de CDN).
+Versions figées dans `data_pipeline/requirements.txt`, installées par pip depuis PyPI (pas de CDN).
 
 *   **Bibliothèque :** trimesh
     *   **Version fixée :** 5.2.0
@@ -122,7 +122,7 @@ Versions figées dans `scripts/data-pipeline/requirements.txt`, installées par 
     *   **Lien de référence :** https://pypi.org/project/shapely/2.2.0/, https://pypi.org/project/mapbox-earcut/2.1.0/
     *   **Rôle dans le projet :** fermeture (capping) des vaisseaux coupés (`clip_y`)
 
-`scripts/data-pipeline/validate_content.py` et `check_glb.py` n'utilisent que la bibliothèque standard Python (et NumPy pour `check_glb.py`).
+`data_pipeline/validate_content.py` et `check_glb.py` n'utilisent que la bibliothèque standard Python (et NumPy pour `check_glb.py`).
 
 ---
 
@@ -138,7 +138,7 @@ Versions figées dans `scripts/data-pipeline/requirements.txt`, installées par 
     *   **Auteur :** équipe du projet (Track A)
     *   **Adaptation effectuée :** sans objet
 
-*   **Track B (`scripts/data-pipeline/`) :** aucun extrait copié identifié. Le code a été écrit avec un assistant IA (voir section 4) et s'appuie sur la documentation officielle de trimesh, fast-simplification et du format glTF 2.0 (https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html).
+*   **Track B (`data_pipeline/`) :** aucun extrait copié identifié. Le code a été écrit avec un assistant IA (voir section 4) et s'appuie sur la documentation officielle de trimesh, fast-simplification et du format glTF 2.0 (https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html).
 
 *   **Track C (`src/pwa/`, `public/sw.js`, `.github/workflows/`) :** *[À compléter — Track C]*
     *   **Source du code original :**
@@ -165,10 +165,10 @@ Travail fait **sans assistant IA** :
         - Téléchargement des données par l'étudiant depuis les sites officiels
         - Visualisation et contrôle des données brutes dans Blender (BodyParts3D, HRA)
 
-*   **Composant ou Shader concerné :** pipeline de conversion v1 (`scripts/data-pipeline/build.py`, `sources.py`, `mesh_ops.py`, `check_glb.py`, `config/heart.json`) et `public/assets/models/heart.glb`
+*   **Composant ou Shader concerné :** pipeline de conversion v1 (`data_pipeline/build.py`, `sources.py`, `mesh_ops.py`, `check_glb.py`, `config/heart.json`) et `src/assets/models/heart.glb`
     *   **Prompt ou usage principal :** « Écris un pipeline Python qui prend les cavités et les valves du cœur HRA et les vaisseaux de BodyParts3D, les met dans le même repère (mètres, Y vers le haut), les nettoie, les décime, les renomme en snake_case, les range en groupes et exporte un seul heart.glb avec la source et la licence de chaque maillage. »
     *   **Axe de vérification appliqué par l'étudiant :**
-        - Relance du pipeline (`python scripts/data-pipeline/build.py --config scripts/data-pipeline/config/heart.json`) et contrôle `python scripts/data-pipeline/check_glb.py data/out/heart.glb` sans erreur
+        - Relance du pipeline (`python data_pipeline/build.py --config data_pipeline/config/heart.json`) et contrôle `python data_pipeline/check_glb.py data/out/heart.glb` sans erreur
         - Import de `heart.glb` dans Blender : orientation (+Y haut, +Z avant), échelle en mètres, 29 structures dans 5 groupes, noms des nœuds
         - Superposition dans Blender du `heart.glb` et des données brutes : les vaisseaux BodyParts3D rejoignent les cavités HRA
         - Vérification de quelques ids FMA de `config/heart.json` dans `partof_parts_list_e.txt`
@@ -180,22 +180,22 @@ Travail fait **sans assistant IA** :
         - Comparaison du contrat avec le contenu réel de `heart.glb` (axes, noms, groupes) dans Blender
         - Relecture et accord des Tracks A et C (format lu par `src/render/loader.js` et le mode Quiz)
 
-*   **Composant ou Shader concerné :** contenu pédagogique (`public/assets/data/organs.json`, 34 fiches)
+*   **Composant ou Shader concerné :** contenu pédagogique (`src/assets/data/organs.json`, 34 fiches)
     *   **Prompt ou usage principal :** « Crée organs.json avec une fiche pour chaque structure de heart.glb : nom, fonction, localisation et quelques faits, en anglais et en français. Commence par les 4 cavités et le septum, puis fais toutes les autres. » Toutes les fiches restent en statut `draft` jusqu'à leur relecture.
     *   **Axe de vérification appliqué par l'étudiant :**
         - Contrôle de chaque fiche avec une référence fiable (manuel d'anatomie ou cours), en particulier les chiffres (dominance coronaire, épaisseurs, volumes)
         - Relecture du vocabulaire médical français
 
-*   **Composant ou Shader concerné :** banque de quiz v1 (`public/assets/data/quiz.json`, 71 questions)
+*   **Composant ou Shader concerné :** banque de quiz v1 (`src/assets/data/quiz.json`, 71 questions)
     *   **Prompt ou usage principal :** « Écris une banque de quiz d'au moins 60 questions sur le cœur, en anglais et en français, avec une explication pour chaque réponse : des questions où l'on clique sur la structure, où l'on nomme la structure surlignée, et des QCM sur la fonction. »
     *   **Axe de vérification appliqué :**
         - Résolution de toutes les questions par l'étudiant : une seule bonne réponse, distracteurs plausibles mais faux
         - Contrôle des réponses avec la même référence que `organs.json`
 
-*   **Composant ou Shader concerné :** script de validation (`scripts/data-pipeline/validate_content.py`)
+*   **Composant ou Shader concerné :** script de validation (`data_pipeline/validate_content.py`)
     *   **Prompt ou usage principal :** « Écris un script de validation qui vérifie que chaque maillage de heart.glb a sa fiche dans organs.json, avec les textes en anglais et en français et une licence. » Puis : « Ajoute la vérification de quiz.json. »
     *   **Axe de vérification appliqué par l'étudiant :**
-        - Exécution de `python scripts/data-pipeline/validate_content.py --strict` : 0 erreur
+        - Exécution de `python data_pipeline/validate_content.py --strict` : 0 erreur
 
 *   **Composant ou Shader concerné :** pipeline CI/CD (`.github/workflows/ci-cd.yml`, script `validate` de `package.json`, `docs/SETUP.md`)
     *   **Prompt ou usage principal :** (recopié tel quel)

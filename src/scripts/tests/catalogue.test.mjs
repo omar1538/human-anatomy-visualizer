@@ -1,7 +1,7 @@
 // Track A: tests for the organ catalogue and the organ cache (scripts/render/catalogue.mjs).
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import {
   createOrganCache,
   isOrganId,
@@ -13,13 +13,28 @@ const byId = (records) => Object.fromEntries(records.map((r) => [r.id, r]));
 
 describe('organCatalogue', () => {
   test('organs.json v1.0 (no organ field): only the heart', () => {
+    const meta = byId([
+      { id: 'chambers', system: 'chambers' },
+      { id: 'left_ventricle', system: 'chambers' },
+    ]);
+    assert.deepEqual(
+      organCatalogue(meta).map((o) => o.id),
+      ['heart'],
+    );
+  });
+
+  test('the real organs.json lists the heart, and every organ it lists has a model', () => {
     const records = JSON.parse(
       readFileSync(new URL('../../assets/data/organs.json', import.meta.url), 'utf8'),
     );
-    assert.deepEqual(
-      organCatalogue(byId(records)).map((o) => o.id),
-      ['heart'],
-    );
+    const organs = organCatalogue(byId(records));
+    assert.ok(organs.some((o) => o.id === 'heart'));
+    for (const { id } of organs) {
+      assert.ok(
+        existsSync(new URL(`../../${organModelUrl(id)}`, import.meta.url)),
+        `${organModelUrl(id)} is missing`,
+      );
+    }
   });
 
   test('no metadata at all: only the heart', () => {

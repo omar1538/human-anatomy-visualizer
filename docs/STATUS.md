@@ -120,7 +120,7 @@ Planned in the real-device test plan ([`TEST_PLAN.md`](TEST_PLAN.md)):
 | Placeholder app icons                                                                                                                         | `src/icons/`       | C     | Open (needs a real design)                                        |
 | The temporary dev panel covered about a third of a phone screen                                                                               | `src/scripts/dev/devPanel.mjs`    | C     | Fixed: real interface in `src/scripts/ui/`, dev panel only with `?dev` |
 | Each selection cloned a material and never freed the old one                                                                                  | `src/scripts/render/picking.mjs`  | A     | Fixed, covered by a test                                          |
-| The build warned about a 940 kB chunk                                                                                                         | `vite.config.mjs`            | C     | Fixed: three.js in its own cached file                            |
+| The build warned about a 940 kB chunk                                                                                                         | `.github/vite.config.mjs`            | C     | Fixed: three.js in its own cached file                            |
 | `src/sw.mjs` was not covered by `npm run lint`                                                                                      | `eslint.config.mjs`          | C     | Fixed                                                             |
 
 ## History

@@ -76,7 +76,7 @@ GitHub Actions.
 The whole web app is in **`src/`**: the page, its scripts, its styles and the files it loads. The
 other folders are the data pipeline that builds the model (`data/pipeline/`, `data/`) and the
 documentation (`docs/`). Configuration stays out of the way: `package.json` (npm scripts,
-dependencies and Prettier settings), `vite.config.mjs` (build), and `.github/` (CI/CD and lint rules).
+dependencies and Prettier settings), and `.github/` (CI/CD, lint rules and the Vite build config).
 
 ```
 human-anatomy-visualizer/
@@ -136,8 +136,8 @@ human-anatomy-visualizer/
 ├── docs/                        Project documentation (list below)
 ├── .github/
 │   ├── workflows/ci-cd.yml      CI/CD: lint, tests, data validation, build, deploy to GitHub Pages
-│   └── eslint.config.mjs        Lint rules (npm run lint)
-├── vite.config.mjs              Build: src/ is the root, output dist/
+│   ├── eslint.config.mjs        Lint rules (npm run lint)
+│   └── vite.config.mjs          Build: src/ is the root, output dist/
 ├── package.json                 npm scripts, dependencies, Node version ("engines"), Prettier settings
 ├── ATTRIBUTIONS.md              Credits for every asset, library and AI use
 ├── CONTRIBUTING.md              Workflow rules (branches, pull requests)

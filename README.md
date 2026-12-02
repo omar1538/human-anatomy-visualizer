@@ -124,14 +124,15 @@ human-anatomy-visualizer/
 │   │
 │   ├── assets/                  Files the app loads at run time
 │   │   ├── models/heart.glb     The 3D heart: 29 structures in 5 groups (built by the pipeline)
+│   │   ├── models/lungs.glb     The lungs: 5 lobes and the bronchi of each side (built by the pipeline)
 │   │   └── data/
-│   │       ├── organs.json      One EN/FR record per structure and group
-│   │       └── quiz.json        Quiz bank (71 questions)
+│   │       ├── organs.json      One EN/FR record per organ, group and structure (45)
+│   │       └── quiz.json        Quiz bank (93 questions)
 │   │
 │   └── icons/                   App icons (192 and 512 px)
 │
-├── data_pipeline/               Track B: Python scripts that build heart.glb and check the content
-├── data/raw/                    Raw datasets: hra/ is committed, the rest is downloaded and ignored
+├── data_pipeline/               Track B: Python scripts that build heart.glb and lungs.glb and check the content
+├── data/raw/                    Raw datasets: the HRA hearts are committed, the rest is downloaded (docs/DATA_SOURCES.md)
 ├── docs/                        Project documentation (list below)
 ├── .github/
 │   ├── workflows/ci-cd.yml      CI/CD: lint, tests, data validation, build, deploy to GitHub Pages
@@ -144,22 +145,23 @@ human-anatomy-visualizer/
 └── README.md
 ```
 
-Not in Git: `node_modules/` (npm packages), `dist/` (the built site), `data/raw/bodyparts3d/`
-(downloaded dataset) and `data/out/` (pipeline output).
+Not in Git: `node_modules/` (npm packages), `dist/` (the built site), `data/raw/bodyparts3d/` and
+`data/raw/hra/3d-vh-m-lung.glb` (downloaded datasets: commands and checksums in `docs/DATA_SOURCES.md`,
+"Downloading the raw data") and `data/out/` (pipeline output).
 
 ### How the parts fit together
 
 ```
-data/raw/  ──(data_pipeline/build.py)──►  src/assets/models/heart.glb
+data/raw/  ──(data_pipeline/build.py)──►  src/assets/models/heart.glb, lungs.glb
                                           src/assets/data/organs.json, quiz.json
                                                       │
 src/  (index.html, scripts/, styles/, ...)            │
           ──────────────(npm run build: Vite)─────────┴──►  dist/  ──(CI/CD)──►  GitHub Pages
 ```
 
-1. **Data:** Track B builds `heart.glb` from the raw datasets with `data_pipeline/`, and writes the
-   texts in `organs.json` and `quiz.json`. `validate_content.py` checks that every structure in the
-   model has its record.
+1. **Data:** Track B builds one GLB per organ (`heart.glb`, `lungs.glb`) from the raw datasets with
+   `data_pipeline/`, and writes the texts in `organs.json` and `quiz.json`. `validate_content.py` checks
+   that every structure of every model has its record (data contract v2: `docs/DATA_CONTRACT.md`).
 2. **App:** `src/scripts/main.mjs` loads those files by URL (`assets/models/heart.glb`,
    `assets/data/organs.json`), passes the model to `render/` (the 3D viewer), then mounts `ui/`
    and `learn/` on top of it. `ui/` and `learn/` use the viewer only through `render/index.mjs`.

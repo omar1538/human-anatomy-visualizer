@@ -1,0 +1,418 @@
+{
+  "name": "lungs-v1",
+  "description": "Lungs (option 2 of the lungs spike, docs/DATA_SOURCES.md): everything from the HRA male lung v1.3: the five lobes (bronchopulmonary segments and hilum of each lobe, merged) and the intrapulmonary bronchi without their cartilage. No BodyParts3D geometry: the HRA lung is only placed by fitting its bronchi onto the BodyParts3D bronchi (register_with), in the body frame shared with heart.glb (data contract v2). The whole-lung hilum nodes (VH_M_hilum_L, VH_M_hilum_R) are left out: they duplicate the lobe hilums.",
+  "defaults": {
+    "max_faces": 5000,
+    "min_component_faces": 0
+  },
+  "systems": [
+    {
+      "id": "lungs"
+    }
+  ],
+  "structures": [
+    {
+      "id": "lobes",
+      "system": "lungs",
+      "label": "Lung lobes"
+    },
+    {
+      "id": "right_upper_lobe",
+      "system": "lungs",
+      "parent": "lobes",
+      "label": "Right upper lobe",
+      "color": "#e0a1a8",
+      "source": {
+        "type": "hra",
+        "file": "3d-vh-m-lung.glb",
+        "nodes": [
+          "VH_M_hilum_upper_R",
+          "VH_M_right_anterior_bronchopulmonary_segment",
+          "VH_M_right_apical_bronchopulmonary_segment",
+          "VH_M_right_posterior_bronchopulmonary_segment"
+        ],
+        "register_to": [
+          "FMA26661",
+          "FMA26662",
+          "FMA7395",
+          "FMA7396"
+        ],
+        "register_with": [
+          "VH_M_left_anterior_basal_bronchus",
+          "VH_M_left_anterior_bronchus",
+          "VH_M_left_apical_bronchus",
+          "VH_M_left_inferior_lobar_bronchus",
+          "VH_M_left_lateral_basal_bronchus",
+          "VH_M_left_lingula_inferior_bronchus",
+          "VH_M_left_lingula_superior_bronchus",
+          "VH_M_left_lingular_bronchus",
+          "VH_M_left_medial_basal_bronchus",
+          "VH_M_left_posterior_basal_bronchus",
+          "VH_M_left_superior_bronchus",
+          "VH_M_left_superior_lobar_bronchus",
+          "VH_M_bronchus",
+          "VH_M_right_anterior_basal_bronchus",
+          "VH_M_right_anterior_bronchus",
+          "VH_M_right_apical_bronchus",
+          "VH_M_right_intermediate_bronchus",
+          "VH_M_right_lateral_basal_bronchus",
+          "VH_M_right_lateral_bronchus",
+          "VH_M_right_lower_lobar_bronchus",
+          "VH_M_right_medial_basal_bronchus",
+          "VH_M_right_medial_bronchus",
+          "VH_M_right_middle_lobar_bronchus",
+          "VH_M_right_posterior_basal",
+          "VH_M_right_posterior_bronchus",
+          "VH_M_right_superior_bronchus",
+          "VH_M_right_superior_lobar_bronchus"
+        ]
+      }
+    },
+    {
+      "id": "right_middle_lobe",
+      "system": "lungs",
+      "parent": "lobes",
+      "label": "Right middle lobe",
+      "color": "#d68f98",
+      "source": {
+        "type": "hra",
+        "file": "3d-vh-m-lung.glb",
+        "nodes": [
+          "VH_M_hilum_middle_R",
+          "VH_M_right_lateral_bronchopulmonary_segment",
+          "VH_M_right_medial_bronchopulmonary_segment"
+        ],
+        "register_to": [
+          "FMA26661",
+          "FMA26662",
+          "FMA7395",
+          "FMA7396"
+        ],
+        "register_with": [
+          "VH_M_left_anterior_basal_bronchus",
+          "VH_M_left_anterior_bronchus",
+          "VH_M_left_apical_bronchus",
+          "VH_M_left_inferior_lobar_bronchus",
+          "VH_M_left_lateral_basal_bronchus",
+          "VH_M_left_lingula_inferior_bronchus",
+          "VH_M_left_lingula_superior_bronchus",
+          "VH_M_left_lingular_bronchus",
+          "VH_M_left_medial_basal_bronchus",
+          "VH_M_left_posterior_basal_bronchus",
+          "VH_M_left_superior_bronchus",
+          "VH_M_left_superior_lobar_bronchus",
+          "VH_M_bronchus",
+          "VH_M_right_anterior_basal_bronchus",
+          "VH_M_right_anterior_bronchus",
+          "VH_M_right_apical_bronchus",
+          "VH_M_right_intermediate_bronchus",
+          "VH_M_right_lateral_basal_bronchus",
+          "VH_M_right_lateral_bronchus",
+          "VH_M_right_lower_lobar_bronchus",
+          "VH_M_right_medial_basal_bronchus",
+          "VH_M_right_medial_bronchus",
+          "VH_M_right_middle_lobar_bronchus",
+          "VH_M_right_posterior_basal",
+          "VH_M_right_posterior_bronchus",
+          "VH_M_right_superior_bronchus",
+          "VH_M_right_superior_lobar_bronchus"
+        ]
+      }
+    },
+    {
+      "id": "right_lower_lobe",
+      "system": "lungs",
+      "parent": "lobes",
+      "label": "Right lower lobe",
+      "color": "#cc7e88",
+      "source": {
+        "type": "hra",
+        "file": "3d-vh-m-lung.glb",
+        "nodes": [
+          "VH_M_hilum_lower_R",
+          "VH_M_right_anterior_basal_bronchopulmonary_segment",
+          "VH_M_right_lateral_basal_bronchopulmonary_segment",
+          "VH_M_right_medial_basal_bronchopulmonary_segment",
+          "VH_M_right_posterior_basal_bronchopulmonary_segment",
+          "VH_M_right_superior_bronchopulmonary_segment"
+        ],
+        "register_to": [
+          "FMA26661",
+          "FMA26662",
+          "FMA7395",
+          "FMA7396"
+        ],
+        "register_with": [
+          "VH_M_left_anterior_basal_bronchus",
+          "VH_M_left_anterior_bronchus",
+          "VH_M_left_apical_bronchus",
+          "VH_M_left_inferior_lobar_bronchus",
+          "VH_M_left_lateral_basal_bronchus",
+          "VH_M_left_lingula_inferior_bronchus",
+          "VH_M_left_lingula_superior_bronchus",
+          "VH_M_left_lingular_bronchus",
+          "VH_M_left_medial_basal_bronchus",
+          "VH_M_left_posterior_basal_bronchus",
+          "VH_M_left_superior_bronchus",
+          "VH_M_left_superior_lobar_bronchus",
+          "VH_M_bronchus",
+          "VH_M_right_anterior_basal_bronchus",
+          "VH_M_right_anterior_bronchus",
+          "VH_M_right_apical_bronchus",
+          "VH_M_right_intermediate_bronchus",
+          "VH_M_right_lateral_basal_bronchus",
+          "VH_M_right_lateral_bronchus",
+          "VH_M_right_lower_lobar_bronchus",
+          "VH_M_right_medial_basal_bronchus",
+          "VH_M_right_medial_bronchus",
+          "VH_M_right_middle_lobar_bronchus",
+          "VH_M_right_posterior_basal",
+          "VH_M_right_posterior_bronchus",
+          "VH_M_right_superior_bronchus",
+          "VH_M_right_superior_lobar_bronchus"
+        ]
+      }
+    },
+    {
+      "id": "left_upper_lobe",
+      "system": "lungs",
+      "parent": "lobes",
+      "label": "Left upper lobe",
+      "color": "#e0a1a8",
+      "source": {
+        "type": "hra",
+        "file": "3d-vh-m-lung.glb",
+        "nodes": [
+          "VH_M_hilum_upper_L",
+          "VH_M_left_anterior_bronchopulmonary_segment",
+          "VH_M_left_apical_bronchopulmonary_segment",
+          "VH_M_left_lingula_inferior_bronchopulmonary_segment",
+          "VH_M_left_lingula_superior_bronchopulmonary_segment",
+          "VH_M_left_posterior_bronchopulmonary_segment"
+        ],
+        "register_to": [
+          "FMA26661",
+          "FMA26662",
+          "FMA7395",
+          "FMA7396"
+        ],
+        "register_with": [
+          "VH_M_left_anterior_basal_bronchus",
+          "VH_M_left_anterior_bronchus",
+          "VH_M_left_apical_bronchus",
+          "VH_M_left_inferior_lobar_bronchus",
+          "VH_M_left_lateral_basal_bronchus",
+          "VH_M_left_lingula_inferior_bronchus",
+          "VH_M_left_lingula_superior_bronchus",
+          "VH_M_left_lingular_bronchus",
+          "VH_M_left_medial_basal_bronchus",
+          "VH_M_left_posterior_basal_bronchus",
+          "VH_M_left_superior_bronchus",
+          "VH_M_left_superior_lobar_bronchus",
+          "VH_M_bronchus",
+          "VH_M_right_anterior_basal_bronchus",
+          "VH_M_right_anterior_bronchus",
+          "VH_M_right_apical_bronchus",
+          "VH_M_right_intermediate_bronchus",
+          "VH_M_right_lateral_basal_bronchus",
+          "VH_M_right_lateral_bronchus",
+          "VH_M_right_lower_lobar_bronchus",
+          "VH_M_right_medial_basal_bronchus",
+          "VH_M_right_medial_bronchus",
+          "VH_M_right_middle_lobar_bronchus",
+          "VH_M_right_posterior_basal",
+          "VH_M_right_posterior_bronchus",
+          "VH_M_right_superior_bronchus",
+          "VH_M_right_superior_lobar_bronchus"
+        ]
+      }
+    },
+    {
+      "id": "left_lower_lobe",
+      "system": "lungs",
+      "parent": "lobes",
+      "label": "Left lower lobe",
+      "color": "#cc7e88",
+      "fill_holes": true,
+      "source": {
+        "type": "hra",
+        "file": "3d-vh-m-lung.glb",
+        "nodes": [
+          "VH_M_hilum_lower_L",
+          "VH_M_left_anterior_basal_bronchopulmonary_segment",
+          "VH_M_left_lateral_basal_bronchopulmonary_segment",
+          "VH_M_left_medial_basal_bronchopulmonary_segment",
+          "VH_M_left_posetrior_basal_bronchopulmonary_segment",
+          "VH_M_left_superior_bronchopulmonary_segment"
+        ],
+        "register_to": [
+          "FMA26661",
+          "FMA26662",
+          "FMA7395",
+          "FMA7396"
+        ],
+        "register_with": [
+          "VH_M_left_anterior_basal_bronchus",
+          "VH_M_left_anterior_bronchus",
+          "VH_M_left_apical_bronchus",
+          "VH_M_left_inferior_lobar_bronchus",
+          "VH_M_left_lateral_basal_bronchus",
+          "VH_M_left_lingula_inferior_bronchus",
+          "VH_M_left_lingula_superior_bronchus",
+          "VH_M_left_lingular_bronchus",
+          "VH_M_left_medial_basal_bronchus",
+          "VH_M_left_posterior_basal_bronchus",
+          "VH_M_left_superior_bronchus",
+          "VH_M_left_superior_lobar_bronchus",
+          "VH_M_bronchus",
+          "VH_M_right_anterior_basal_bronchus",
+          "VH_M_right_anterior_bronchus",
+          "VH_M_right_apical_bronchus",
+          "VH_M_right_intermediate_bronchus",
+          "VH_M_right_lateral_basal_bronchus",
+          "VH_M_right_lateral_bronchus",
+          "VH_M_right_lower_lobar_bronchus",
+          "VH_M_right_medial_basal_bronchus",
+          "VH_M_right_medial_bronchus",
+          "VH_M_right_middle_lobar_bronchus",
+          "VH_M_right_posterior_basal",
+          "VH_M_right_posterior_bronchus",
+          "VH_M_right_superior_bronchus",
+          "VH_M_right_superior_lobar_bronchus"
+        ]
+      }
+    },
+    {
+      "id": "bronchi",
+      "system": "lungs",
+      "label": "Bronchi"
+    },
+    {
+      "id": "right_bronchi",
+      "system": "lungs",
+      "parent": "bronchi",
+      "label": "Right bronchial tree (lobar and segmental bronchi)",
+      "color": "#ead9b8",
+      "max_faces": 12000,
+      "double_sided": true,
+      "source": {
+        "type": "hra",
+        "file": "3d-vh-m-lung.glb",
+        "nodes": [
+          "VH_M_bronchus",
+          "VH_M_right_anterior_basal_bronchus",
+          "VH_M_right_anterior_bronchus",
+          "VH_M_right_apical_bronchus",
+          "VH_M_right_intermediate_bronchus",
+          "VH_M_right_lateral_basal_bronchus",
+          "VH_M_right_lateral_bronchus",
+          "VH_M_right_lower_lobar_bronchus",
+          "VH_M_right_medial_basal_bronchus",
+          "VH_M_right_medial_bronchus",
+          "VH_M_right_middle_lobar_bronchus",
+          "VH_M_right_posterior_basal",
+          "VH_M_right_posterior_bronchus",
+          "VH_M_right_superior_bronchus",
+          "VH_M_right_superior_lobar_bronchus"
+        ],
+        "register_to": [
+          "FMA26661",
+          "FMA26662",
+          "FMA7395",
+          "FMA7396"
+        ],
+        "register_with": [
+          "VH_M_left_anterior_basal_bronchus",
+          "VH_M_left_anterior_bronchus",
+          "VH_M_left_apical_bronchus",
+          "VH_M_left_inferior_lobar_bronchus",
+          "VH_M_left_lateral_basal_bronchus",
+          "VH_M_left_lingula_inferior_bronchus",
+          "VH_M_left_lingula_superior_bronchus",
+          "VH_M_left_lingular_bronchus",
+          "VH_M_left_medial_basal_bronchus",
+          "VH_M_left_posterior_basal_bronchus",
+          "VH_M_left_superior_bronchus",
+          "VH_M_left_superior_lobar_bronchus",
+          "VH_M_bronchus",
+          "VH_M_right_anterior_basal_bronchus",
+          "VH_M_right_anterior_bronchus",
+          "VH_M_right_apical_bronchus",
+          "VH_M_right_intermediate_bronchus",
+          "VH_M_right_lateral_basal_bronchus",
+          "VH_M_right_lateral_bronchus",
+          "VH_M_right_lower_lobar_bronchus",
+          "VH_M_right_medial_basal_bronchus",
+          "VH_M_right_medial_bronchus",
+          "VH_M_right_middle_lobar_bronchus",
+          "VH_M_right_posterior_basal",
+          "VH_M_right_posterior_bronchus",
+          "VH_M_right_superior_bronchus",
+          "VH_M_right_superior_lobar_bronchus"
+        ]
+      }
+    },
+    {
+      "id": "left_bronchi",
+      "system": "lungs",
+      "parent": "bronchi",
+      "label": "Left bronchial tree (lobar and segmental bronchi)",
+      "color": "#ead9b8",
+      "max_faces": 12000,
+      "double_sided": true,
+      "source": {
+        "type": "hra",
+        "file": "3d-vh-m-lung.glb",
+        "nodes": [
+          "VH_M_left_anterior_basal_bronchus",
+          "VH_M_left_anterior_bronchus",
+          "VH_M_left_apical_bronchus",
+          "VH_M_left_inferior_lobar_bronchus",
+          "VH_M_left_lateral_basal_bronchus",
+          "VH_M_left_lingula_inferior_bronchus",
+          "VH_M_left_lingula_superior_bronchus",
+          "VH_M_left_lingular_bronchus",
+          "VH_M_left_medial_basal_bronchus",
+          "VH_M_left_posterior_basal_bronchus",
+          "VH_M_left_superior_bronchus",
+          "VH_M_left_superior_lobar_bronchus"
+        ],
+        "register_to": [
+          "FMA26661",
+          "FMA26662",
+          "FMA7395",
+          "FMA7396"
+        ],
+        "register_with": [
+          "VH_M_left_anterior_basal_bronchus",
+          "VH_M_left_anterior_bronchus",
+          "VH_M_left_apical_bronchus",
+          "VH_M_left_inferior_lobar_bronchus",
+          "VH_M_left_lateral_basal_bronchus",
+          "VH_M_left_lingula_inferior_bronchus",
+          "VH_M_left_lingula_superior_bronchus",
+          "VH_M_left_lingular_bronchus",
+          "VH_M_left_medial_basal_bronchus",
+          "VH_M_left_posterior_basal_bronchus",
+          "VH_M_left_superior_bronchus",
+          "VH_M_left_superior_lobar_bronchus",
+          "VH_M_bronchus",
+          "VH_M_right_anterior_basal_bronchus",
+          "VH_M_right_anterior_bronchus",
+          "VH_M_right_apical_bronchus",
+          "VH_M_right_intermediate_bronchus",
+          "VH_M_right_lateral_basal_bronchus",
+          "VH_M_right_lateral_bronchus",
+          "VH_M_right_lower_lobar_bronchus",
+          "VH_M_right_medial_basal_bronchus",
+          "VH_M_right_medial_bronchus",
+          "VH_M_right_middle_lobar_bronchus",
+          "VH_M_right_posterior_basal",
+          "VH_M_right_posterior_bronchus",
+          "VH_M_right_superior_bronchus",
+          "VH_M_right_superior_lobar_bronchus"
+        ]
+      }
+    }
+  ]
+}

@@ -1,9 +1,9 @@
 """Checks organs.json against the GLBs, and quiz.json against organs.json (standard library only).
 Data contract v2: one GLB per organ, every GLB in src/assets/models/ is checked.
 
-    python data_pipeline/validate_content.py
-    python data_pipeline/validate_content.py --strict      # missing content is an error too
-    python data_pipeline/validate_content.py --glb src/assets/models/heart.glb \
+    python data/pipeline/validate_content.py
+    python data/pipeline/validate_content.py --strict      # missing content is an error too
+    python data/pipeline/validate_content.py --glb src/assets/models/heart.glb \
         --organs src/assets/data/organs.json
 
 Errors (exit code 1):
@@ -32,7 +32,7 @@ import struct
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 ID_RE = re.compile(r"^[a-z0-9]+(_[a-z0-9]+)*$")
 LANGS = ("en", "fr")
 CONTENT_FIELDS = ("function", "location", "facts")

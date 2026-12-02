@@ -8,12 +8,12 @@
     "node": ">=20"
   },
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
+    "dev": "vite --config .github/vite.config.mjs",
+    "build": "vite build --config .github/vite.config.mjs",
+    "preview": "vite preview --config .github/vite.config.mjs",
     "lint": "eslint --config .github/eslint.config.mjs src",
     "test": "node --test \"src/scripts/tests/**/*.test.mjs\"",
-    "validate": "python data_pipeline/validate_content.py --strict",
+    "validate": "python data/pipeline/validate_content.py --strict",
     "format": "prettier --write src/index.html src/sw.mjs src/scripts src/styles docs .github \"*.md\""
   },
   "dependencies": {

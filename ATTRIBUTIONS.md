@@ -1,4 +1,4 @@
-# 📄 Fichier d'Attribution et d'Origine des Ressources (ATTRIBUTION.md)
+# 📄 Fichier d'Attribution et d'Origine des Ressources (ATTRIBUTIONS.md)
 **Projet :** Human Anatomy Visualizer (visualiseur 3D/AR du cœur humain)
 **Équipe :** Omar Bajar (Track A : rendu et 3D), Adam Derbel (Track B : données et contenu), Mohamed Amine Msaddak (Track C : plateforme et UX)
 **Version :** 1.0 — Évaluation SUP'COM (2026/2027)
@@ -381,7 +381,7 @@ le code, les tests et les textes ; l'étudiant a défini les tâches et doit rel
 
         > Update docs/STATUS.md to today's state: slicing is merged (toolbar controls), the README
         > feature table is out of date, the known issues are current, and the open decisions are
-        > still listed. Fix the "[À compléter — Track C]" icon author in ATTRIBUTION.md only if the
+        > still listed. Fix the "[À compléter — Track C]" icon author in ATTRIBUTIONS.md only if the
         > answer is in the git history. Otherwise leave a clear TODO.
     *   **Axe de vérification appliqué :**
         - Chaque affirmation vérifiée dans `main` : historique Git, fichiers, `tests/slicing.test.mjs` (liste des 4 maillages non fermés), `.github/workflows/ci-cd.yml`
@@ -405,7 +405,7 @@ le code, les tests et les textes ; l'étudiant a défini les tâches et doit rel
         - Chaque fichier supprimé vérifié : aucune référence dans le dépôt ; `setup-github.sh` jamais exécuté (0 issue, aucune de ses étiquettes sur GitHub)
         - Données brutes (`data/raw/hra/`) et pipeline non touchés : décision d'équipe en attente
         - `npm run lint`, `npm test`, `npm run validate`, `npm run build`
-*   **Composant ou Shader concerné :** restructuration du dépôt : `src/` → `scripts/` (avec `index.html` et `scripts/public/` : service worker, manifeste, icônes, modèle et données), `scripts/data-pipeline/` → `data_pipeline/`, tous les fichiers JavaScript renommés en `.mjs` ; configuration Vite (`root: 'scripts'`) et ESLint, imports, chemins Python et documentation mis à jour
+*   **Composant ou Shader concerné :** restructuration du dépôt : `src/` → `scripts/` (avec `index.html` et `scripts/public/` : service worker, manifeste, icônes, modèle et données), `scripts/data-pipeline/` → `data/pipeline/`, tous les fichiers JavaScript renommés en `.mjs` ; configuration Vite (`root: 'scripts'`) et ESLint, imports, chemins Python et documentation mis à jour
     *   **Prompt ou usage principal :** (extrait recopié tel quel)
 
         > i want to fix overall structure of the repo, first of all, src to script and put all the necessary files in it, sw.js, index.html etc..., then change the scripts name, instead name it data_pipeline, also turn everything into mjs instead

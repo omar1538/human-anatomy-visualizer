@@ -16,7 +16,8 @@ import { defineConfig } from 'vite';
 // - the manifest and the icons keep their names so the manifest's icon paths and the service
 //   worker's precache list stay right;
 // - assets/ is fetched at run time (assets/models/heart.glb, assets/data/organs.json, ...).
-const SRC = new URL('./src/', import.meta.url);
+// This file lives in .github/ (the repo root keeps only the project files): src/ is one level up.
+const SRC = new URL('../src/', import.meta.url);
 const COPIED_FILES = ['sw.mjs', 'manifest.webmanifest'];
 const COPIED_FOLDERS = ['assets', 'icons'];
 
@@ -44,7 +45,7 @@ function copyStaticFiles() {
 // base './' lets the built site work from any path (GitHub Pages project URL).
 export default defineConfig({
   base: './',
-  root: 'src',
+  root: fileURLToPath(SRC),
   // No separate static folder: in npm run dev, Vite serves everything in src/ as it is, and
   // copyStaticFiles() publishes what the build needs.
   publicDir: false,

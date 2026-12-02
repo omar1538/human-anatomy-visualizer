@@ -3,7 +3,7 @@
 **Scope: the heart only** (chambers, valves, coronary vessels, great vessels).
 
 Licences below were **checked on the source pages on 2026-11-05** (Week 1 dataset spike).
-Re-read the licence page before using any new model and record the result in `ATTRIBUTION.md`.
+Re-read the licence page before using any new model and record the result in `ATTRIBUTIONS.md`.
 If a licence is unclear, replace the model.
 
 | Source                                                                                     | Content                                                              | Licence (verified)                                                                                                                                          | Use                                                                                                |
@@ -68,7 +68,7 @@ If a licence is unclear, replace the model.
 
 ## Result: `heart.glb` (pipeline v1)
 
-Built by `data_pipeline/config/heart.json` → `src/assets/models/heart.glb`.
+Built by `data/pipeline/config/heart.json` → `src/assets/models/heart.glb`.
 
 |               |                                                                                                                                                             |
 | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -14,7 +14,7 @@ Les champs marqués *[À compléter — Track X]* sont à remplir par le membre 
     *   **Source originale :** BodyParts3D 4.0, arbre PART-OF, réduction 99 % (`partof_BP3D_4.0_obj_99.zip`) : https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html
     *   **Auteur / Créateur :** The Database Center for Life Science (DBCLS)
     *   **Licence :** CC BY 4.0 (depuis le 2025-02-25, voir https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html). Mention : « BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International »
-    *   **Modifications apportées par l'équipe :** fusion des fichiers OBJ élémentaires par structure (ids FMA dans `data_pipeline/config/heart.json`), conversion mm → m et Z-up → Y-up, placement dans le repère du corps (contrat de données v2, origine au centre du corps BodyParts3D), aorte descendante et veine cave inférieure coupées 75 mm sous le centre du cœur et refermées, nettoyage, décimation, renommage en snake_case, export GLB par le pipeline `data_pipeline/build.py`
+    *   **Modifications apportées par l'équipe :** fusion des fichiers OBJ élémentaires par structure (ids FMA dans `data/pipeline/config/heart.json`), conversion mm → m et Z-up → Y-up, placement dans le repère du corps (contrat de données v2, origine au centre du corps BodyParts3D), aorte descendante et veine cave inférieure coupées 75 mm sous le centre du cœur et refermées, nettoyage, décimation, renommage en snake_case, export GLB par le pipeline `data/pipeline/build.py`
 
 *   **Asset :** `src/assets/models/heart.glb`, structures des groupes `chambers`, `valves` (cavités, septum, muscles papillaires, valves)
     *   **Source originale :** HuBMAP Human Reference Atlas, « 3D Reference Organ for Heart, Male v1.3 » : https://doi.org/10.48539/HBM564.WKNG.249 (fichier https://cdn.humanatlas.io/digital-objects/ref-organ/heart-male/latest/assets/3d-vh-m-heart.glb)
@@ -26,7 +26,7 @@ Les champs marqués *[À compléter — Track X]* sont à remplir par le membre 
     *   **Source originale :** HuBMAP Human Reference Atlas, « 3D Reference Organ for Lung, Male v1.3 » : https://doi.org/10.48539/HBM532.KLZD.394 (fichier https://cdn.humanatlas.io/digital-objects/ref-organ/lung-male/latest/assets/3d-vh-m-lung.glb), créé à partir des données du Visible Human Male (National Library of Medicine)
     *   **Auteur / Créateur :** Kristen Browne, Heidi Schlehlein (2024), HuBMAP CCF 3D Reference Object Library ; responsable du projet Katy Börner
     *   **Licence :** CC BY 4.0 (vérifiée sur https://lod.humanatlas.io/ref-organ/lung-male/latest/ le 2026-11-26)
-    *   **Modifications apportées par l'équipe :** segments broncho-pulmonaires et hiles fusionnés en cinq lobes ; hiles des poumons entiers (doublons) et cartilages bronchiques retirés ; bronches regroupées par côté et décimées (145 000 → 24 000 triangles) ; petit trou du lobe inférieur gauche bouché ; placement par recalage des bronches HRA sur les bronches BodyParts3D (ICP, erreur moyenne 7,6 mm) dans le repère du corps commun avec le cœur ; renommage, export GLB par `data_pipeline/build.py` (`config/lungs.json`)
+    *   **Modifications apportées par l'équipe :** segments broncho-pulmonaires et hiles fusionnés en cinq lobes ; hiles des poumons entiers (doublons) et cartilages bronchiques retirés ; bronches regroupées par côté et décimées (145 000 → 24 000 triangles) ; petit trou du lobe inférieur gauche bouché ; placement par recalage des bronches HRA sur les bronches BodyParts3D (ICP, erreur moyenne 7,6 mm) dans le repère du corps commun avec le cœur ; renommage, export GLB par `data/pipeline/build.py` (`config/lungs.json`)
 
 *   **Asset :** `data/raw/hra/3d-vh-m-heart.glb` et `data/raw/hra/3d-vh-f-heart.glb` (fichiers sources bruts, non chargés par l'application ; le poumon brut `3d-vh-m-lung.glb` n'est pas dans Git, voir `docs/DATA_SOURCES.md`)
     *   **Source originale :** https://cdn.humanatlas.io/digital-objects/ref-organ/heart-male/latest/assets/3d-vh-m-heart.glb et https://cdn.humanatlas.io/digital-objects/ref-organ/heart-female/latest/assets/3d-vh-f-heart.glb
@@ -96,7 +96,7 @@ L'application installe ses dépendances par npm, avec des versions exactes figé
 
 ### Pipeline de données (Track B, Python 3.13, hors application)
 
-Versions figées dans `data_pipeline/requirements.txt`, installées par pip depuis PyPI (pas de CDN).
+Versions figées dans `data/pipeline/requirements.txt`, installées par pip depuis PyPI (pas de CDN).
 
 *   **Bibliothèque :** trimesh
     *   **Version fixée :** 5.2.0
@@ -128,7 +128,7 @@ Versions figées dans `data_pipeline/requirements.txt`, installées par pip depu
     *   **Lien de référence :** https://pypi.org/project/shapely/2.2.0/, https://pypi.org/project/mapbox-earcut/2.1.0/
     *   **Rôle dans le projet :** fermeture (capping) des vaisseaux coupés (`clip_y`)
 
-`data_pipeline/validate_content.py` et `check_glb.py` n'utilisent que la bibliothèque standard Python (et NumPy pour `check_glb.py`).
+`data/pipeline/validate_content.py` et `check_glb.py` n'utilisent que la bibliothèque standard Python (et NumPy pour `check_glb.py`).
 
 ---
 
@@ -144,7 +144,7 @@ Versions figées dans `data_pipeline/requirements.txt`, installées par pip depu
     *   **Auteur :** équipe du projet (Track A)
     *   **Adaptation effectuée :** sans objet
 
-*   **Track B (`data_pipeline/`) :** aucun extrait copié identifié. Le code a été écrit avec un assistant IA (voir section 4) et s'appuie sur la documentation officielle de trimesh, fast-simplification et du format glTF 2.0 (https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html).
+*   **Track B (`data/pipeline/`) :** aucun extrait copié identifié. Le code a été écrit avec un assistant IA (voir section 4) et s'appuie sur la documentation officielle de trimesh, fast-simplification et du format glTF 2.0 (https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html).
 
 *   **Track C (`src/pwa/`, `public/sw.js`, `.github/workflows/`) :** *[À compléter — Track C]*
     *   **Source du code original :**
@@ -171,10 +171,10 @@ Travail fait **sans assistant IA** :
         - Téléchargement des données par l'étudiant depuis les sites officiels
         - Visualisation et contrôle des données brutes dans Blender (BodyParts3D, HRA)
 
-*   **Composant ou Shader concerné :** pipeline de conversion v1 (`data_pipeline/build.py`, `sources.py`, `mesh_ops.py`, `check_glb.py`, `config/heart.json`) et `src/assets/models/heart.glb`
+*   **Composant ou Shader concerné :** pipeline de conversion v1 (`data/pipeline/build.py`, `sources.py`, `mesh_ops.py`, `check_glb.py`, `config/heart.json`) et `src/assets/models/heart.glb`
     *   **Prompt ou usage principal :** « Écris un pipeline Python qui prend les cavités et les valves du cœur HRA et les vaisseaux de BodyParts3D, les met dans le même repère (mètres, Y vers le haut), les nettoie, les décime, les renomme en snake_case, les range en groupes et exporte un seul heart.glb avec la source et la licence de chaque maillage. »
     *   **Axe de vérification appliqué par l'étudiant :**
-        - Relance du pipeline (`python data_pipeline/build.py --config data_pipeline/config/heart.json`) et contrôle `python data_pipeline/check_glb.py data/out/heart.glb` sans erreur
+        - Relance du pipeline (`python data/pipeline/build.py --config data/pipeline/config/heart.json`) et contrôle `python data/pipeline/check_glb.py data/out/heart.glb` sans erreur
         - Import de `heart.glb` dans Blender : orientation (+Y haut, +Z avant), échelle en mètres, 29 structures dans 5 groupes, noms des nœuds
         - Superposition dans Blender du `heart.glb` et des données brutes : les vaisseaux BodyParts3D rejoignent les cavités HRA
         - Vérification de quelques ids FMA de `config/heart.json` dans `partof_parts_list_e.txt`
@@ -198,10 +198,10 @@ Travail fait **sans assistant IA** :
         - Résolution de toutes les questions par l'étudiant : une seule bonne réponse, distracteurs plausibles mais faux
         - Contrôle des réponses avec la même référence que `organs.json`
 
-*   **Composant ou Shader concerné :** script de validation (`data_pipeline/validate_content.py`)
+*   **Composant ou Shader concerné :** script de validation (`data/pipeline/validate_content.py`)
     *   **Prompt ou usage principal :** « Écris un script de validation qui vérifie que chaque maillage de heart.glb a sa fiche dans organs.json, avec les textes en anglais et en français et une licence. » Puis : « Ajoute la vérification de quiz.json. »
     *   **Axe de vérification appliqué par l'étudiant :**
-        - Exécution de `python data_pipeline/validate_content.py --strict` : 0 erreur
+        - Exécution de `python data/pipeline/validate_content.py --strict` : 0 erreur
 
 *   **Composant ou Shader concerné :** pipeline CI/CD (`.github/workflows/ci-cd.yml`, script `validate` de `package.json`, `docs/SETUP.md`)
     *   **Prompt ou usage principal :** (recopié tel quel)
@@ -237,7 +237,7 @@ Travail fait **sans assistant IA** :
         - Contrôle dans Blender du fichier de contrôle (poumon recalé, vaisseaux, cœur), puis choix de l'option 2 (poumon HRA seul)
         - Relevé sur la page officielle du poumon HRA des créateurs, du DOI et de la version
 
-*   **Composant ou Shader concerné :** ajout des poumons : contrat de données v2 (`docs/DATA_CONTRACT.md`), pipeline (`data_pipeline/build.py`, `mesh_ops.py`, `config/lungs.json`, `config/heart.json`), `src/assets/models/lungs.glb`, `heart.glb` reconstruit dans le repère du corps, validateur (`validate_content.py`), fiches et questions des poumons (`organs.json`, `quiz.json`), test de coupe mis à jour (`src/scripts/tests/slicing.test.mjs`)
+*   **Composant ou Shader concerné :** ajout des poumons : contrat de données v2 (`docs/DATA_CONTRACT.md`), pipeline (`data/pipeline/build.py`, `mesh_ops.py`, `config/lungs.json`, `config/heart.json`), `src/assets/models/lungs.glb`, `heart.glb` reconstruit dans le repère du corps, validateur (`validate_content.py`), fiches et questions des poumons (`organs.json`, `quiz.json`), test de coupe mis à jour (`src/scripts/tests/slicing.test.mjs`)
     *   **Prompt ou usage principal :** « Débloque la PR et passe à la tâche suivante : Omar et Amine ont validé le contrat v2 ; pour la liste des structures des poumons, je retiens votre proposition (5 lobes et les bronches). » Claude a résolu le conflit de fusion, écrit la configuration des poumons et les évolutions du pipeline (recalage par une partie de l'organe, bouchage des petits trous, fusion des sommets presque confondus), reconstruit les deux GLB, adapté le validateur à plusieurs organes, rédigé les 11 fiches et les 22 questions des poumons, et mis à jour la documentation.
     *   **Axe de vérification appliqué par l'étudiant :**
         - Test dans l'application : le cœur et les poumons (`?model=assets/models/lungs.glb`)

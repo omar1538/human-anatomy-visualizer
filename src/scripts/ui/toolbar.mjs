@@ -36,6 +36,8 @@ const TEXT = {
     isolateNone: 'Select a structure first, then show it alone',
     showAll: 'Show all',
     showAllTitle: 'Show the whole organ again',
+    xray: 'X-ray',
+    xrayTitle: 'See through the structures (outlines only)',
   },
   fr: {
     toolbar: 'Commandes',
@@ -60,6 +62,8 @@ const TEXT = {
     isolateNone: "Sélectionnez d'abord une structure pour l'afficher seule",
     showAll: 'Tout afficher',
     showAllTitle: "Réafficher tout l'organe",
+    xray: 'Rayons X',
+    xrayTitle: 'Voir à travers les structures (contours seulement)',
   },
 };
 
@@ -142,7 +146,23 @@ export function mountUI(viewer, meta = {}) {
     selectedId = id;
     syncIsolate();
   });
-  bar.append(layersToggle, sliceToggle, isolateButton, search.toggle, reset, info, langGroup);
+  // X-ray: see-through structures with bright outlines (viewer.setXRay). Stays on across organs.
+  const xrayButton = button('ui-btn ui-toggle', '');
+  xrayButton.id = 'xray-toggle';
+  xrayButton.addEventListener('click', () => {
+    viewer.setXRay(!viewer.isXRay());
+    syncXRay();
+  });
+  bar.append(
+    layersToggle,
+    sliceToggle,
+    isolateButton,
+    xrayButton,
+    search.toggle,
+    reset,
+    info,
+    langGroup,
+  );
 
   // ---- Layers list ----
   const layers = el('div', 'ui-layers');
@@ -327,6 +347,15 @@ export function mountUI(viewer, meta = {}) {
     }
     syncBoxes();
     syncIsolate();
+    syncXRay();
+  }
+
+  // Reflects the viewer's x-ray mode, which a shared link or the ?dev panel can also change.
+  function syncXRay() {
+    const t = TEXT[getLanguage()];
+    xrayButton.textContent = t.xray;
+    xrayButton.title = t.xrayTitle;
+    xrayButton.setAttribute('aria-pressed', String(viewer.isXRay()));
   }
 
   // Reflects the viewer's isolation, which a shared link or the ?dev panel can also change.
@@ -348,6 +377,8 @@ export function mountUI(viewer, meta = {}) {
   root.addEventListener('focusin', syncSlice);
   root.addEventListener('pointerenter', syncIsolate);
   root.addEventListener('focusin', syncIsolate);
+  root.addEventListener('pointerenter', syncXRay);
+  root.addEventListener('focusin', syncXRay);
 
   // Another organ: new layers list; setModel also cleared the cut, so the slice panel follows.
   viewer.onModelChange(() => {

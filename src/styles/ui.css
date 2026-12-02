@@ -189,8 +189,9 @@
   opacity: 0.45;
 }
 
-/* Isolate: highlighted while only one structure is shown, dimmed until something is selected. */
-.ui-isolate[aria-pressed='true'] {
+/* Isolate and X-ray: highlighted while on; Isolate is dimmed until something is selected. */
+.ui-isolate[aria-pressed='true'],
+.ui-toggle[aria-pressed='true'] {
   background: var(--ui-border);
   font-weight: 700;
 }

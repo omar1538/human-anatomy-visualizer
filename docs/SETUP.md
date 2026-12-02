@@ -66,19 +66,20 @@ In Chrome DevTools > **Application**: check _Manifest_ (name, icons, no installa
 _Service workers_ (status "activated"). The install icon appears at the right of the address bar.
 
 Offline test: after the page has loaded once, stop `npm run preview` (Ctrl+C) and reload. The app
-must still open with the real heart (five layers in the panel, not the placeholder body), and
-selecting a structure must still show its details in Learn mode.
+must still open with the real heart (five layers in the panel, not the placeholder body),
+selecting a structure must still show its details in Learn mode, switching to the lungs in the top
+bar must still show them (even if they were never opened online), and Quiz must still start.
 
 What the service worker caches (`src/sw.mjs`):
 
-| Files                                                    | Strategy                          | Why                                                                                            |
-| -------------------------------------------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Pages (`index.html`)                                     | Network first, cache when offline | Always the latest version when online                                                          |
-| Vite build files (`assets/*-<hash>.js`, `.css`)          | Cache first                       | A new version gets a new name, so a cached copy is never stale                                 |
-| `heart.glb`, `organs.json`, `quiz.json`, icons, manifest | Stale-while-revalidate            | Instant from the cache, refreshed in the background, so content fixes arrive on the next visit |
+| Files                                                                 | Strategy                          | Why                                                                                            |
+| --------------------------------------------------------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Pages (`index.html`)                                                  | Network first, cache when offline | Always the latest version when online                                                          |
+| Vite build files (`assets/*-<hash>.js`, `.css`, `.woff2` fonts)       | Cache first                       | A new version gets a new name, so a cached copy is never stale                                 |
+| `heart.glb`, `lungs.glb`, `organs.json`, `quiz.json`, icons, manifest | Stale-while-revalidate            | Instant from the cache, refreshed in the background, so content fixes arrive on the next visit |
 
-The shell, the default model and its content are cached at install, so the whole app works offline
-right after the first visit.
+The shell, every organ model and the content are cached at install, so the whole app works offline
+right after the first visit. A new organ model must be added to the `SHELL` list in `src/sw.mjs`.
 
 After changing `src/sw.mjs`, bump `CACHE_VERSION` in it so old caches are deleted. If the browser
 keeps an old version, use _Unregister_ in DevTools > Application > Service workers, or _Clear site data_.

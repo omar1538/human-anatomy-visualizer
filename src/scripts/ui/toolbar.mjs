@@ -27,7 +27,7 @@ const TEXT = {
     arFailed: 'AR could not start:',
     notice: 'Educational use only, not a medical tool.',
     slice: 'Slice',
-    sliceTitle: 'Cut the heart to see inside',
+    sliceTitle: 'Cut the organ to see inside',
     sliceAxes: { '': 'Off', z: 'Front-back', x: 'Left-right', y: 'Top-bottom' },
     slicePosition: 'Cut position',
     sliceFlip: 'Keep the other half',
@@ -46,7 +46,7 @@ const TEXT = {
     arFailed: "La RA n'a pas pu démarrer :",
     notice: 'Usage pédagogique uniquement, pas un outil médical.',
     slice: 'Coupe',
-    sliceTitle: "Couper le cœur pour voir l'intérieur",
+    sliceTitle: "Couper l'organe pour voir l'intérieur",
     sliceAxes: { '': 'Aucune', z: 'Avant-arrière', x: 'Gauche-droite', y: 'Haut-bas' },
     slicePosition: 'Position de la coupe',
     sliceFlip: "Garder l'autre moitié",
@@ -116,7 +116,9 @@ export function mountUI(viewer, meta = {}) {
     layersOpen = !layersOpen;
     render();
   });
-  const rows = viewer.systems().map((system) => {
+  // One row per layer of the organ on screen. Rebuilt when the organ changes (onModelChange),
+  // since every organ has its own layers (heart: chambers, valves...; lungs: lobes, bronchi).
+  const layerRow = (system) => {
     const row = el('div', 'ui-layer');
     const box = el('input');
     box.type = 'checkbox';
@@ -136,10 +138,16 @@ export function mountUI(viewer, meta = {}) {
     });
     row.append(box, name);
     return { system, box, name, row };
-  });
-  layers.append(...rows.map((r) => r.row));
+  };
+  const layerList = el('div', 'ui-layer-list');
+  let rows = [];
+  function buildRows() {
+    rows = viewer.systems().map(layerRow);
+    layerList.replaceChildren(...rows.map((r) => r.row));
+  }
+  buildRows();
   const notice = el('p', 'ui-notice-line');
-  layers.append(notice);
+  layers.append(layerList, notice);
 
   // ---- Slicing (Track A API: viewer.setSlice / clearSlice / getSlice) ----
   const slicePanel = el('div', 'ui-slice');
@@ -290,6 +298,12 @@ export function mountUI(viewer, meta = {}) {
   root.addEventListener('focusin', syncBoxes);
   root.addEventListener('pointerenter', syncSlice);
   root.addEventListener('focusin', syncSlice);
+
+  // Another organ: new layers list; setModel also cleared the cut, so the slice panel follows.
+  viewer.onModelChange(() => {
+    buildRows();
+    render();
+  });
 
   onLanguageChange(render);
   render();

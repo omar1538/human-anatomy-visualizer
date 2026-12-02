@@ -46,7 +46,7 @@ const TEXT = {
     howTo: 'How to use it',
     gestures: [
       'Rotate: drag with the mouse or one finger.',
-      'Zoom: mouse wheel or pinch with two fingers.',
+      'Zoom: mouse wheel, the + and − buttons or keys, or pinch with two fingers. 0 resets the view.',
       'Move: right-click drag, or drag with two fingers.',
       'Select a structure: click or tap it. The panel shows its function, location and key facts.',
       'Layers: show or hide each group of structures.',
@@ -71,7 +71,7 @@ const TEXT = {
     howTo: 'Utilisation',
     gestures: [
       'Tourner : faites glisser avec la souris ou un doigt.',
-      'Zoomer : molette de la souris ou pincement à deux doigts.',
+      'Zoomer : molette de la souris, boutons ou touches + et −, ou pincement à deux doigts. 0 rétablit la vue.',
       'Déplacer : glisser avec le clic droit, ou glisser à deux doigts.',
       'Sélectionner une structure : cliquez ou touchez-la. Le panneau affiche sa fonction, sa localisation et les points à retenir.',
       'Calques : affichez ou masquez chaque groupe de structures.',

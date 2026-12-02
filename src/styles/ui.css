@@ -199,6 +199,22 @@
   gap: 7px;
 }
 
+/* Zoom + / −, in the 3D view's bottom-right corner. */
+.ui-zoom {
+  position: fixed;
+  right: calc(var(--hav-gap) + 10px);
+  bottom: calc(var(--hav-gap) + 10px);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.ui-zoom .ui-round {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1;
+}
+
 /* ---- Frosted panels over the 3D view: layers, slice ---- */
 .ui-layers,
 .ui-slice {
@@ -536,6 +552,11 @@
 
 /* ---- Phones: name on its own line, tools in a column on the right ---- */
 @media (max-width: 640px) {
+  /* Phones zoom with two fingers, and the Learn sheet covers that corner. */
+  .ui-zoom {
+    display: none;
+  }
+
   /* Name and search/share on the first line, the modes on the second, organ and language on the
      third, as in the phone design. */
   .ui-header {

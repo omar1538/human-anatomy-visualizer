@@ -1,4 +1,5 @@
-"""Checks organs.json against the GLB, and quiz.json against organs.json (standard library only).
+"""Checks organs.json against the GLBs, and quiz.json against organs.json (standard library only).
+Data contract v2: one GLB per organ, every GLB in src/assets/models/ is checked.
 
     python data_pipeline/validate_content.py
     python data_pipeline/validate_content.py --strict      # missing content is an error too
@@ -6,9 +7,11 @@
         --organs src/assets/data/organs.json
 
 Errors (exit code 1):
-- the GLB file is missing or is not a glTF 2.0 binary
+- a GLB file is missing or is not a glTF 2.0 binary; no GLB at all
+- an id is used by two GLBs (ids are unique across organs)
 - organs.json is not an array of objects; an id is missing, malformed or duplicated
-- a structure or group node of the GLB has no record, or a record has no node
+- an organ, group or structure node of a GLB has no record, or a record has no node
+- a record's `organ` is not the organ (GLB root) its node belongs to
 - a structure node has no `licence` or `attribution` in its extras; `asset.copyright` is empty
 - a record lacks `name.en`/`name.fr`, `system`, `source` or `licence`
 - `system` is not the record's group in the GLB; `source`, `licence` or `fma` disagree with the GLB
@@ -50,29 +53,35 @@ def read_glb_json(path: Path) -> dict:
 
 
 def glb_tree(doc: dict) -> dict[str, dict]:
-    """id -> {kind, group, extras, children} for every group and structure node."""
+    """id -> {kind, group, organ, extras, children} for every organ, group and structure node.
+    The root's kind is "organ" (contract v2; "system" in v1.0 GLBs). An organ's group is itself."""
     nodes = doc.get("nodes", [])
     out: dict[str, dict] = {}
 
-    def walk(i: int, group: str | None) -> None:
+    def walk(i: int, group: str | None, organ: str | None) -> None:
         node = nodes[i]
         name = node.get("name", f"<node {i}>")
         kind = node.get("extras", {}).get("kind") or ("structure" if "mesh" in node else "group")
-        if kind == "group":
+        if kind == "system":
+            kind = "organ"
+        if kind == "organ":
+            organ = group = name
+        elif kind == "group":
             group = name
-        if kind in ("group", "structure"):
+        if kind in ("organ", "group", "structure"):
             out[name] = {
                 "kind": kind,
                 "group": group,
+                "organ": organ,
                 "extras": node.get("extras", {}),
                 "children": [nodes[c].get("name") for c in node.get("children", [])],
             }
         for c in node.get("children", []):
-            walk(c, group)
+            walk(c, group, organ)
 
     for scene in doc.get("scenes", []):
         for i in scene.get("nodes", []):
-            walk(i, None)
+            walk(i, None, None)
     return out
 
 
@@ -84,19 +93,27 @@ def bilingual(value) -> bool:
     return isinstance(value, dict) and all(isinstance(value.get(k), str) and value[k].strip() for k in LANGS)
 
 
-def validate(glb: Path, organs: Path, strict: bool, quiz: Path | None = None) -> tuple[list[str], list[str]]:
+def validate(glbs: list[Path], organs: Path, strict: bool, quiz: Path | None = None) -> tuple[list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
 
-    if not glb.is_file():
-        return [f"{glb}: GLB file not found"], warnings
-    try:
-        doc = read_glb_json(glb)
-    except (OSError, ValueError, struct.error) as e:
-        return [f"{glb.name}: cannot read: {e}"], warnings
-    if not str(doc.get("asset", {}).get("copyright", "")).strip():
-        errors.append(f"{glb.name}: asset.copyright is empty")
-    tree = glb_tree(doc)
+    if not glbs:
+        return ["no GLB file to check"], warnings
+    tree: dict[str, dict] = {}
+    for glb in glbs:
+        if not glb.is_file():
+            return [f"{glb}: GLB file not found"], warnings
+        try:
+            doc = read_glb_json(glb)
+        except (OSError, ValueError, struct.error) as e:
+            return [f"{glb.name}: cannot read: {e}"], warnings
+        if not str(doc.get("asset", {}).get("copyright", "")).strip():
+            errors.append(f"{glb.name}: asset.copyright is empty")
+        for nid, info in glb_tree(doc).items():
+            if nid in tree:
+                errors.append(f"{glb.name}: id {nid} is also used in {tree[nid]['file']}")
+                continue
+            tree[nid] = info | {"file": glb.name}
 
     # expected source/licence per node (a group takes those of its structures)
     expected: dict[str, tuple[str, str]] = {}
@@ -111,12 +128,16 @@ def validate(glb: Path, organs: Path, strict: bool, quiz: Path | None = None) ->
         if ex.get("dataset") and src is None:
             errors.append(f"{glb.name}: node {nid}: unknown dataset {ex['dataset']!r}")
         expected[nid] = (src or "?", str(ex.get("licence", "?")))
-    for nid, info in tree.items():
-        if info["kind"] == "group":
-            kids = [expected[c] for c in info["children"] if c in expected]
+    # a group takes the sources and licences of its structures, an organ those of all its structures
+    for kind in ("group", "organ"):
+        for nid, info in tree.items():
+            if info["kind"] != kind:
+                continue
+            kids = [v for k, v in expected.items() if tree[k]["kind"] == "structure"
+                    and (tree[k]["group"] == nid or tree[k]["organ"] == nid)]
             expected[nid] = (
-                " + ".join(sorted({s for s, _ in kids})),
-                " + ".join(sorted({lic for _, lic in kids})),
+                " + ".join(sorted({x for src, _ in kids for x in src.split(" + ")})),
+                " + ".join(sorted({x for _, lic in kids for x in lic.split(" + ")})),
             )
 
     try:
@@ -142,7 +163,7 @@ def validate(glb: Path, organs: Path, strict: bool, quiz: Path | None = None) ->
 
         node = tree.get(rid)
         if node is None:
-            errors.append(f"{where}: no node with this name in {glb.name}")
+            errors.append(f"{where}: no node with this name in the GLBs")
 
         if not bilingual(rec.get("name")):
             errors.append(f"{where}: name needs non-empty 'en' and 'fr'")
@@ -150,7 +171,11 @@ def validate(glb: Path, organs: Path, strict: bool, quiz: Path | None = None) ->
             if not isinstance(rec.get(key), str) or not rec[key].strip():
                 errors.append(f"{where}: {key} is missing")
 
+        if not isinstance(rec.get("organ"), str) or not rec["organ"].strip():
+            errors.append(f"{where}: organ is missing")
         if node is not None:
+            if rec.get("organ") and rec["organ"] != node["organ"]:
+                errors.append(f"{where}: organ {rec['organ']!r} but the node is in {node['organ']!r} ({node['file']})")
             if rec.get("system") and rec["system"] != node["group"]:
                 errors.append(f"{where}: system {rec['system']!r} but the GLB puts it in {node['group']!r}")
             src, lic = expected[rid]
@@ -179,9 +204,9 @@ def validate(glb: Path, organs: Path, strict: bool, quiz: Path | None = None) ->
         if missing:
             (errors if strict else warnings).append(f"{where}: content not written yet ({', '.join(missing)})")
 
-    for nid in tree:
+    for nid, info in tree.items():
         if nid not in seen:
-            errors.append(f"{glb.name}: node {nid} has no record in {organs.name}")
+            errors.append(f"{info['file']}: node {nid} has no record in {organs.name}")
 
     if quiz is not None:
         structures = {nid for nid, info in tree.items() if info["kind"] == "structure"}
@@ -276,14 +301,16 @@ def validate_quiz(path: Path, organ_ids: set[str], structures: set[str], strict:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--glb", type=Path, default=ROOT / "src/assets/models/heart.glb")
+    ap.add_argument("--glb", type=Path, nargs="+", default=None,
+                    help="GLB files to check (default: every .glb in src/assets/models/)")
     ap.add_argument("--organs", type=Path, default=ROOT / "src/assets/data/organs.json")
     ap.add_argument("--quiz", type=Path, default=ROOT / "src/assets/data/quiz.json")
     ap.add_argument("--no-quiz", action="store_true", help="do not check the quiz bank")
     ap.add_argument("--strict", action="store_true", help="missing content is an error")
     args = ap.parse_args()
 
-    errors, warnings = validate(args.glb, args.organs, args.strict, None if args.no_quiz else args.quiz)
+    glbs = args.glb or sorted((ROOT / "src/assets/models").glob("*.glb"))
+    errors, warnings = validate(glbs, args.organs, args.strict, None if args.no_quiz else args.quiz)
     for w in warnings:
         print(f"warning: {w}")
     for e in errors:

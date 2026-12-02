@@ -14,7 +14,7 @@ Les champs marqués *[À compléter — Track X]* sont à remplir par le membre 
     *   **Source originale :** BodyParts3D 4.0, arbre PART-OF, réduction 99 % (`partof_BP3D_4.0_obj_99.zip`) : https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html
     *   **Auteur / Créateur :** The Database Center for Life Science (DBCLS)
     *   **Licence :** CC BY 4.0 (depuis le 2025-02-25, voir https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html). Mention : « BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International »
-    *   **Modifications apportées par l'équipe :** fusion des fichiers OBJ élémentaires par structure (ids FMA dans `data_pipeline/config/heart.json`), conversion mm → m et Z-up → Y-up, centrage sur le cœur, aorte descendante et veine cave inférieure coupées 75 mm sous le centre du cœur et refermées, nettoyage, décimation, renommage en snake_case, export GLB par le pipeline `data_pipeline/build.py`
+    *   **Modifications apportées par l'équipe :** fusion des fichiers OBJ élémentaires par structure (ids FMA dans `data_pipeline/config/heart.json`), conversion mm → m et Z-up → Y-up, placement dans le repère du corps (contrat de données v2, origine au centre du corps BodyParts3D), aorte descendante et veine cave inférieure coupées 75 mm sous le centre du cœur et refermées, nettoyage, décimation, renommage en snake_case, export GLB par le pipeline `data_pipeline/build.py`
 
 *   **Asset :** `src/assets/models/heart.glb`, structures des groupes `chambers`, `valves` (cavités, septum, muscles papillaires, valves)
     *   **Source originale :** HuBMAP Human Reference Atlas, « 3D Reference Organ for Heart, Male v1.3 » : https://doi.org/10.48539/HBM564.WKNG.249 (fichier https://cdn.humanatlas.io/digital-objects/ref-organ/heart-male/latest/assets/3d-vh-m-heart.glb)
@@ -22,7 +22,13 @@ Les champs marqués *[À compléter — Track X]* sont à remplir par le membre 
     *   **Licence :** CC BY 4.0
     *   **Modifications apportées par l'équipe :** recalage (rotation, échelle uniforme, translation par ICP, erreur moyenne 3 mm) sur le cœur BodyParts3D, nettoyage, décimation, fusion des cinq muscles papillaires en un seul maillage, renommage, export GLB
 
-*   **Asset :** `data/raw/hra/3d-vh-m-heart.glb` et `data/raw/hra/3d-vh-f-heart.glb` (fichiers sources bruts, non chargés par l'application)
+*   **Asset :** `src/assets/models/lungs.glb` (lobes pulmonaires et bronches)
+    *   **Source originale :** HuBMAP Human Reference Atlas, « 3D Reference Organ for Lung, Male v1.3 » : https://doi.org/10.48539/HBM532.KLZD.394 (fichier https://cdn.humanatlas.io/digital-objects/ref-organ/lung-male/latest/assets/3d-vh-m-lung.glb), créé à partir des données du Visible Human Male (National Library of Medicine)
+    *   **Auteur / Créateur :** Kristen Browne, Heidi Schlehlein (2024), HuBMAP CCF 3D Reference Object Library ; responsable du projet Katy Börner
+    *   **Licence :** CC BY 4.0 (vérifiée sur https://lod.humanatlas.io/ref-organ/lung-male/latest/ le 2026-11-26)
+    *   **Modifications apportées par l'équipe :** segments broncho-pulmonaires et hiles fusionnés en cinq lobes ; hiles des poumons entiers (doublons) et cartilages bronchiques retirés ; bronches regroupées par côté et décimées (145 000 → 24 000 triangles) ; petit trou du lobe inférieur gauche bouché ; placement par recalage des bronches HRA sur les bronches BodyParts3D (ICP, erreur moyenne 7,6 mm) dans le repère du corps commun avec le cœur ; renommage, export GLB par `data_pipeline/build.py` (`config/lungs.json`)
+
+*   **Asset :** `data/raw/hra/3d-vh-m-heart.glb` et `data/raw/hra/3d-vh-f-heart.glb` (fichiers sources bruts, non chargés par l'application ; le poumon brut `3d-vh-m-lung.glb` n'est pas dans Git, voir `docs/DATA_SOURCES.md`)
     *   **Source originale :** https://cdn.humanatlas.io/digital-objects/ref-organ/heart-male/latest/assets/3d-vh-m-heart.glb et https://cdn.humanatlas.io/digital-objects/ref-organ/heart-female/latest/assets/3d-vh-f-heart.glb
     *   **Auteur / Créateur :** HuBMAP Human Reference Atlas (Kristen Browne, Heidi Schlehlein)
     *   **Licence :** CC BY 4.0
@@ -40,7 +46,7 @@ Les champs marqués *[À compléter — Track X]* sont à remplir par le membre 
     *   **Licence :** même licence que ce dépôt
     *   **Modifications apportées par l'équipe :** sans objet. Utilisé seulement avec `?model=placeholder`
 
-*   **Contenu pédagogique :** `src/assets/data/organs.json` (34 fiches) et `src/assets/data/quiz.json` (71 questions), en anglais et en français
+*   **Contenu pédagogique :** `src/assets/data/organs.json` (45 fiches : cœur et poumons) et `src/assets/data/quiz.json` (93 questions), en anglais et en français
     *   **Source originale :** rédigé pour le projet (voir section 4) ; aucun passage copié d'un manuel
     *   **Auteur / Créateur :** équipe, Track B
     *   **Licence :** même licence que ce dépôt
@@ -230,6 +236,12 @@ Travail fait **sans assistant IA** :
         - Contrôle visuel du poumon HRA dans Blender (lobes, segments, bronches)
         - Contrôle dans Blender du fichier de contrôle (poumon recalé, vaisseaux, cœur), puis choix de l'option 2 (poumon HRA seul)
         - Relevé sur la page officielle du poumon HRA des créateurs, du DOI et de la version
+
+*   **Composant ou Shader concerné :** ajout des poumons : contrat de données v2 (`docs/DATA_CONTRACT.md`), pipeline (`data_pipeline/build.py`, `mesh_ops.py`, `config/lungs.json`, `config/heart.json`), `src/assets/models/lungs.glb`, `heart.glb` reconstruit dans le repère du corps, validateur (`validate_content.py`), fiches et questions des poumons (`organs.json`, `quiz.json`), test de coupe mis à jour (`src/scripts/tests/slicing.test.mjs`)
+    *   **Prompt ou usage principal :** « Débloque la PR et passe à la tâche suivante : Omar et Amine ont validé le contrat v2 ; pour la liste des structures des poumons, je retiens votre proposition (5 lobes et les bronches). » Claude a résolu le conflit de fusion, écrit la configuration des poumons et les évolutions du pipeline (recalage par une partie de l'organe, bouchage des petits trous, fusion des sommets presque confondus), reconstruit les deux GLB, adapté le validateur à plusieurs organes, rédigé les 11 fiches et les 22 questions des poumons, et mis à jour la documentation.
+    *   **Axe de vérification appliqué par l'étudiant :**
+        - Test dans l'application : le cœur et les poumons (`?model=assets/models/lungs.glb`)
+        - Contrôle des fichiers `heart.glb` et `lungs.glb` dans Blender
 
 ### Track A (Omar Bajar), assistant : Claude Opus 5.5 (Anthropic), via Claude Code dans VS Code
 
@@ -424,3 +436,4 @@ le code, les tests et les textes ; l'étudiant a défini les tâches et doit rel
 
 - « BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International »
 - « 3D Reference Organ for Heart, Male v1.3 », Kristen Browne and Heidi Schlehlein, HuBMAP Human Reference Atlas, CC BY 4.0. Browne et al., « HuBMAP CCF 3D Reference Object Library », https://humanatlas.io/3d-reference-library
+- « 3D Reference Organ for Lung, Male v1.3 », Kristen Browne and Heidi Schlehlein (2024), HuBMAP Human Reference Atlas, CC BY 4.0, https://doi.org/10.48539/HBM532.KLZD.394

@@ -1,7 +1,6 @@
 {
   "name": "heart-v1",
-  "description": "Heart-only scope. Chambers, septum, valves and papillary muscles from the HRA male heart v1.3 (BodyParts3D has no ventricular walls), fitted onto the BodyParts3D heart; coronary vessels and great vessels from BodyParts3D. Origin = centre of the BodyParts3D heart. Desktop tier, about 150k triangles.",
-  "origin": { "bp3d_centre_of": ["FMA7088"] },
+  "description": "Heart-only scope. Chambers, septum, valves and papillary muscles from the HRA male heart v1.3 (BodyParts3D has no ventricular walls), fitted onto the BodyParts3D heart; coronary vessels and great vessels from BodyParts3D. Origin = centre of the BodyParts3D body (data contract v2, shared by every organ). The descending aorta and inferior vena cava are cut 75 mm below the centre of the BodyParts3D heart (y = 0.3706 m in the body frame). Desktop tier, about 150k triangles.",
   "defaults": { "max_faces": 3000, "min_component_faces": 0 },
   "systems": [
     { "id": "heart" }
@@ -73,7 +72,7 @@
     { "id": "aortic_arch", "system": "heart", "parent": "great_vessels", "label": "Aortic arch",
       "max_faces": 3000, "color": "#c9302c", "source": { "type": "bp3d", "fma": ["FMA3768"] } },
     { "id": "descending_aorta", "system": "heart", "parent": "great_vessels", "label": "Descending thoracic aorta (upper part)",
-      "max_faces": 3000, "color": "#c9302c", "clip_y": [-0.075, null],
+      "max_faces": 3000, "color": "#c9302c", "clip_y": [0.3706, null],
       "source": { "type": "bp3d", "fma": ["FMA87217"] } },
     { "id": "pulmonary_trunk", "system": "heart", "parent": "great_vessels", "label": "Pulmonary trunk",
       "max_faces": 3000, "color": "#4a6fb5", "source": { "type": "bp3d", "fma": ["FMA8612"] } },
@@ -90,7 +89,7 @@
     { "id": "superior_vena_cava", "system": "heart", "parent": "great_vessels", "label": "Superior vena cava",
       "max_faces": 2500, "color": "#34539a", "source": { "type": "bp3d", "fma": ["FMA4720"] } },
     { "id": "inferior_vena_cava", "system": "heart", "parent": "great_vessels", "label": "Inferior vena cava (upper part)",
-      "max_faces": 2500, "color": "#34539a", "clip_y": [-0.075, null],
+      "max_faces": 2500, "color": "#34539a", "clip_y": [0.3706, null],
       "source": { "type": "bp3d", "fma": ["FMA10951"] } }
   ]
 }

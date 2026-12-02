@@ -73,9 +73,9 @@ Built by `data_pipeline/config/heart.json` → `src/assets/models/heart.glb`.
 |               |                                                                                                                                                             |
 | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Structures    | 29 meshes in 5 groups: `chambers` (4 chambers, septum, papillary muscles), `valves` (4), `coronary_arteries` (4), `cardiac_veins` (5), `great_vessels` (11) |
-| Size          | 111.5k triangles, 2.72 MB GLB (uncompressed; no Draco/meshopt yet)                                                                                          |
+| Size          | 111.2k triangles, 2.71 MB GLB (uncompressed; no Draco/meshopt yet). Rebuilt on 2026-12-01 for data contract v2: same geometry, moved to the body frame; welding near-duplicate vertices dropped 275 zero-area triangles |
 | Build time    | ≈ 4 s                                                                                                                                                       |
-| Frame         | metres, +Y up, +Z anterior, +X subject's left, origin = centre of the heart                                                                                 |
+| Frame         | metres, +Y up, +Z anterior, +X subject's left, origin = centre of the BodyParts3D body (data contract v2; v1.0 used the centre of the heart). Moved by (+0.022, +0.446, +0.023) m; 25 of the 29 meshes are exactly the old ones moved, the other 4 differ by less than 1 mm (decimation rounding) |
 | Checks        | `check_glb.py`: OK. Cross-sections checked by eye: chambers, septum, valves, coronaries and the aorta/pulmonary trunk meet where they should                |
 | Closed meshes | All closed except `right_atrium`, `aortic_valve`, `papillary_muscles` (holes in the HRA source). Decimation keeps closed meshes closed                      |
 
@@ -133,7 +133,7 @@ find . -type f | LC_ALL=C sort | xargs sha256sum | sha256sum
 
 Not needed by the pipeline: Z-Anatomy (not used) and the BodyParts3D IS-A tree (`isa_*`).
 
-## Lungs: spike (in progress)
+## Lungs: spike
 
 Goal: add the lungs, to complete the pulmonary circulation that `heart.glb` cuts at the lung roots.
 
@@ -236,9 +236,21 @@ After checking `lung-check.glb` in Blender, the team member chose **option 2**:
   distance), so it sits around the heart in the common body frame of the contract v2. BodyParts3D is
   only used as the placement reference, not as geometry.
 - No trachea (removed from HRA v1.3). It could be added later from BodyParts3D (`FMA7394`) if needed.
-- Still to do: list of structures (lobes rather than the 18 segments: simpler to learn and to document),
-  triangle budget under 5 MB (the HRA bronchi and their cartilage are 205k triangles), and the
-  approval of the contract v2 by Tracks A and C.
+- Structures: the **five lobes** rather than the 18 segments (simpler to learn and to document), and the
+  bronchi of each side. Data contract v2 approved by Tracks A and C on 2026-12-01.
+
+## Result: `lungs.glb`
+Built by `data_pipeline/config/lungs.json` → `src/assets/models/lungs.glb`.
+
+|               |                                                                                                                                                             |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Structures    | 7 meshes in 2 groups: `lobes` (right upper, middle, lower; left upper, lower) and `bronchi` (right, left: lobar and segmental bronchi) |
+| Source        | HRA male lung v1.3 only. Each lobe = its bronchopulmonary segments + its lobe hilum, merged; the whole-lung hilum nodes duplicate the lobe hilums and are left out; bronchial cartilage left out |
+| Placement     | HRA bronchi fitted onto the BodyParts3D bronchi (`register_with`): mean distance 7.6 mm. The same transform moves the lobes |
+| Size          | 40.6k triangles (lobes 16.7k, kept as they are; bronchi decimated from 145k to 24k), 1.0 MB GLB |
+| Frame         | data contract v2: body frame, same origin as `heart.glb`, so the heart sits between the lungs |
+| Checks        | `check_glb.py`: OK. `validate_content.py --strict`: 0 errors |
+| Closed meshes | The five lobes. The left lower lobe had a 4-edge hole in the source, closed by `fill_holes`. The bronchi are open tubes (double-sided) |
 
 ## Open points
 

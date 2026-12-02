@@ -44,8 +44,8 @@ Cuts the model with a plane to show the inside, for example the chambers of the 
 - By default the part towards +axis is removed (for `'z'`, the front half). `flip: true` removes the
   other part instead.
 - The cut surface of each closed structure is drawn with the hatched cut-surface shader
-  ([`SHADERS.md`](SHADERS.md)). Four structures of `heart.glb` have holes (`right_atrium`,
-  `papillary_muscles`, `aortic_valve`, `inferior_vena_cava`), so they show their inner walls instead.
+  ([`SHADERS.md`](SHADERS.md)). Three structures of `heart.glb` have holes (`right_atrium`,
+  `papillary_muscles`, `aortic_valve`), so they show their inner walls instead.
 - Clicks go through the removed part: you can select a structure inside the cut.
 - The toolbar's **Slice** menu (`src/scripts/ui/toolbar.mjs`) uses these three methods.
 

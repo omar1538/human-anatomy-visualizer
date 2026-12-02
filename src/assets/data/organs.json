@@ -1,10 +1,45 @@
 [
   {
+    "id": "heart",
+    "name": {
+      "en": "Heart",
+      "fr": "Cœur"
+    },
+    "organ": "heart",
+    "system": "heart",
+    "function": {
+      "en": "A muscular pump that drives the blood through two circuits at once: the right side sends oxygen-poor blood to the lungs, the left side sends oxygen-rich blood to the rest of the body.",
+      "fr": "Pompe musculaire qui fait circuler le sang dans deux circuits à la fois : le côté droit envoie le sang pauvre en oxygène vers les poumons, le côté gauche envoie le sang riche en oxygène vers le reste du corps."
+    },
+    "location": {
+      "en": "In the middle of the chest, between the two lungs and behind the sternum, with about two thirds of it to the left of the midline.",
+      "fr": "Au milieu du thorax, entre les deux poumons et derrière le sternum, aux deux tiers environ à gauche de la ligne médiane."
+    },
+    "facts": [
+      {
+        "en": "It has four chambers (two atria, two ventricles) and four valves that keep the blood flowing one way.",
+        "fr": "Il possède quatre cavités (deux oreillettes, deux ventricules) et quatre valves qui imposent au sang un seul sens de circulation."
+      },
+      {
+        "en": "At rest it beats about 60 to 80 times a minute, roughly 100,000 times a day.",
+        "fr": "Au repos, il bat environ 60 à 80 fois par minute, soit à peu près 100 000 fois par jour."
+      },
+      {
+        "en": "At rest each ventricle pumps about 5 litres of blood a minute.",
+        "fr": "Au repos, chaque ventricule propulse environ 5 litres de sang par minute."
+      }
+    ],
+    "source": "BodyParts3D + HRA",
+    "licence": "CC BY 4.0",
+    "status": "draft"
+  },
+  {
     "id": "chambers",
     "name": {
       "en": "Chambers and walls",
       "fr": "Cavités et parois"
     },
+    "organ": "heart",
     "system": "chambers",
     "function": {
       "en": "The four chambers receive and pump the blood. The two atria collect blood returning to the heart; the two ventricles pump it out, the right side to the lungs and the left side to the rest of the body.",
@@ -34,6 +69,7 @@
       "en": "Left ventricle",
       "fr": "Ventricule gauche"
     },
+    "organ": "heart",
     "system": "chambers",
     "function": {
       "en": "Receives oxygen-rich blood from the left atrium through the mitral valve and pumps it through the aortic valve into the aorta, which carries it to the whole body.",
@@ -67,6 +103,7 @@
       "en": "Right ventricle",
       "fr": "Ventricule droit"
     },
+    "organ": "heart",
     "system": "chambers",
     "function": {
       "en": "Receives oxygen-poor blood from the right atrium through the tricuspid valve and pumps it through the pulmonary valve into the pulmonary trunk, towards the lungs.",
@@ -100,6 +137,7 @@
       "en": "Left atrium",
       "fr": "Oreillette gauche"
     },
+    "organ": "heart",
     "system": "chambers",
     "function": {
       "en": "Collects oxygen-rich blood returning from the lungs through the pulmonary veins and passes it to the left ventricle through the mitral valve.",
@@ -133,6 +171,7 @@
       "en": "Right atrium",
       "fr": "Oreillette droite"
     },
+    "organ": "heart",
     "system": "chambers",
     "function": {
       "en": "Collects oxygen-poor blood returning from the body through the superior and inferior venae cavae, and from the heart wall through the coronary sinus, and passes it to the right ventricle through the tricuspid valve.",
@@ -166,6 +205,7 @@
       "en": "Interventricular septum",
       "fr": "Septum interventriculaire"
     },
+    "organ": "heart",
     "system": "chambers",
     "function": {
       "en": "Separates the left and right ventricles so that oxygen-rich and oxygen-poor blood do not mix, and contracts with the ventricles during each beat.",
@@ -199,6 +239,7 @@
       "en": "Papillary muscles",
       "fr": "Muscles papillaires"
     },
+    "organ": "heart",
     "system": "chambers",
     "function": {
       "en": "Cone-shaped muscles inside the ventricles. Through tendinous cords they hold the leaflets of the mitral and tricuspid valves, so the valves do not turn back into the atria when the ventricles contract.",
@@ -232,6 +273,7 @@
       "en": "Heart valves",
       "fr": "Valves cardiaques"
     },
+    "organ": "heart",
     "system": "valves",
     "function": {
       "en": "The four valves keep blood flowing in one direction only: they open to let blood out of a chamber and close to stop it from flowing back.",
@@ -261,6 +303,7 @@
       "en": "Mitral valve",
       "fr": "Valve mitrale"
     },
+    "organ": "heart",
     "system": "valves",
     "function": {
       "en": "Lets oxygen-rich blood pass from the left atrium into the left ventricle, and closes when the ventricle contracts so blood does not flow back into the atrium.",
@@ -294,6 +337,7 @@
       "en": "Tricuspid valve",
       "fr": "Valve tricuspide"
     },
+    "organ": "heart",
     "system": "valves",
     "function": {
       "en": "Lets oxygen-poor blood pass from the right atrium into the right ventricle, and closes when the ventricle contracts so blood does not flow back into the atrium.",
@@ -327,6 +371,7 @@
       "en": "Aortic valve",
       "fr": "Valve aortique"
     },
+    "organ": "heart",
     "system": "valves",
     "function": {
       "en": "Opens to let blood leave the left ventricle into the aorta, and closes when the ventricle relaxes so blood does not flow back into it.",
@@ -360,6 +405,7 @@
       "en": "Pulmonary valve",
       "fr": "Valve pulmonaire"
     },
+    "organ": "heart",
     "system": "valves",
     "function": {
       "en": "Opens to let blood leave the right ventricle into the pulmonary trunk, and closes when the ventricle relaxes so blood does not flow back into it.",
@@ -389,6 +435,7 @@
       "en": "Coronary arteries",
       "fr": "Artères coronaires"
     },
+    "organ": "heart",
     "system": "coronary_arteries",
     "function": {
       "en": "Supply the heart muscle itself with oxygen-rich blood. The blood inside the chambers does not feed the heart wall.",
@@ -422,6 +469,7 @@
       "en": "Left main coronary artery",
       "fr": "Tronc commun de l'artère coronaire gauche"
     },
+    "organ": "heart",
     "system": "coronary_arteries",
     "function": {
       "en": "The short first part of the left coronary artery. It carries blood to its two branches, which supply most of the left ventricle.",
@@ -458,6 +506,7 @@
       "en": "Anterior interventricular artery",
       "fr": "Artère interventriculaire antérieure"
     },
+    "organ": "heart",
     "system": "coronary_arteries",
     "function": {
       "en": "Supplies the front of the left ventricle, part of the right ventricle and the front two thirds of the interventricular septum.",
@@ -494,6 +543,7 @@
       "en": "Circumflex artery",
       "fr": "Artère circonflexe"
     },
+    "organ": "heart",
     "system": "coronary_arteries",
     "function": {
       "en": "Supplies the left atrium and the side and back walls of the left ventricle.",
@@ -530,6 +580,7 @@
       "en": "Right coronary artery",
       "fr": "Artère coronaire droite"
     },
+    "organ": "heart",
     "system": "coronary_arteries",
     "function": {
       "en": "Supplies the right atrium, most of the right ventricle, the lower wall of the left ventricle and, in most people, the conduction nodes.",
@@ -566,6 +617,7 @@
       "en": "Cardiac veins",
       "fr": "Veines cardiaques"
     },
+    "organ": "heart",
     "system": "cardiac_veins",
     "function": {
       "en": "Collect oxygen-poor blood from the heart wall and return it to the right atrium, mostly through the coronary sinus.",
@@ -595,6 +647,7 @@
       "en": "Coronary sinus",
       "fr": "Sinus coronaire"
     },
+    "organ": "heart",
     "system": "cardiac_veins",
     "function": {
       "en": "A wide venous channel that collects most of the blood from the heart wall and empties it into the right atrium.",
@@ -627,6 +680,7 @@
       "en": "Great cardiac vein",
       "fr": "Grande veine du cœur"
     },
+    "organ": "heart",
     "system": "cardiac_veins",
     "function": {
       "en": "Drains blood from the front of both ventricles and the interventricular septum into the coronary sinus.",
@@ -659,6 +713,7 @@
       "en": "Middle cardiac vein",
       "fr": "Veine moyenne du cœur"
     },
+    "organ": "heart",
     "system": "cardiac_veins",
     "function": {
       "en": "Drains blood from the back of both ventricles and the back of the septum into the coronary sinus.",
@@ -691,6 +746,7 @@
       "en": "Small cardiac vein",
       "fr": "Petite veine du cœur"
     },
+    "organ": "heart",
     "system": "cardiac_veins",
     "function": {
       "en": "Drains blood from the back of the right atrium and the right ventricle into the coronary sinus.",
@@ -723,6 +779,7 @@
       "en": "Other cardiac veins",
       "fr": "Autres veines du cœur"
     },
+    "organ": "heart",
     "system": "cardiac_veins",
     "function": {
       "en": "Smaller veins that drain the side and back walls of the left ventricle into the coronary sinus or the great cardiac vein.",
@@ -755,6 +812,7 @@
       "en": "Great vessels",
       "fr": "Gros vaisseaux"
     },
+    "organ": "heart",
     "system": "great_vessels",
     "function": {
       "en": "The large arteries and veins attached to the heart: they bring blood back to the atria and carry blood away from the ventricles.",
@@ -784,6 +842,7 @@
       "en": "Ascending aorta",
       "fr": "Aorte ascendante"
     },
+    "organ": "heart",
     "system": "great_vessels",
     "function": {
       "en": "Carries oxygen-rich blood from the left ventricle up to the aortic arch; its first branches are the coronary arteries.",
@@ -816,6 +875,7 @@
       "en": "Aortic arch",
       "fr": "Crosse de l'aorte"
     },
+    "organ": "heart",
     "system": "great_vessels",
     "function": {
       "en": "Carries blood from the ascending to the descending aorta and gives the three arteries for the head, neck and arms.",
@@ -852,6 +912,7 @@
       "en": "Descending thoracic aorta",
       "fr": "Aorte thoracique descendante"
     },
+    "organ": "heart",
     "system": "great_vessels",
     "function": {
       "en": "Carries oxygen-rich blood down through the chest to the abdomen, giving branches to the chest wall, the bronchi and the oesophagus.",
@@ -884,6 +945,7 @@
       "en": "Pulmonary trunk",
       "fr": "Tronc pulmonaire"
     },
+    "organ": "heart",
     "system": "great_vessels",
     "function": {
       "en": "Carries oxygen-poor blood from the right ventricle towards the lungs, then divides into the right and left pulmonary arteries.",
@@ -916,6 +978,7 @@
       "en": "Right pulmonary artery",
       "fr": "Artère pulmonaire droite"
     },
+    "organ": "heart",
     "system": "great_vessels",
     "function": {
       "en": "Carries oxygen-poor blood from the pulmonary trunk to the right lung.",
@@ -948,6 +1011,7 @@
       "en": "Left pulmonary artery",
       "fr": "Artère pulmonaire gauche"
     },
+    "organ": "heart",
     "system": "great_vessels",
     "function": {
       "en": "Carries oxygen-poor blood from the pulmonary trunk to the left lung.",
@@ -980,6 +1044,7 @@
       "en": "Right pulmonary veins",
       "fr": "Veines pulmonaires droites"
     },
+    "organ": "heart",
     "system": "great_vessels",
     "function": {
       "en": "Bring oxygen-rich blood from the right lung back to the left atrium.",
@@ -1013,6 +1078,7 @@
       "en": "Left pulmonary veins",
       "fr": "Veines pulmonaires gauches"
     },
+    "organ": "heart",
     "system": "great_vessels",
     "function": {
       "en": "Bring oxygen-rich blood from the left lung back to the left atrium.",
@@ -1046,6 +1112,7 @@
       "en": "Superior vena cava",
       "fr": "Veine cave supérieure"
     },
+    "organ": "heart",
     "system": "great_vessels",
     "function": {
       "en": "Brings oxygen-poor blood from the head, neck, arms and upper chest back to the right atrium.",
@@ -1082,6 +1149,7 @@
       "en": "Inferior vena cava",
       "fr": "Veine cave inférieure"
     },
+    "organ": "heart",
     "system": "great_vessels",
     "function": {
       "en": "Brings oxygen-poor blood from everything below the diaphragm (legs, abdomen, pelvis) back to the right atrium.",
@@ -1110,6 +1178,314 @@
     "fma": [
       "FMA10951"
     ],
+    "status": "draft"
+  },
+  {
+    "id": "lungs",
+    "name": {
+      "en": "Lungs",
+      "fr": "Poumons"
+    },
+    "organ": "lungs",
+    "system": "lungs",
+    "function": {
+      "en": "Bring air close to the blood so that oxygen passes into the blood and carbon dioxide passes out of it (gas exchange).",
+      "fr": "Mettent l'air au contact du sang : l'oxygène passe dans le sang et le dioxyde de carbone en sort (échanges gazeux)."
+    },
+    "location": {
+      "en": "In the chest, one on each side of the heart, each in its own pleural cavity, resting on the diaphragm.",
+      "fr": "Dans le thorax, un de chaque côté du cœur, chacun dans sa cavité pleurale, posés sur le diaphragme."
+    },
+    "facts": [
+      {
+        "en": "The right lung has three lobes and the left lung two: the left one leaves room for the heart.",
+        "fr": "Le poumon droit a trois lobes et le gauche deux : le gauche laisse de la place au cœur."
+      },
+      {
+        "en": "Gas exchange happens in hundreds of millions of tiny air sacs, the alveoli, with a total surface of about 70 m².",
+        "fr": "Les échanges gazeux se font dans des centaines de millions de petits sacs d'air, les alvéoles, d'une surface totale d'environ 70 m²."
+      },
+      {
+        "en": "They receive all the blood pumped by the right ventricle through the pulmonary arteries, and send it back oxygenated to the left atrium through the pulmonary veins.",
+        "fr": "Ils reçoivent tout le sang propulsé par le ventricule droit par les artères pulmonaires, et le renvoient oxygéné à l'oreillette gauche par les veines pulmonaires."
+      }
+    ],
+    "source": "HRA",
+    "licence": "CC BY 4.0",
+    "status": "draft"
+  },
+  {
+    "id": "lobes",
+    "name": {
+      "en": "Lung lobes",
+      "fr": "Lobes pulmonaires"
+    },
+    "organ": "lungs",
+    "system": "lobes",
+    "function": {
+      "en": "The large divisions of the lungs. Each lobe has its own lobar bronchus and its own branches of the pulmonary artery and veins.",
+      "fr": "Les grandes divisions des poumons. Chaque lobe a sa propre bronche lobaire et ses propres branches de l'artère et des veines pulmonaires."
+    },
+    "location": {
+      "en": "The lobes are separated by deep grooves, the fissures: an oblique fissure in each lung, and a horizontal fissure in the right lung.",
+      "fr": "Les lobes sont séparés par des sillons profonds, les scissures : une scissure oblique dans chaque poumon, et une scissure horizontale dans le poumon droit."
+    },
+    "facts": [
+      {
+        "en": "Each lobe is divided into bronchopulmonary segments, each with its own segmental bronchus: about ten in each lung.",
+        "fr": "Chaque lobe se divise en segments broncho-pulmonaires, chacun avec sa propre bronche segmentaire : une dizaine dans chaque poumon."
+      },
+      {
+        "en": "Because each segment has its own airway and blood supply, a surgeon can remove one segment or one lobe and leave the rest working.",
+        "fr": "Comme chaque segment a sa propre bronche et sa propre vascularisation, un chirurgien peut retirer un segment ou un lobe en laissant le reste fonctionner."
+      }
+    ],
+    "source": "HRA",
+    "licence": "CC BY 4.0",
+    "status": "draft"
+  },
+  {
+    "id": "right_upper_lobe",
+    "name": {
+      "en": "Right upper lobe",
+      "fr": "Lobe supérieur droit"
+    },
+    "organ": "lungs",
+    "system": "lobes",
+    "function": {
+      "en": "Takes part in gas exchange for the top of the right lung.",
+      "fr": "Participe aux échanges gazeux dans la partie haute du poumon droit."
+    },
+    "location": {
+      "en": "The top part of the right lung, above the horizontal fissure; its apex rises just above the collarbone.",
+      "fr": "Partie haute du poumon droit, au-dessus de la scissure horizontale ; son sommet remonte juste au-dessus de la clavicule."
+    },
+    "facts": [
+      {
+        "en": "It has three segments: apical, posterior and anterior.",
+        "fr": "Il compte trois segments : apical, postérieur et antérieur."
+      },
+      {
+        "en": "Its bronchus is the first branch of the right main bronchus.",
+        "fr": "Sa bronche est la première branche de la bronche principale droite."
+      }
+    ],
+    "source": "HRA",
+    "licence": "CC BY 4.0",
+    "status": "draft"
+  },
+  {
+    "id": "right_middle_lobe",
+    "name": {
+      "en": "Right middle lobe",
+      "fr": "Lobe moyen droit"
+    },
+    "organ": "lungs",
+    "system": "lobes",
+    "function": {
+      "en": "Takes part in gas exchange in the front, lower part of the right lung.",
+      "fr": "Participe aux échanges gazeux dans la partie avant et basse du poumon droit."
+    },
+    "location": {
+      "en": "Between the horizontal and the oblique fissures, at the front of the right lung, against the right side of the heart.",
+      "fr": "Entre la scissure horizontale et la scissure oblique, à l'avant du poumon droit, contre le côté droit du cœur."
+    },
+    "facts": [
+      {
+        "en": "Only the right lung has a middle lobe.",
+        "fr": "Seul le poumon droit possède un lobe moyen."
+      },
+      {
+        "en": "It has two segments, lateral and medial; the lingula of the left upper lobe is its counterpart on the left.",
+        "fr": "Il compte deux segments, latéral et médial ; la lingula du lobe supérieur gauche est son équivalent à gauche."
+      }
+    ],
+    "source": "HRA",
+    "licence": "CC BY 4.0",
+    "status": "draft"
+  },
+  {
+    "id": "right_lower_lobe",
+    "name": {
+      "en": "Right lower lobe",
+      "fr": "Lobe inférieur droit"
+    },
+    "organ": "lungs",
+    "system": "lobes",
+    "function": {
+      "en": "Takes part in gas exchange in the back and base of the right lung; it is the largest lobe of the right lung.",
+      "fr": "Participe aux échanges gazeux à l'arrière et à la base du poumon droit ; c'est le plus grand lobe du poumon droit."
+    },
+    "location": {
+      "en": "Below and behind the oblique fissure; its base rests on the diaphragm.",
+      "fr": "Sous et derrière la scissure oblique ; sa base repose sur le diaphragme."
+    },
+    "facts": [
+      {
+        "en": "It has five segments: superior, and medial, anterior, lateral and posterior basal.",
+        "fr": "Il compte cinq segments : supérieur, et basaux médial, antérieur, latéral et postérieur."
+      },
+      {
+        "en": "An inhaled object most often ends up here, because the right main bronchus is wider, shorter and more vertical than the left one.",
+        "fr": "Un objet inhalé finit le plus souvent ici, car la bronche principale droite est plus large, plus courte et plus verticale que la gauche."
+      }
+    ],
+    "source": "HRA",
+    "licence": "CC BY 4.0",
+    "status": "draft"
+  },
+  {
+    "id": "left_upper_lobe",
+    "name": {
+      "en": "Left upper lobe",
+      "fr": "Lobe supérieur gauche"
+    },
+    "organ": "lungs",
+    "system": "lobes",
+    "function": {
+      "en": "Takes part in gas exchange in the top and front of the left lung.",
+      "fr": "Participe aux échanges gazeux dans la partie haute et avant du poumon gauche."
+    },
+    "location": {
+      "en": "Above and in front of the oblique fissure of the left lung.",
+      "fr": "Au-dessus et en avant de la scissure oblique du poumon gauche."
+    },
+    "facts": [
+      {
+        "en": "Its lower front part, the lingula (\"little tongue\"), corresponds to the right middle lobe.",
+        "fr": "Sa partie basse et antérieure, la lingula (« petite langue »), correspond au lobe moyen droit."
+      },
+      {
+        "en": "Its front edge has a hollow, the cardiac notch, where the heart lies against the chest wall.",
+        "fr": "Son bord antérieur présente une échancrure, l'incisure cardiaque, là où le cœur s'appuie contre la paroi du thorax."
+      }
+    ],
+    "source": "HRA",
+    "licence": "CC BY 4.0",
+    "status": "draft"
+  },
+  {
+    "id": "left_lower_lobe",
+    "name": {
+      "en": "Left lower lobe",
+      "fr": "Lobe inférieur gauche"
+    },
+    "organ": "lungs",
+    "system": "lobes",
+    "function": {
+      "en": "Takes part in gas exchange in the back and base of the left lung.",
+      "fr": "Participe aux échanges gazeux à l'arrière et à la base du poumon gauche."
+    },
+    "location": {
+      "en": "Below and behind the oblique fissure of the left lung; its base rests on the diaphragm.",
+      "fr": "Sous et derrière la scissure oblique du poumon gauche ; sa base repose sur le diaphragme."
+    },
+    "facts": [
+      {
+        "en": "It has a superior segment and basal segments; on the left, two of the basal segments are often joined into one.",
+        "fr": "Il compte un segment supérieur et des segments basaux ; à gauche, deux des segments basaux sont souvent réunis en un seul."
+      },
+      {
+        "en": "In this model a small hole in the source surface was closed automatically, so the lobe can show a filled cut.",
+        "fr": "Dans ce modèle, un petit trou de la surface source a été bouché automatiquement, pour que le lobe puisse montrer une coupe pleine."
+      }
+    ],
+    "source": "HRA",
+    "licence": "CC BY 4.0",
+    "status": "draft"
+  },
+  {
+    "id": "bronchi",
+    "name": {
+      "en": "Bronchi",
+      "fr": "Bronches"
+    },
+    "organ": "lungs",
+    "system": "bronchi",
+    "function": {
+      "en": "The airways that carry air from the trachea into each lung, branching again and again down to the alveoli.",
+      "fr": "Les voies aériennes qui conduisent l'air de la trachée jusque dans chaque poumon, en se divisant encore et encore jusqu'aux alvéoles."
+    },
+    "location": {
+      "en": "They enter each lung at its hilum and branch inside the lobes.",
+      "fr": "Elles entrent dans chaque poumon par son hile et se ramifient dans les lobes."
+    },
+    "facts": [
+      {
+        "en": "From the trachea to the alveoli the airways divide about 23 times.",
+        "fr": "De la trachée aux alvéoles, les voies aériennes se divisent environ 23 fois."
+      },
+      {
+        "en": "Cartilage in their wall keeps them open, and a layer of mucus moved by tiny hairs (cilia) carries dust back up towards the throat.",
+        "fr": "Du cartilage dans leur paroi les maintient ouvertes, et une couche de mucus déplacée par de minuscules cils fait remonter les poussières vers la gorge."
+      },
+      {
+        "en": "This model shows the lobar and segmental bronchi; the trachea and main bronchi are not in the source model.",
+        "fr": "Ce modèle montre les bronches lobaires et segmentaires ; la trachée et les bronches principales ne sont pas dans le modèle source."
+      }
+    ],
+    "source": "HRA",
+    "licence": "CC BY 4.0",
+    "status": "draft"
+  },
+  {
+    "id": "right_bronchi",
+    "name": {
+      "en": "Right bronchial tree",
+      "fr": "Arbre bronchique droit"
+    },
+    "organ": "lungs",
+    "system": "bronchi",
+    "function": {
+      "en": "Carries air to the three lobes of the right lung.",
+      "fr": "Conduit l'air vers les trois lobes du poumon droit."
+    },
+    "location": {
+      "en": "Inside the right lung, from its hilum into the upper, middle and lower lobes.",
+      "fr": "Dans le poumon droit, de son hile jusque dans les lobes supérieur, moyen et inférieur."
+    },
+    "facts": [
+      {
+        "en": "It gives the upper lobar bronchus, then the intermediate bronchus, which splits into the middle and lower lobar bronchi.",
+        "fr": "Il donne la bronche lobaire supérieure, puis la bronche intermédiaire, qui se divise en bronches lobaires moyenne et inférieure."
+      },
+      {
+        "en": "The lobar bronchi divide into ten segmental bronchi, one per segment.",
+        "fr": "Les bronches lobaires se divisent en dix bronches segmentaires, une par segment."
+      }
+    ],
+    "source": "HRA",
+    "licence": "CC BY 4.0",
+    "status": "draft"
+  },
+  {
+    "id": "left_bronchi",
+    "name": {
+      "en": "Left bronchial tree",
+      "fr": "Arbre bronchique gauche"
+    },
+    "organ": "lungs",
+    "system": "bronchi",
+    "function": {
+      "en": "Carries air to the two lobes of the left lung.",
+      "fr": "Conduit l'air vers les deux lobes du poumon gauche."
+    },
+    "location": {
+      "en": "Inside the left lung, from its hilum into the upper and lower lobes.",
+      "fr": "Dans le poumon gauche, de son hile jusque dans les lobes supérieur et inférieur."
+    },
+    "facts": [
+      {
+        "en": "It divides into an upper and a lower lobar bronchus; the upper one also gives the lingular bronchus.",
+        "fr": "Il se divise en une bronche lobaire supérieure et une inférieure ; la supérieure donne aussi la bronche lingulaire."
+      },
+      {
+        "en": "The left main bronchus, which leads to it, is longer and more horizontal than the right one, because it passes under the aortic arch.",
+        "fr": "La bronche principale gauche, qui y mène, est plus longue et plus horizontale que la droite, car elle passe sous la crosse de l'aorte."
+      }
+    ],
+    "source": "HRA",
+    "licence": "CC BY 4.0",
     "status": "draft"
   }
 ]

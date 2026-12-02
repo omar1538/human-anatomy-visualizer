@@ -1,209 +1,432 @@
-/* Track C: main interface (top bar, layers, AR, About window). Matches the Learn panel colours. */
-.ui-root,
-.ui-about,
-.ui-ar-overlay {
-  --ui-bg: rgba(15, 21, 32, 0.92);
-  --ui-border: #2e75b6;
-  --ui-text: #e8edf5;
-  --ui-muted: #9aa8bd;
-  --ui-accent: #ffb703;
-}
-
+/* Track C: main interface in the iOS-style dark theme (colours in base.css). Buttons are grey or
+   white only: grey when off, white with black text when on. */
 .ui-root {
   position: fixed;
-  top: max(12px, env(safe-area-inset-top));
-  left: max(12px, env(safe-area-inset-left));
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  max-width: calc(100% - 24px);
-  color: var(--ui-text);
-  font-size: 14px;
+  inset: 0;
+  pointer-events: none; /* the 3D view stays usable between the bars */
+  color: var(--hav-text);
+  font-size: 13px;
 }
 
-.ui-root[hidden] {
-  display: none;
+.ui-root > * {
+  pointer-events: auto;
 }
 
-.ui-bar,
-.ui-layers {
-  background: var(--ui-bg);
-  border: 1px solid var(--ui-border);
-  border-radius: 10px;
-  backdrop-filter: blur(6px);
+.ui-root[hidden],
+.ui-root [hidden] {
+  display: none !important;
 }
 
-.ui-bar {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px;
-}
-
-.ui-btn {
-  min-width: 40px;
-  min-height: 40px; /* comfortable touch target */
-  padding: 0 10px;
+.ui-root button,
+.ui-about button,
+.ui-ar-overlay button {
   font: inherit;
   color: inherit;
-  background: transparent;
-  border: 1px solid var(--ui-border);
-  border-radius: 8px;
   cursor: pointer;
 }
 
-.ui-btn:hover {
-  background: rgba(46, 117, 182, 0.25);
-}
-
-.ui-btn:focus-visible,
-.ui-layer-name:focus-visible,
-.ui-layer input:focus-visible {
-  outline: 2px solid var(--ui-accent);
+.ui-root :focus-visible,
+.ui-about :focus-visible,
+.ui-ar-overlay :focus-visible {
+  outline: 2px solid #fff;
   outline-offset: 2px;
 }
 
-.ui-icon {
-  padding: 0;
-  font-size: 18px;
+/* ---- Top bar ---- */
+.ui-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--hav-header);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 var(--hav-gap);
+  pointer-events: none;
+}
+
+.ui-header > * {
+  pointer-events: auto;
+}
+
+.ui-app-name {
+  min-width: calc(var(--hav-side) - 10px); /* the modes line up with the 3D view's left edge */
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.ui-organs {
+  margin-left: auto;
+}
+
+.ui-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.ui-segment[aria-disabled='true'],
+.ui-pill[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.ui-segment:disabled {
+  cursor: progress;
+}
+
+/* "Link copied", "Loading…", or the link to copy by hand, under the bar on the right. */
+.ui-header-status {
+  position: absolute;
+  top: calc(100% - 7px);
+  right: var(--hav-gap);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  font-size: 11px;
   font-weight: 600;
 }
 
-.ui-lang {
+.ui-header-status span:empty {
+  display: none;
+}
+
+.ui-header-status span {
+  padding: 5px 10px;
+  background: var(--hav-glass);
+  border-radius: 849px;
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+
+.ui-header-link {
+  width: min(306px, calc(100vw - 20px));
+  min-height: 31px;
+  padding: 0 10px;
+  box-sizing: border-box;
+  font: inherit;
+  color: inherit;
+  background: var(--hav-card-2);
+  border: 0;
+  border-radius: 8px;
+}
+
+/* A round button over the 3D view (reset): frosted like the pills. */
+.ui-glass {
+  background: var(--hav-glass);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+
+/* Round grey buttons: search, reset, About. */
+.ui-round {
+  width: 37px;
+  height: 37px;
+  flex: none;
   display: flex;
-  gap: 4px;
-  margin-left: 4px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: var(--hav-fill);
+  border: 0;
+  border-radius: 50%;
+  font-size: 15px;
 }
 
-.ui-lang-btn {
-  min-width: 40px;
-  font-size: 12px;
+.ui-round:hover {
+  background: var(--hav-fill-strong);
 }
 
-.ui-lang-btn[aria-pressed='true'] {
-  background: var(--ui-border);
+/* Segmented control: language, slice axis. */
+.ui-segmented {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--hav-fill);
+  border-radius: 849px;
+}
+
+.ui-segment {
+  min-width: 37px;
+  min-height: 32px;
+  padding: 0 12px;
+  color: var(--hav-muted) !important;
+  background: none;
+  border: 0;
+  border-radius: 849px;
+  font-size: 12px !important;
+  font-weight: 600;
+}
+
+.ui-segment[aria-pressed='true'] {
+  color: #fff !important;
+  background: var(--hav-selected);
   font-weight: 700;
 }
 
-.ui-layers {
-  padding: 6px 10px 8px;
-  min-width: 220px;
+/* Pills: tools over the 3D view, AR. White with black text when on. */
+.ui-pill {
+  min-height: 34px;
+  padding: 0 14px;
+  background: var(--hav-glass);
+  border: 0;
+  border-radius: 849px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  font-size: 13px !important;
+  font-weight: 600;
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
 }
 
-.ui-layers[hidden] {
-  display: none;
+.ui-pill[aria-pressed='true'],
+.ui-pill[aria-expanded='true'] {
+  color: #000 !important;
+  background: #fff;
+  box-shadow: none;
+}
+
+.ui-tools {
+  position: fixed;
+  top: calc(var(--hav-header) + 10px);
+  right: calc(var(--hav-gap) + 10px);
+  display: flex;
+  gap: 7px;
+}
+
+/* ---- Frosted panels over the 3D view: layers, slice ---- */
+.ui-layers,
+.ui-slice {
+  position: fixed;
+  top: calc(var(--hav-header) + 10px);
+  box-sizing: border-box;
+  background: var(--hav-glass);
+  border-radius: 19px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+}
+
+.ui-layers {
+  left: calc(var(--hav-side) + 2 * var(--hav-gap) + 10px);
+  width: 230px;
+  max-height: calc(100% - var(--hav-header) - 2 * var(--hav-gap) - 20px);
+  overflow-y: auto;
+  padding: 5px 0 8px;
 }
 
 .ui-layer {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 40px;
+  min-height: 39px;
+  padding: 0 10px 0 14px;
 }
 
-.ui-layer input {
-  width: 20px;
-  height: 20px;
-  margin: 0;
-  accent-color: var(--ui-border);
-  cursor: pointer;
+.ui-layer + .ui-layer {
+  border-top: 0.5px solid var(--hav-separator);
 }
 
 .ui-layer-name {
   flex: 1;
-  min-height: 36px;
+  order: -1; /* the name first, the switch on the right, as in iOS lists */
+  min-height: 34px;
   padding: 0;
-  font: inherit;
-  color: inherit;
   text-align: left;
   background: none;
   border: 0;
-  cursor: pointer;
+  font-size: 13px !important;
 }
 
 .ui-layer-name:hover {
-  color: var(--ui-accent);
   text-decoration: underline;
 }
 
-/* Slicing panel (Track A): same look as the layers list. */
-.ui-slice {
-  padding: 8px 10px;
-  min-width: 220px;
-  background: var(--ui-bg);
-  border: 1px solid var(--ui-border);
-  border-radius: 10px;
-  backdrop-filter: blur(6px);
+/* iOS switch, from a real checkbox: grey when off, white with a dark knob when on. */
+.ui-switch {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex: none;
+  width: 43px;
+  height: 26px;
+  margin: 0;
+  background: var(--hav-fill-strong);
+  border-radius: 849px;
+  cursor: pointer;
+  transition: background 0.2s;
 }
 
-.ui-slice[hidden] {
-  display: none;
+.ui-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  background: #8e8e93;
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.3);
+  transition:
+    left 0.2s,
+    background 0.2s;
+}
+
+.ui-switch:checked {
+  background: #fff;
+}
+
+.ui-switch:checked::after {
+  left: 19px;
+  background: #1c1c1e;
+}
+
+.ui-notice-line {
+  margin: 7px 14px 0;
+  font-size: 10px;
+  color: var(--hav-muted);
+}
+
+.ui-slice {
+  right: calc(var(--hav-gap) + 10px);
+  top: calc(var(--hav-header) + 54px);
+  width: 246px;
+  padding: 10px;
 }
 
 .ui-slice-axes {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-radius: 14px;
 }
 
-.ui-slice-axis {
-  font-size: 13px;
-}
-
-.ui-slice-axis[aria-pressed='true'] {
-  background: var(--ui-border);
-  font-weight: 700;
+.ui-slice-axes .ui-segment {
+  border-radius: 10px;
 }
 
 .ui-slice-row {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
   margin-top: 10px;
-  font-size: 13px;
+  font-size: 12px;
 }
 
 .ui-slice-row input[type='range'] {
   width: 100%;
-  accent-color: var(--ui-border);
+  accent-color: #fff;
 }
 
 .ui-slice-flip {
   flex-direction: row;
   align-items: center;
-  gap: 8px;
+  justify-content: space-between;
   cursor: pointer;
 }
 
 .ui-slice-flip input {
-  width: 20px;
-  height: 20px;
+  width: 19px;
+  height: 19px;
   margin: 0;
-  accent-color: var(--ui-border);
+  accent-color: #fff;
 }
 
 .ui-slice-row input:disabled,
 .ui-slice-row input:disabled + span {
-  opacity: 0.45;
+  opacity: 0.4;
 }
 
-.ui-notice-line {
-  margin: 6px 0 0;
-  font-size: 12px;
-  color: var(--ui-muted);
+/* ---- Search (search.mjs), under the top bar on the right ---- */
+.ui-search {
+  position: fixed;
+  top: calc(var(--hav-header) - 5px);
+  right: var(--hav-gap);
+  width: min(289px, calc(100vw - 20px));
+  box-sizing: border-box;
+  padding: 8px;
+  background: var(--hav-glass);
+  border-radius: 19px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  backdrop-filter: blur(20px) saturate(1.6);
+  z-index: 2;
 }
 
-.ui-ar {
-  background: var(--ui-border);
-  font-weight: 600;
+.ui-search input {
+  width: 100%;
+  min-height: 34px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 14px;
+  color: inherit;
+  background: var(--hav-fill);
+  border: 0;
+  border-radius: 10px;
 }
 
+.ui-search-results {
+  max-height: 40vh;
+  margin: 5px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.ui-search-option {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 5px;
+  min-height: 37px;
+  padding: 9px 10px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.ui-search-option:hover {
+  background: var(--hav-fill);
+}
+
+.ui-search-option[aria-selected='true'] {
+  color: #000;
+  background: #fff;
+}
+
+.ui-search-other {
+  font-size: 10px;
+  color: var(--hav-muted);
+}
+
+.ui-search-option[aria-selected='true'] .ui-search-other {
+  color: rgba(0, 0, 0, 0.6);
+}
+
+.ui-search-status {
+  margin: 5px 3px 0;
+  font-size: 10px;
+  color: var(--hav-muted);
+}
+
+.ui-search-status:empty {
+  display: none;
+}
+
+/* ---- AR ---- */
 .ui-ar-status {
+  position: fixed;
+  top: calc(var(--hav-header) - 7px);
+  right: var(--hav-gap);
+  max-width: 238px;
   margin: 0;
-  max-width: 260px;
-  font-size: 13px;
-  color: var(--ui-accent);
+  font-size: 11px;
+  color: var(--hav-text);
 }
 
 .ui-ar-status:empty {
@@ -216,9 +439,9 @@
   top: 0;
   left: 0;
   right: 0;
-  padding: max(12px, env(safe-area-inset-top)) 12px 12px;
+  padding: max(10px, env(safe-area-inset-top)) 10px 10px;
   color: #fff;
-  font-size: 16px;
+  font-size: 14px;
   text-shadow: 0 1px 2px #000;
 }
 
@@ -227,29 +450,28 @@
 }
 
 .ui-ar-overlay p {
-  margin: 0 0 10px;
-}
-
-.ui-ar-overlay .ui-btn {
-  background: var(--ui-bg);
+  margin: 0 0 8px;
 }
 
 /* ---- About window ---- */
 .ui-about {
-  width: min(560px, calc(100% - 32px));
-  max-height: calc(100% - 48px);
-  padding: 0 20px 18px;
+  width: min(476px, calc(100% - 27px));
+  max-height: calc(100% - 41px);
+  padding: 0 19px 17px;
   box-sizing: border-box;
-  color: var(--ui-text);
-  background: #121a28;
-  border: 1px solid var(--ui-border);
-  border-radius: 12px;
-  font-size: 14px;
+  color: var(--hav-text);
+  background: var(--hav-card);
+  border: 0;
+  border-radius: 22px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  font-size: 13px;
   line-height: 1.5;
 }
 
 .ui-about::backdrop {
   background: rgba(0, 0, 0, 0.6);
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
 }
 
 .ui-about-header {
@@ -259,70 +481,133 @@
   align-items: center;
   justify-content: space-between;
   padding-top: 12px;
-  background: #121a28;
+  background: var(--hav-card);
 }
 
 .ui-about h2 {
   margin: 0;
-  font-size: 20px;
+  font-size: 19px;
 }
 
 .ui-about h3 {
-  margin: 18px 0 4px;
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--ui-muted);
+  margin: 15px 0 3px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--hav-muted);
 }
 
 .ui-about p,
 .ui-about ul {
-  margin: 6px 0;
+  margin: 5px 0;
 }
 
 .ui-about ul {
-  padding-left: 20px;
+  padding-left: 17px;
 }
 
 .ui-about a {
-  color: var(--ui-accent);
+  color: #fff;
   overflow-wrap: anywhere;
 }
 
 .ui-about-close {
-  min-width: 40px;
-  min-height: 40px;
-  font-size: 24px;
-  color: inherit;
-  background: none;
+  width: 31px;
+  height: 31px;
+  font-size: 19px;
+  background: var(--hav-fill);
   border: 0;
-  cursor: pointer;
+  border-radius: 50%;
 }
 
 .ui-notice {
   padding: 8px 10px;
-  border-left: 3px solid var(--ui-accent);
-  background: rgba(255, 183, 3, 0.08);
+  background: var(--hav-fill);
+  border-radius: 10px;
 }
 
 .ui-credits li + li {
-  margin-top: 8px;
+  margin-top: 7px;
 }
 
 .ui-muted {
-  font-size: 13px;
-  color: var(--ui-muted);
+  font-size: 11px;
+  color: var(--hav-muted);
 }
 
-/* Phones: the bar stays on one line; the layers list opens below it. */
+/* ---- Phones: name on its own line, tools in a column on the right ---- */
 @media (max-width: 640px) {
-  .ui-root {
-    top: max(8px, env(safe-area-inset-top));
-    left: max(8px, env(safe-area-inset-left));
+  /* Name and search/share on the first line, the modes on the second, organ and language on the
+     third, as in the phone design. */
+  .ui-header {
+    height: auto;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'name actions'
+      'modes modes'
+      'organs lang';
+    gap: 7px;
+    padding: max(8px, env(safe-area-inset-top)) 10px 0;
   }
 
-  .ui-layers {
+  .ui-app-name {
+    grid-area: name;
+    min-width: 0;
+    align-self: center;
+    font-size: 14px;
+    white-space: normal;
+  }
+
+  .ui-header-actions {
+    grid-area: actions;
+  }
+
+  .ui-modes {
+    grid-area: modes;
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+
+  .ui-organs {
+    grid-area: organs;
+    justify-self: start;
+    margin-left: 0;
+  }
+
+  .ui-header > .ui-segmented:not(.ui-modes, .ui-organs) {
+    grid-area: lang;
+    justify-self: end;
+  }
+
+  .ui-header-status {
+    top: calc(100% + 3px);
+    right: 10px;
+  }
+
+  .ui-tools {
+    top: calc(var(--hav-header) + 7px);
+    right: 10px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .ui-layers,
+  .ui-slice {
+    top: calc(var(--hav-header) + 7px);
+    left: 10px;
+    right: auto;
+    width: min(230px, calc(100vw - 110px));
     max-height: 40vh;
     overflow-y: auto;
+  }
+
+  .ui-search {
+    right: 10px;
+  }
+
+  /* 16px or more: iOS zooms the whole page when a smaller text box gets focus. */
+  .ui-search input {
+    font-size: 16px;
   }
 }

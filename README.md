@@ -35,13 +35,13 @@ Add `?dev` to the address to see the active renderer (`Renderer: WebGPU`).
 | -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **3D viewer on WebGPU** (no WebGL 2 fallback), mouse and touch controls                                              | Done: runs on WebGPU in Edge on a laptop GPU; phones pending                                                                                        |
 | **Place an organ, a group or the whole heart in your room** with WebXR, on a detected surface or floating in the air | Written; now needs WebXR through WebGPU (`XRGPUBinding`), which most phone browsers do not have yet                                                 |
-| **Move, rotate and scale** the placed organ with gestures                                                            | Planned                                                                                                                                             |
-| **Choose organs and see labels inside AR**                                                                           | Planned                                                                                                                                             |
+| **Move, rotate and scale** the placed organ with gestures                                                            | Written: tap to move, drag or twist to turn, pinch to resize; tested with a simulated session, not on a phone                                       |
+| **Choose organs and see labels inside AR**                                                                           | Choosing what is placed: written (`viewer.select` during AR). Labels: on the 3D view (Labels button); not in AR yet                                 |
 | **Explore the heart by layer** (chambers, valves, coronary arteries, cardiac veins, great vessels)                   | Done                                                                                                                                                |
 | **Learn mode**: select a structure to get its function, location and key facts (EN/FR)                               | Working: the Learn panel (`src/scripts/learn/`) shows the FR/EN record of the selected structure or group; texts are drafts until the Week 6 review |
 | **Quiz mode**: "find this organ", "name this organ", with progress saved on the device                               | Planned                                                                                                                                             |
 | **Slicing**: cut through an organ with an adjustable plane to see the inside                                         | Done: "Slice" menu in the toolbar (three axes, position, keep the other half)                                                                       |
-| **Shareable lesson links**: a teacher sends one link, the class sees the same view                                   | Planned                                                                                                                                             |
+| **Shareable lesson links**: a teacher sends one link, the class sees the same view                                   | Working: Share button (bottom right) copies a `?view=` link with the organ, camera, layers, cut and selection                                       |
 | **Offline PWA**: revise anywhere, no connection needed                                                               | Working: installable, and the heart, `organs.json` and the quiz bank work offline after the first visit                                             |
 | _Stretch:_ **flow visualisation** along vessels and airways with WebGPU compute shaders                              | Stretch                                                                                                                                             |
 | _Stretch:_ **real CT slices** linked to the model                                                                    | Stretch                                                                                                                                             |
@@ -95,7 +95,8 @@ human-anatomy-visualizer/
 │   │   │   ├── scene.mjs        Scene, camera, lights, framing the model on screen
 │   │   │   ├── controls.mjs     Orbit, zoom and pan (mouse and touch)
 │   │   │   ├── camera.mjs       Fly-to: framing a structure and the smooth camera move
-│   │   │   ├── loader.mjs       Loads heart.glb and organs.json
+│   │   │   ├── loader.mjs       Loads a GLB and organs.json
+│   │   │   ├── catalogue.mjs    The organs the app can show; loads each one once, when asked
 │   │   │   ├── layers.mjs       Layers (the 5 groups) and isolate mode
 │   │   │   ├── picking.mjs      Click or tap to select a structure, highlight
 │   │   │   ├── slicing.mjs      Cutting plane with a filled cross-section
@@ -103,9 +104,13 @@ human-anatomy-visualizer/
 │   │   │   ├── xray.mjs         X-ray mode: swaps materials and back
 │   │   │   ├── viewstate.mjs    The view as data, for shareable links
 │   │   │   ├── perf.mjs         Frame-rate measurement
+│   │   │   ├── labels.mjs       Name labels on the model
 │   │   │   ├── xr.mjs           Optional WebXR AR: place the organ in the room
+│   │   │   ├── gestures.mjs     AR touch gestures: turn and resize the placed organ
 │   │   │   └── placeholder.mjs  Stand-in body shown if the model cannot load
-│   │   ├── ui/                  Track C: toolbar, About window, "WebGPU is required" message
+│   │   ├── ui/                  Toolbar, About window, "WebGPU is required" message, viewBar.mjs
+│   │   │                        (organ menu, Labels and Share buttons)
+│   │   ├── share/link.mjs       Shareable lesson links: the view in the address (?view=)
 │   │   ├── learn/               Track C: Learn mode, current language (EN/FR)
 │   │   ├── pwa/register.mjs     Track C: registers the service worker (production build only)
 │   │   ├── dev/devPanel.mjs     Developer panel, only with ?dev in the URL
@@ -114,7 +119,8 @@ human-anatomy-visualizer/
 │   ├── styles/                  All the CSS
 │   │   ├── base.css             Page background and the full-screen 3D viewer
 │   │   ├── ui.css               Toolbar, panels, About window
-│   │   └── learnMode.css        Learn mode panel
+│   │   ├── learnMode.css        Learn mode panel
+│   │   └── viewBar.css          Organ menu, Labels and Share buttons
 │   │
 │   ├── assets/                  Files the app loads at run time
 │   │   ├── models/heart.glb     The 3D heart: 29 structures in 5 groups (built by the pipeline)

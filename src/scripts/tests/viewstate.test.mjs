@@ -1,11 +1,7 @@
 // Track A: tests for the view state used by shareable lesson links (scripts/render/viewstate.mjs).
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  captureViewState,
-  parseViewState,
-  VIEW_STATE_VERSION,
-} from '../render/viewstate.mjs';
+import { captureViewState, parseViewState, VIEW_STATE_VERSION } from '../render/viewstate.mjs';
 
 const v = (x, y, z) => ({ x, y, z });
 const parts = {
@@ -85,6 +81,16 @@ describe('parseViewState', () => {
     assert.deepEqual(parseViewState({ isolated: 'valves' }), { isolated: 'valves' });
     assert.deepEqual(parseViewState({ isolated: null }), { isolated: null });
     assert.deepEqual(parseViewState({ isolated: '<img>' }), {});
+  });
+
+  test('organ: captured; kept when valid; null, missing or invalid all mean "the organ on screen"', () => {
+    assert.equal(captureViewState({ ...parts, organ: 'heart' }).organ, 'heart');
+    assert.equal(captureViewState(parts).organ, null);
+    const back = parseViewState(JSON.stringify(captureViewState({ ...parts, organ: 'lungs' })));
+    assert.equal(back.organ, 'lungs');
+    assert.deepEqual(parseViewState({ organ: null }), {});
+    assert.deepEqual(parseViewState({ organ: '../heart' }), {});
+    assert.deepEqual(parseViewState({ organ: 7 }), {});
   });
 
   test('an empty object is valid and changes nothing', () => {

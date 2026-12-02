@@ -1,11 +1,14 @@
 // Application entry point.
 import { createViewer } from './render/index.mjs';
 import { loadGLB, loadOrganIndex } from './render/loader.mjs';
+import { isOrganId, organModelUrl } from './render/catalogue.mjs';
 import { createPlaceholderBody } from './render/placeholder.mjs';
 import { mountDevPanel } from './dev/devPanel.mjs';
 import { registerServiceWorker } from './pwa/register.mjs';
 import { mountLearnMode } from './learn/learnMode.mjs';
 import { mountUI } from './ui/toolbar.mjs';
+import { mountViewBar } from './ui/viewBar.mjs';
+import { readViewParam } from './share/link.mjs';
 import { showWebGPUUnavailable } from './ui/unsupported.mjs';
 
 // Registered first, so the app shell is cached even if the viewer fails to start.
@@ -13,28 +16,38 @@ registerServiceWorker();
 
 const container = document.getElementById('viewer');
 
-// The heart model and its metadata follow docs/DATA_CONTRACT.md (Track B).
-// ?model=<url> loads another GLB, and ?model=placeholder shows the stand-in body.
-const DEFAULT_MODEL = 'assets/models/heart.glb';
+// The models and their metadata follow docs/DATA_CONTRACT.md (Track B). The heart opens first;
+// ?organ=<id> opens another organ of the catalogue (assets/models/<id>.glb).
+// ?view=<state> is a shared lesson link (share/link.mjs): its organ opens first, then its view.
+// ?model=<url> loads any GLB, and ?model=placeholder shows the stand-in body.
+const DEFAULT_ORGAN = 'heart';
 const ORGANS_URL = 'assets/data/organs.json';
 
-async function loadModel(url) {
-  if (url === 'placeholder') return createPlaceholderBody();
+/** @returns {Promise<{ model: object, id: string | null }>} id null: not an organ of the catalogue */
+async function loadModel(url, id) {
+  if (url === 'placeholder') return { model: createPlaceholderBody(), id: null };
   try {
-    return await loadGLB(url);
+    return { model: await loadGLB(url), id };
   } catch (error) {
     console.error(`Model ${url} could not be loaded, showing the placeholder body:`, error);
-    return createPlaceholderBody();
+    return { model: createPlaceholderBody(), id: null };
   }
 }
 
 const params = new URLSearchParams(location.search);
-const modelUrl = params.get('model') ?? DEFAULT_MODEL;
-const [model, meta] = await Promise.all([loadModel(modelUrl), loadOrganIndex(ORGANS_URL)]);
+const sharedView = readViewParam(location.search);
+const askedOrgan = sharedView?.organ ?? params.get('organ');
+const organId = isOrganId(askedOrgan) ? askedOrgan : DEFAULT_ORGAN;
+const [first, meta] = await Promise.all([
+  params.has('model')
+    ? loadModel(params.get('model'), null)
+    : loadModel(organModelUrl(organId), organId),
+  loadOrganIndex(ORGANS_URL),
+]);
 
 let viewer;
 try {
-  viewer = await createViewer({ container, model, meta });
+  viewer = await createViewer({ container, model: first.model, meta, modelId: first.id });
 } catch (error) {
   // WebGPU only: without it there is no viewer, so explain why instead of a blank page.
   if (error?.name !== 'WebGPUUnavailableError') throw error;
@@ -44,7 +57,12 @@ try {
 
 if (viewer) {
   mountUI(viewer, meta);
+  mountViewBar(viewer); // before Learn mode, whose bottom sheet must cover it on phones
   mountLearnMode(viewer, meta);
+  // After the interface, so Learn mode opens the shared selection's record.
+  if (sharedView && !viewer.setViewState(sharedView)) {
+    console.warn('The shared view could not be applied (its organ could not be loaded).');
+  }
   // The developer panel (backend, raw ids, test controls) only with ?dev in the URL.
   if (params.has('dev')) mountDevPanel(viewer);
 

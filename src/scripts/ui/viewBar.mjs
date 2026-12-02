@@ -1,4 +1,5 @@
-// Bottom-right bar: choose the organ (heart, lungs, ...) and share the current view as a link.
+// Bottom-right bar: choose the organ (heart, lungs, ...), show name labels on the model, and share
+// the current view as a link.
 // Own file and own styles, so the toolbar (toolbar.mjs) can take these controls over later
 // without a merge conflict.
 import '../../styles/viewBar.css';
@@ -10,6 +11,8 @@ const TEXT = {
     organ: 'Organ',
     loading: (p) => (p == null ? 'Loading…' : `Loading… ${p} %`),
     failed: 'This organ could not be loaded.',
+    labels: 'Labels',
+    labelsTitle: 'Show the names of the layers and of the selected structure on the model',
     share: 'Share',
     shareTitle: 'Copy a link to this exact view (organ, angle, layers, cut, selection)',
     copied: 'Link copied',
@@ -19,6 +22,8 @@ const TEXT = {
     organ: 'Organe',
     loading: (p) => (p == null ? 'Chargement…' : `Chargement… ${p} %`),
     failed: "Cet organe n'a pas pu être chargé.",
+    labels: 'Étiquettes',
+    labelsTitle: 'Afficher les noms des calques et de la structure sélectionnée sur le modèle',
     share: 'Partager',
     shareTitle: 'Copier un lien vers cette vue exacte (organe, angle, calques, coupe, sélection)',
     copied: 'Lien copié',
@@ -46,6 +51,16 @@ export function mountViewBar(viewer) {
   organLabel.append(organText, select);
   organLabel.hidden = organs.length < 2;
 
+  // ---- Labels ----
+  const labels = el('button', 'view-bar-btn');
+  labels.type = 'button';
+  labels.id = 'labels-toggle';
+  const labelText = (id) => localized(viewer.organ(id)?.name, getLanguage()) || id;
+  labels.addEventListener('click', () => {
+    viewer.setLabels(!viewer.areLabelsOn(), { text: labelText });
+    render();
+  });
+
   // ---- Share ----
   const share = el('button', 'view-bar-btn');
   share.type = 'button';
@@ -57,7 +72,7 @@ export function mountViewBar(viewer) {
   linkBox.readOnly = true;
   linkBox.hidden = true;
 
-  bar.append(organLabel, share, status, linkBox);
+  bar.append(organLabel, labels, share, status, linkBox);
   document.body.append(bar);
 
   let statusTimer;
@@ -117,6 +132,11 @@ export function mountViewBar(viewer) {
       }),
     );
     select.value = current;
+    labels.textContent = t.labels;
+    labels.title = t.labelsTitle;
+    labels.setAttribute('aria-pressed', String(viewer.areLabelsOn()));
+    // The labels follow the interface language.
+    if (viewer.areLabelsOn()) viewer.setLabels(true, { text: labelText });
     share.textContent = t.share;
     share.title = t.shareTitle;
   }

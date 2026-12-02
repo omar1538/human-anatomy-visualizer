@@ -13,6 +13,7 @@ import { createFlight, framingFor } from './camera.mjs';
 import { captureViewState, parseViewState } from './viewstate.mjs';
 import { createOrganCache, isOrganId, organCatalogue, organModelUrl } from './catalogue.mjs';
 import { loadGLB } from './loader.mjs';
+import { createLabelLayer, labelTargets } from './labels.mjs';
 
 const FLY_DURATION_MS = 700;
 const prefersReducedMotion = () =>
@@ -86,6 +87,15 @@ export async function createViewer({
   }
   attach(model, meta);
   const modelListeners = new Set();
+
+  // Name labels over the model (off by default). `labelText` gives the text for an id.
+  const nameOf = (id) => {
+    const name = (meta[id] ?? allMeta[id])?.name;
+    return (typeof name === 'string' ? name : name?.en) || id;
+  };
+  const labels = createLabelLayer({ container, camera });
+  let labelsOn = false;
+  let labelText = nameOf;
   const listeners = new Set();
   let needsRender = true;
 
@@ -114,6 +124,7 @@ export async function createViewer({
     prepareCopy: (fn) => picker.withoutHighlight(() => xray.withoutXRay(fn)),
     onChange(active) {
       controls.enabled = !active; // in AR the camera follows the phone
+      labels.setVisible(labelsOn && !active); // HTML labels cannot follow the organ in AR
       needsRender = true;
       arListeners.forEach((cb) => cb(active));
     },
@@ -178,10 +189,20 @@ export async function createViewer({
     const moved = controls.update();
     if (moved || needsRender || measuring) {
       renderer.render(scene, camera);
+      if (labelsOn) updateLabels();
       countFrame();
       needsRender = false;
     }
   });
+
+  function updateLabels() {
+    const targets = labelTargets(
+      layers.systems(),
+      (s) => layers.isSystemVisible(s),
+      picker.selected()?.name ?? null,
+    );
+    labels.update(targets, (id) => model.getObjectByName(id), labelText);
+  }
 
   /** Puts `organ` on screen in place of the current model (setModel and showOrgan). */
   function replaceModel(organ, organMeta, id) {
@@ -194,6 +215,7 @@ export async function createViewer({
     picker.clear(); // unhighlights the old organ and tells onSelect listeners
     isolatedId = null;
     detach();
+    labels.clear(); // the new organ has other ids
     attach(organ, organMeta);
     if (keepXRay) setXRay(true);
     currentId = id;
@@ -433,6 +455,21 @@ export async function createViewer({
      * @returns {{ id: string, name: { en: string, fr: string } }[]}
      */
     organs: () => organCatalogue(allMeta),
+    /**
+     * Name labels on the model: every visible layer, and the selected structure (highlighted).
+     * Hidden during AR. Call again with a new `text` when the interface language changes.
+     * @param {boolean} enabled
+     * @param {{ text?: (id: string) => string }} [options] the label text for an id; default:
+     * the English name from organs.json, else the id
+     */
+    setLabels(enabled, { text } = {}) {
+      labelsOn = Boolean(enabled);
+      if (text) labelText = text;
+      labels.setVisible(labelsOn && !ar.isActive());
+      needsRender = true; // the labels are placed after the next frame is drawn
+    },
+    /** @returns {boolean} whether the labels are on */
+    areLabelsOn: () => labelsOn,
     /** @returns {string | null} the id given for the organ on screen */
     getModelId: () => currentId,
     /**
@@ -476,6 +513,7 @@ export async function createViewer({
     },
     dispose() {
       disposed = true;
+      labels.dispose();
       endFlight(false);
       endMeasure(null);
       ar.dispose();

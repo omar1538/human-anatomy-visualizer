@@ -100,6 +100,20 @@ The viewer shows one organ at a time and can switch to another one. The organs f
 - `?organ=<id>` in the address opens that organ first (default `heart`). The developer panel
   (`?dev`) has an organ menu, with the placeholder body to test a switch while only the heart exists.
 
+## Labels
+
+`viewer.setLabels(enabled, { text })` shows names on the model: one label per visible layer, at the
+centre of what is visible of it, plus a highlighted label for the selected structure.
+`viewer.areLabelsOn()` tells whether they are on.
+
+- `text(id)` gives a label's text; default: the English `name` from `organs.json`, else the id. The
+  **Labels** button (bottom right) passes the name in the interface language and calls
+  `setLabels` again when the language changes.
+- HTML labels over the canvas: sharp in any language, no GPU cost, ignored by screen readers (the
+  names are already in the Layers list and the Learn panel).
+- They follow the camera, layers, isolation and selection, and are rebuilt after an organ switch.
+- Hidden during AR: HTML cannot follow the placed organ.
+
 ## Frame rate
 
 `await viewer.measureFps({ seconds: 10 })` draws every frame for that time and returns
@@ -143,8 +157,11 @@ The object looks like this (version 1):
 }
 ```
 
-- Coordinates are rounded to 0.1 mm, so the JSON stays short enough for a link (Track C chooses
-  the URL format, for example `?view=` + `encodeURIComponent(JSON.stringify(state))`).
+- Coordinates are rounded to 0.1 mm, so the JSON stays short enough for a link.
+- **The links:** `src/scripts/share/link.mjs` puts the state in the address as
+  `?view=<JSON>` (`viewLink(state, location.href)`) and reads it back (`readViewParam(location.search)`,
+  checked, at most 2000 characters). `main.mjs` opens a link's organ first, then applies its view.
+  The **Share** button (bottom right, `src/scripts/ui/viewBar.mjs`) copies the link.
 - `setViewState` checks everything, because a link can contain anything: invalid parts are
   ignored, and missing parts leave that part of the view as it is.
 - `organ` is the organ on screen. `setViewState` refuses (`false`) a state for another organ: open

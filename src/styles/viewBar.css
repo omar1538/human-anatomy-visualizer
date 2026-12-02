@@ -91,3 +91,8 @@
     right: 8px;
   }
 }
+
+.view-bar-btn[aria-pressed='true'] {
+  border-color: #ffb703;
+  color: #ffb703;
+}

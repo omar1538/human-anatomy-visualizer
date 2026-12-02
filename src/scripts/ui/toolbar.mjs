@@ -9,7 +9,6 @@ import { createHeader } from './header.mjs';
 import { createSearch } from './search.mjs';
 import { toggleIsolation, onIsolationChange } from './isolate.mjs';
 import { createQuiz } from '../quiz/quizMode.mjs';
-import { createZoom } from './zoom.mjs';
 // Last, so its button styles win over ui.css, learnMode.css and quiz.css.
 import './liquidGlass.mjs';
 
@@ -295,9 +294,7 @@ export function mountUI(viewer, meta = {}) {
       header.setMode(mode);
     },
   });
-  // Zoom: + / − buttons in the 3D view's corner and + / − / 0 keys (the wheel and pinch work too).
-  const zoom = createZoom(viewer, { resetView: () => viewer.resetView() });
-  root.append(header.element, bar, search.panel, layers, slicePanel, zoom.element);
+  root.append(header.element, bar, search.panel, layers, slicePanel);
   if (arStatus) root.append(arStatus);
 
   document.body.append(root);

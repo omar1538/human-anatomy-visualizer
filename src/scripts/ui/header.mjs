@@ -15,7 +15,7 @@ const TEXT = {
     modes: 'Mode',
     explore: 'Explore',
     quiz: 'Quiz',
-    quizSoon: 'Quiz mode is coming soon',
+    quizTitle: 'Test yourself on this organ',
     ar: 'View in AR',
     organ: 'Organ',
     loading: 'Loading…',
@@ -29,7 +29,7 @@ const TEXT = {
     modes: 'Mode',
     explore: 'Explorer',
     quiz: 'Quiz',
-    quizSoon: 'Le mode quiz arrive bientôt',
+    quizTitle: 'Testez-vous sur cet organe',
     ar: 'Voir en RA',
     organ: 'Organe',
     loading: 'Chargement…',
@@ -81,21 +81,24 @@ function viewLink(state) {
 
 /**
  * @param {Awaited<ReturnType<typeof import('../render/index.mjs').createViewer>>} viewer
- * @param {{ searchToggle: HTMLElement, onEnterAR?: () => void }} options `onEnterAR` only when
- * the device supports AR
- * @returns {{ element: HTMLElement }}
+ * @param {{ searchToggle: HTMLElement, onEnterAR?: () => void, onMode?: (mode: 'explore' | 'quiz') => void }} options
+ * `onEnterAR` only when the device supports AR; `onMode` when Explore or Quiz is pressed
+ * @returns {{ element: HTMLElement, setMode(mode: 'explore' | 'quiz'): void }}
  */
-export function createHeader(viewer, { searchToggle, onEnterAR }) {
+export function createHeader(viewer, { searchToggle, onEnterAR, onMode }) {
   const header = el('header', 'ui-header');
   const name = el('span', 'ui-app-name', 'Human Anatomy Visualizer');
 
-  // ---- Mode: Explore is the app today; Quiz waits for Track B's quiz; AR where supported ----
+  // ---- Mode: Explore or Quiz (quizMode.mjs); View in AR where the device supports it ----
   const modes = el('div', 'ui-segmented ui-modes');
   modes.setAttribute('role', 'group');
+  let mode = 'explore';
   const explore = button('ui-segment');
-  explore.setAttribute('aria-pressed', 'true');
+  explore.id = 'mode-explore';
+  explore.addEventListener('click', () => onMode?.('explore'));
   const quiz = button('ui-segment');
-  quiz.setAttribute('aria-disabled', 'true');
+  quiz.id = 'mode-quiz';
+  quiz.addEventListener('click', () => onMode?.('quiz'));
   modes.append(explore, quiz);
   let ar = null;
   if (onEnterAR) {
@@ -188,7 +191,9 @@ export function createHeader(viewer, { searchToggle, onEnterAR }) {
     modes.setAttribute('aria-label', t.modes);
     explore.textContent = t.explore;
     quiz.textContent = t.quiz;
-    quiz.title = t.quizSoon;
+    quiz.title = t.quizTitle;
+    explore.setAttribute('aria-pressed', String(mode === 'explore'));
+    quiz.setAttribute('aria-pressed', String(mode === 'quiz'));
     if (ar) ar.textContent = t.ar;
     organs.setAttribute('aria-label', t.organ);
     const current = viewer.getModelId();
@@ -206,5 +211,12 @@ export function createHeader(viewer, { searchToggle, onEnterAR }) {
   viewer.onModelChange(render);
   onLanguageChange(render);
   render();
-  return { element: header };
+  return {
+    element: header,
+    /** Shows which mode is on (the quiz can also close itself). */
+    setMode(next) {
+      mode = next;
+      render();
+    },
+  };
 }

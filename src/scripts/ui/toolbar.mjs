@@ -8,6 +8,7 @@ import { getLanguage, onLanguageChange, localized } from '../learn/language.mjs'
 import { createHeader } from './header.mjs';
 import { createSearch } from './search.mjs';
 import { toggleIsolation, onIsolationChange } from './isolate.mjs';
+import { createQuiz } from '../quiz/quizMode.mjs';
 
 const TEXT = {
   en: {
@@ -279,7 +280,18 @@ export function mountUI(viewer, meta = {}) {
     viewer.onARChange((active) => overlay.classList.toggle('is-active', active));
   }
 
-  const header = createHeader(viewer, { searchToggle: search.toggle, onEnterAR: startAR });
+  // Quiz mode takes the Learn panel's place while it is open; the top bar's Explore / Quiz
+  // buttons open and close it.
+  const quiz = createQuiz(viewer, meta, { onClose: () => header.setMode('explore') });
+  const header = createHeader(viewer, {
+    searchToggle: search.toggle,
+    onEnterAR: startAR,
+    onMode(mode) {
+      if (mode === 'quiz') quiz.open();
+      else quiz.close();
+      header.setMode(mode);
+    },
+  });
   root.append(header.element, bar, search.panel, layers, slicePanel);
   if (arStatus) root.append(arStatus);
 

@@ -13,6 +13,7 @@ const viewer = await createViewer({ container, model, meta });
 | `container` | HTML element that will hold the canvas                                                      |
 | `model`     | Root `Object3D` (a loaded GLB scene, see `loadGLB`)                                         |
 | `meta`      | Optional `organs.json` indexed by id (see `loadOrganIndex`), used for layers and Learn mode |
+| `modelId`   | Optional id of the organ in `model` (for example `'heart'`), returned by `getModelId()`     |
 
 ## Viewer methods
 
@@ -61,8 +62,7 @@ each other. The shader is explained in [`SHADERS.md`](SHADERS.md).
 
 - Selection, the selection highlight, layer toggles and slicing keep working in x-ray mode.
 - Organs placed in AR always use their normal materials, even if x-ray mode is on.
-- There is no button yet: Track C adds it to the toolbar. Until then, with `?dev`, type
-  `viewer.setXRay(true)` in the browser console.
+- The **X-ray** button (bottom right, `src/scripts/ui/viewBar.mjs`) switches it on and off.
 
 ## Isolate
 
@@ -74,6 +74,44 @@ each other. The shader is explained in [`SHADERS.md`](SHADERS.md).
 - A structure is shown when its layer is on **and** it is part of the isolated structure, so toggling
   a layer never undoes the isolation. `isSystemVisible` reports the layer switch only.
 - There is no button yet: Track C adds it to the toolbar.
+
+## Organs (one at a time)
+
+The viewer shows one organ at a time and can switch to another one. The organs follow the
+[data contract v2.0 draft](DATA_CONTRACT.md): one GLB per organ, `assets/models/<id>.glb`, and one
+`organs.json` record per organ, recognised by `"organ"` equal to its own `"id"`.
+
+| Member                                       | Description                                                                                        |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `viewer.organs()`                            | The organs the app can show: `[{ id, name: { en, fr } }]`. With `organs.json` v1.0: the heart only |
+| `await viewer.showOrgan(id, { onProgress })` | Show an organ of that list. Downloaded the first time, then kept: showing it again is instant      |
+| `viewer.getModelId()`                        | Id of the organ on screen, or `null` (placeholder, or a model opened with `?model=`)               |
+| `viewer.onModelChange((id) => ...)`          | Called after every switch. Returns an unsubscribe function                                         |
+| `viewer.setModel(object, meta, { id })`      | Show a model that is already loaded (for example the placeholder). Returns `false` during AR       |
+
+- `showOrgan` returns a promise: `true` once the organ is on screen (or already was), `false` for
+  an invalid id, a failed download (logged), during AR, or when another organ was asked for meanwhile
+  (the latest request wins). `onProgress` gets the download progress from 0 to 1.
+- A switch clears the selection, isolation and cut, keeps x-ray mode, and frames the new organ.
+- **The layers change with the organ.** A layers panel must rebuild itself in `onModelChange`
+  (the developer panel does; the toolbar's Layers menu does not yet: Track C).
+- Opened organs work offline afterwards: the service worker keeps every model it has served.
+- `?organ=<id>` in the address opens that organ first (default `heart`). The developer panel
+  (`?dev`) has an organ menu, with the placeholder body to test a switch while only the heart exists.
+
+## Labels
+
+`viewer.setLabels(enabled, { text })` shows names on the model: one label per visible layer, at the
+centre of what is visible of it, plus a highlighted label for the selected structure.
+`viewer.areLabelsOn()` tells whether they are on.
+
+- `text(id)` gives a label's text; default: the English `name` from `organs.json`, else the id. The
+  **Labels** button (bottom right) passes the name in the interface language and calls
+  `setLabels` again when the language changes.
+- HTML labels over the canvas: sharp in any language, no GPU cost, ignored by screen readers (the
+  names are already in the Layers list and the Learn panel).
+- They follow the camera, layers, isolation and selection, and are rebuilt after an organ switch.
+- Hidden during AR: HTML cannot follow the placed organ.
 
 ## Frame rate
 
@@ -108,6 +146,7 @@ The object looks like this (version 1):
 ```json
 {
   "v": 1,
+  "organ": "heart",
   "camera": { "position": [0.012, 0.03, 0.31], "target": [0.0, 0.01, 0.0] },
   "selection": "left_ventricle",
   "hidden": ["cardiac_veins"],
@@ -117,12 +156,18 @@ The object looks like this (version 1):
 }
 ```
 
-- Coordinates are rounded to 0.1 mm, so the JSON stays short enough for a link (Track C chooses
-  the URL format, for example `?view=` + `encodeURIComponent(JSON.stringify(state))`).
+- Coordinates are rounded to 0.1 mm, so the JSON stays short enough for a link.
+- **The links:** `src/scripts/share/link.mjs` puts the state in the address as
+  `?view=<JSON>` (`viewLink(state, location.href)`) and reads it back (`readViewParam(location.search)`,
+  checked, at most 2000 characters). `main.mjs` opens a link's organ first, then applies its view.
+  The **Share** button (bottom right, `src/scripts/ui/viewBar.mjs`) copies the link.
 - `setViewState` checks everything, because a link can contain anything: invalid parts are
-  ignored, and missing parts leave that part of the view as it is. `selection: null` clears the
-  selection, `slice: null` removes the cut, `isolated: null` shows everything again. A state from a future version (`v` other than 1) is
-  refused (`false`).
+  ignored, and missing parts leave that part of the view as it is.
+- `organ` is the organ on screen. `setViewState` refuses (`false`) a state for another organ: open
+  the link with `if (state.organ) await viewer.showOrgan(state.organ);` then `viewer.setViewState(state)`.
+  A state without `organ` (or `null`) applies to the organ on screen.
+- `selection: null` clears the selection, `slice: null` removes the cut, `isolated: null` shows
+  everything again. A state from a future version (`v` other than 1) is refused (`false`).
 
 ## Augmented reality (WebXR)
 
@@ -142,6 +187,16 @@ AR is the core of the product. Select an organ on the phone, enter AR, then tap 
 - A tap places the selection (an organ, or a whole group such as all valves), or the whole model if
   nothing is selected. It keeps its real colours, without the selection highlight. Another tap moves it.
   With no surface detected, it floats 0.8 m in front of the phone.
+- **Gestures** (only with an `overlay`, which receives the touches): drag one finger sideways to
+  turn the placed organ, pinch two fingers to resize it (from 0.25× to 4× the placed size: 10 cm to
+  1.6 m by default), twist two fingers to turn it too. The end of a drag or pinch does not move the
+  organ; a tap still does, and keeps the angle the user chose. The overlay gets
+  `touch-action: none` during the session.
+- **Choosing what is placed, inside AR:** call `viewer.select(id)` (for example from a menu in the
+  overlay, with `preventDefault()` on its `beforexrselect`). The placed copy is replaced by the new
+  selection at the same place, angle and size; `select(null)` places the whole organ. The developer
+  panel's AR overlay has such a menu (whole organ, its groups, the structure selected before).
+  Switching to another organ (`showOrgan`) is not possible during AR.
 - AR runs through WebGPU, so it is only offered where the browser provides the WebXR/WebGPU binding (`XRGPUBinding`) and the session gets the `webgpu` feature. Most phones do not have it yet; there `viewer.arSupported` is `false`.
 
 ### Testing AR in a desktop browser
@@ -191,6 +246,4 @@ The app follows `docs/DATA_CONTRACT.md`:
 
 ## Coming in later weeks
 
-AR gestures to move, rotate and scale, and choosing an organ inside AR (waiting for the decision on
-AR with WebGPU), labels in AR (week 5). These method names are proposals until
-they ship. (Lazy loading per system does not apply while the app has a single model, `heart.glb`.)
+Labels in AR (week 5).

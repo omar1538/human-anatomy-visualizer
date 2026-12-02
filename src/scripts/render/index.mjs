@@ -11,6 +11,9 @@ import { createXRay } from './xray.mjs';
 import { createFrameMeter } from './perf.mjs';
 import { createFlight, framingFor } from './camera.mjs';
 import { captureViewState, parseViewState } from './viewstate.mjs';
+import { createOrganCache, isOrganId, organCatalogue, organModelUrl } from './catalogue.mjs';
+import { loadGLB } from './loader.mjs';
+import { createLabelLayer, labelTargets } from './labels.mjs';
 
 const FLY_DURATION_MS = 700;
 const prefersReducedMotion = () =>
@@ -22,8 +25,16 @@ const prefersReducedMotion = () =>
  * @param {import('three').Object3D} options.model root of the loaded model (GLB scene or placeholder)
  * @param {Record<string, {system?: string}>} [options.meta] organ metadata by id (organs.json)
  * @param {string | null} [options.modelId] id of the first organ (for getModelId)
+ * @param {(id: string, onProgress?: (ratio: number) => void) => Promise<import('three').Object3D>}
+ * [options.loadOrgan] how showOrgan() gets an organ's model (default: its GLB, see catalogue.mjs)
  */
-export async function createViewer({ container, model, meta = {}, modelId = null }) {
+export async function createViewer({
+  container,
+  model,
+  meta = {},
+  modelId = null,
+  loadOrgan = (id, onProgress) => loadGLB(organModelUrl(id), onProgress),
+}) {
   const { renderer, backend, arSupported } = await createRenderer(container);
   const { scene, camera } = createScene(container.clientWidth / container.clientHeight);
   // The stage always holds the current organ. Picking and the render loop work on the stage, so
@@ -32,6 +43,12 @@ export async function createViewer({ container, model, meta = {}, modelId = null
   stage.name = 'stage';
   scene.add(stage);
   let currentId = modelId;
+  // organs.json for every organ: showOrgan() passes it to each organ it shows.
+  const allMeta = meta;
+  const organs = createOrganCache(loadOrgan);
+  if (modelId) organs.set(modelId, model); // the first organ is already loaded
+  let organRequest = 0; // the latest showOrgan() call wins; setModel() cancels them all
+  let disposed = false;
 
   // The default view depends on the screen shape, so it is recomputed when the screen changes.
   let home = frameObject(camera, model);
@@ -70,6 +87,15 @@ export async function createViewer({ container, model, meta = {}, modelId = null
   }
   attach(model, meta);
   const modelListeners = new Set();
+
+  // Name labels over the model (off by default). `labelText` gives the text for an id.
+  const nameOf = (id) => {
+    const name = (meta[id] ?? allMeta[id])?.name;
+    return (typeof name === 'string' ? name : name?.en) || id;
+  };
+  const labels = createLabelLayer({ container, camera });
+  let labelsOn = false;
+  let labelText = nameOf;
   const listeners = new Set();
   let needsRender = true;
 
@@ -81,6 +107,8 @@ export async function createViewer({ container, model, meta = {}, modelId = null
     accept: (hit) => slicer.keeps(hit.point),
     onChange: (id, mesh) => {
       needsRender = true;
+      // Choosing another structure during AR swaps the organ already placed in the room.
+      if (ar.isActive()) ar.selectionChanged();
       listeners.forEach((cb) => cb(id, mesh));
     },
   });
@@ -96,6 +124,7 @@ export async function createViewer({ container, model, meta = {}, modelId = null
     prepareCopy: (fn) => picker.withoutHighlight(() => xray.withoutXRay(fn)),
     onChange(active) {
       controls.enabled = !active; // in AR the camera follows the phone
+      labels.setVisible(labelsOn && !active); // HTML labels cannot follow the organ in AR
       needsRender = true;
       arListeners.forEach((cb) => cb(active));
     },
@@ -160,10 +189,45 @@ export async function createViewer({ container, model, meta = {}, modelId = null
     const moved = controls.update();
     if (moved || needsRender || measuring) {
       renderer.render(scene, camera);
+      if (labelsOn) updateLabels();
       countFrame();
       needsRender = false;
     }
   });
+
+  function updateLabels() {
+    const targets = labelTargets(
+      layers.systems(),
+      (s) => layers.isSystemVisible(s),
+      picker.selected()?.name ?? null,
+    );
+    labels.update(targets, (id) => model.getObjectByName(id), labelText);
+  }
+
+  /** Puts `organ` on screen in place of the current model (setModel and showOrgan). */
+  function replaceModel(organ, organMeta, id) {
+    if (organ === model) {
+      currentId = id;
+      return true;
+    }
+    endFlight(false);
+    const keepXRay = xray.isEnabled();
+    picker.clear(); // unhighlights the old organ and tells onSelect listeners
+    isolatedId = null;
+    detach();
+    labels.clear(); // the new organ has other ids
+    attach(organ, organMeta);
+    if (keepXRay) setXRay(true);
+    currentId = id;
+    home = frameObject(camera, model);
+    controls.target.copy(home.target);
+    applyZoomLimits();
+    controls.update();
+    userMoved = false;
+    needsRender = true;
+    modelListeners.forEach((cb) => cb(id));
+    return true;
+  }
 
   const resize = new ResizeObserver(() => {
     const { clientWidth: w, clientHeight: h } = container;
@@ -254,7 +318,7 @@ export async function createViewer({ container, model, meta = {}, modelId = null
      * Metadata record for an organ or group id, from organs.json, or null if there is none.
      * Used by Learn mode to show the name, function and facts in English or French.
      */
-    organ: (id) => meta[id] ?? null,
+    organ: (id) => meta[id] ?? allMeta[id] ?? null,
     /**
      * Called with (id | null, object | null) whenever the selection changes. `object` is the
      * selected mesh, or a group when a group id was selected. Returns an unsubscribe function.
@@ -306,15 +370,18 @@ export async function createViewer({ container, model, meta = {}, modelId = null
         slice: slicer.get(),
         xray: xray.isEnabled(),
         isolated: isolatedId,
+        organ: currentId,
       }),
     /**
      * Restores a view from `getViewState()`, for example from a lesson link. Accepts the object
      * or its JSON text. Invalid parts are ignored, missing parts are left as they are.
-     * @returns {boolean} false if the state could not be used at all
+     * A view of another organ is refused: call `await showOrgan(state.organ)` first.
+     * @returns {boolean} false if the state could not be used at all, or is for another organ
      */
     setViewState(input) {
       const state = parseViewState(input);
       if (!state) return false;
+      if (state.organ && state.organ !== currentId) return false;
       endFlight(false);
       if (state.camera) {
         camera.position.fromArray(state.camera.position);
@@ -356,24 +423,53 @@ export async function createViewer({ container, model, meta = {}, modelId = null
     setModel(organ, organMeta = {}, { id = null } = {}) {
       if (!organ?.isObject3D) throw new TypeError('setModel needs a Three.js object');
       if (ar.isActive()) return false;
-      if (organ === model) return true;
-      endFlight(false);
-      const keepXRay = xray.isEnabled();
-      picker.clear(); // unhighlights the old organ and tells onSelect listeners
-      isolatedId = null;
-      detach();
-      attach(organ, organMeta);
-      if (keepXRay) setXRay(true);
-      currentId = id;
-      home = frameObject(camera, model);
-      controls.target.copy(home.target);
-      applyZoomLimits();
-      controls.update();
-      userMoved = false;
-      needsRender = true;
-      modelListeners.forEach((cb) => cb(id));
-      return true;
+      organRequest += 1; // an organ still downloading for showOrgan() must not replace this one
+      return replaceModel(organ, organMeta, id);
     },
+    /**
+     * Shows an organ of the catalogue by id, for example `'lungs'`. Its model is downloaded the first
+     * time (`assets/models/<id>.glb`) and kept, so showing it again is instant. Same rules as
+     * setModel: selection, isolation and the cut are cleared, x-ray stays, the organ is framed.
+     * @param {string} id organ id, from organs()
+     * @param {{ onProgress?: (ratio: number) => void }} [options] download progress, 0 to 1
+     * @returns {Promise<boolean>} true once the organ is on screen (or already was); false for an
+     * invalid id, a download that failed, during AR, or when another organ was asked for meanwhile
+     */
+    async showOrgan(id, { onProgress } = {}) {
+      if (!isOrganId(id) || ar.isActive()) return false;
+      if (id === currentId) return true;
+      const request = ++organRequest;
+      let organ;
+      try {
+        organ = await organs.get(id, onProgress);
+      } catch (error) {
+        console.error(`Organ "${id}" could not be loaded:`, error);
+        return false;
+      }
+      if (request !== organRequest || disposed || ar.isActive()) return false;
+      return replaceModel(organ, allMeta, id);
+    },
+    /**
+     * The organs the app can show, from organs.json (one record per organ root, data contract v2).
+     * With organs.json v1.0, only the heart.
+     * @returns {{ id: string, name: { en: string, fr: string } }[]}
+     */
+    organs: () => organCatalogue(allMeta),
+    /**
+     * Name labels on the model: every visible layer, and the selected structure (highlighted).
+     * Hidden during AR. Call again with a new `text` when the interface language changes.
+     * @param {boolean} enabled
+     * @param {{ text?: (id: string) => string }} [options] the label text for an id; default:
+     * the English name from organs.json, else the id
+     */
+    setLabels(enabled, { text } = {}) {
+      labelsOn = Boolean(enabled);
+      if (text) labelText = text;
+      labels.setVisible(labelsOn && !ar.isActive());
+      needsRender = true; // the labels are placed after the next frame is drawn
+    },
+    /** @returns {boolean} whether the labels are on */
+    areLabelsOn: () => labelsOn,
     /** @returns {string | null} the id given for the organ on screen */
     getModelId: () => currentId,
     /**
@@ -416,6 +512,8 @@ export async function createViewer({ container, model, meta = {}, modelId = null
       return measuring.promise;
     },
     dispose() {
+      disposed = true;
+      labels.dispose();
       endFlight(false);
       endMeasure(null);
       ar.dispose();

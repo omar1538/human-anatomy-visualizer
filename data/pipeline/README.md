@@ -24,8 +24,8 @@ Python 3.11+.
 
 ```sh
 python -m venv .venv
-.venv/Scripts/python -m pip install -r data_pipeline/requirements.txt   # Windows
-# .venv/bin/python -m pip install -r data_pipeline/requirements.txt    # macOS/Linux
+.venv/Scripts/python -m pip install -r data/pipeline/requirements.txt   # Windows
+# .venv/bin/python -m pip install -r data/pipeline/requirements.txt    # macOS/Linux
 ```
 
 Raw data goes in `data/raw/` (ignored by Git, see `docs/DATA_SOURCES.md` for licences):
@@ -41,18 +41,18 @@ data/raw/hra/           https://humanatlas.io/3d-reference-library
 ## Run
 
 ```sh
-.venv/Scripts/python data_pipeline/build.py --config data_pipeline/config/heart.json
-.venv/Scripts/python data_pipeline/check_glb.py data/out/*.glb
+.venv/Scripts/python data/pipeline/build.py --config data/pipeline/config/heart.json
+.venv/Scripts/python data/pipeline/check_glb.py data/out/*.glb
 ```
 
 After copying a GLB to `src/assets/models/` or editing `src/assets/data/organs.json`:
 
 ```sh
-python data_pipeline/validate_content.py --strict   # organs.json + quiz.json
+python data/pipeline/validate_content.py --strict   # organs.json + quiz.json
 ```
 
 Output goes to `data/out/` (ignored). Copy accepted GLBs to `src/assets/models/`
-and add their sources to `ATTRIBUTION.md` in the same PR.
+and add their sources to `ATTRIBUTIONS.md` in the same PR.
 
 `check_glb.py` checks what the app relies on: well-formed GLB, normals present and
 unit length, accessor bounds, valid indices, snake_case unique node names, licence

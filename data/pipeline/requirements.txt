@@ -1,4 +1,4 @@
-# Exact versions (listed in ATTRIBUTION.md, section 2). Tested with Python 3.13.
+# Exact versions (listed in ATTRIBUTIONS.md, section 2). Tested with Python 3.13.
 trimesh==5.2.0
 numpy==2.5.4
 scipy==1.18.1

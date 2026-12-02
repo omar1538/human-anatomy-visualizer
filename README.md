@@ -74,7 +74,7 @@ GitHub Actions.
 ## Folder architecture
 
 The whole web app is in **`src/`**: the page, its scripts, its styles and the files it loads. The
-other folders are the data pipeline that builds the model (`data_pipeline/`, `data/`) and the
+other folders are the data pipeline that builds the model (`data/pipeline/`, `data/`) and the
 documentation (`docs/`). Configuration stays out of the way: `package.json` (npm scripts,
 dependencies and Prettier settings), `vite.config.mjs` (build), and `.github/` (CI/CD and lint rules).
 
@@ -130,15 +130,16 @@ human-anatomy-visualizer/
 │   │
 │   └── icons/                   App icons (192 and 512 px)
 │
-├── data_pipeline/               Track B: Python scripts that build heart.glb and check the content
-├── data/raw/                    Raw datasets: hra/ is committed, the rest is downloaded and ignored
+├── data/
+│   ├── raw/                     Raw datasets: hra/ is committed, the rest is downloaded and ignored
+│   └── pipeline/                Track B: Python scripts that build heart.glb and check the content
 ├── docs/                        Project documentation (list below)
 ├── .github/
 │   ├── workflows/ci-cd.yml      CI/CD: lint, tests, data validation, build, deploy to GitHub Pages
 │   └── eslint.config.mjs        Lint rules (npm run lint)
 ├── vite.config.mjs              Build: src/ is the root, output dist/
 ├── package.json                 npm scripts, dependencies, Node version ("engines"), Prettier settings
-├── ATTRIBUTION.md               Credits for every asset, library and AI use
+├── ATTRIBUTIONS.md              Credits for every asset, library and AI use
 ├── CONTRIBUTING.md              Workflow rules (branches, pull requests)
 ├── LICENSE                      MIT for the code; assets keep their own licences
 └── README.md
@@ -150,14 +151,14 @@ Not in Git: `node_modules/` (npm packages), `dist/` (the built site), `data/raw/
 ### How the parts fit together
 
 ```
-data/raw/  ──(data_pipeline/build.py)──►  src/assets/models/heart.glb
+data/raw/  ──(data/pipeline/build.py)──►  src/assets/models/heart.glb
                                           src/assets/data/organs.json, quiz.json
                                                       │
 src/  (index.html, scripts/, styles/, ...)            │
           ──────────────(npm run build: Vite)─────────┴──►  dist/  ──(CI/CD)──►  GitHub Pages
 ```
 
-1. **Data:** Track B builds `heart.glb` from the raw datasets with `data_pipeline/`, and writes the
+1. **Data:** Track B builds `heart.glb` from the raw datasets with `data/pipeline/`, and writes the
    texts in `organs.json` and `quiz.json`. `validate_content.py` checks that every structure in the
    model has its record.
 2. **App:** `src/scripts/main.mjs` loads those files by URL (`assets/models/heart.glb`,
@@ -177,7 +178,7 @@ src/  (index.html, scripts/, styles/, ...)            │
 | Learn or quiz mode code               | `src/scripts/learn/`                     |
 | Styles                                | `src/styles/`                            |
 | A model or data file the app loads    | `src/assets/`                            |
-| A script that converts or checks data | `data_pipeline/`                         |
+| A script that converts or checks data | `data/pipeline/`                         |
 | A test                                | `src/scripts/tests/`, named `*.test.mjs` |
 | Documentation                         | `docs/`                                  |
 
@@ -203,5 +204,5 @@ Full instructions are in `docs/SETUP.md` (install, dev server, deployment, testi
 - `docs/RENDERING_API.md`: the viewer and AR API, and how to test AR
 - `docs/DATA_SOURCES.md`: datasets, licences, caveats
 - `docs/DATA_CONTRACT.md`: how Track B's data plugs into Tracks A and C
-- `ATTRIBUTION.md`: credits for every asset
+- `ATTRIBUTIONS.md`: credits for every asset
 - `CONTRIBUTING.md`: workflow rules

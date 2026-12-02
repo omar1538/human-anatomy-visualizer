@@ -13,7 +13,7 @@
     "preview": "vite preview",
     "lint": "eslint --config .github/eslint.config.mjs src",
     "test": "node --test \"src/scripts/tests/**/*.test.mjs\"",
-    "validate": "python data_pipeline/validate_content.py --strict",
+    "validate": "python data/pipeline/validate_content.py --strict",
     "format": "prettier --write src/index.html src/sw.mjs src/scripts src/styles docs .github \"*.md\""
   },
   "dependencies": {

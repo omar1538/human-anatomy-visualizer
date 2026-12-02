@@ -26,7 +26,7 @@ five final deliverables have not started.
 | §3.2 WebGPU, with the WebGL 2 fallback                          | **Fallback removed on 18 November (WebGPU only), against this requirement: decision 1.** WebGPU runs in Edge on a laptop GPU; phones not tested |
 | §3.2 Usable without a manual                                    | How-to in the About window; to confirm in the Week 5 usability test                                                                             |
 | §3.2 No personal data collected                                 | Done: no account, no analytics, no external requests; only the language choice is stored on the device                                          |
-| §3.2 Authors and licences credited in the application           | Done: About window with the credit lines of `ATTRIBUTION.md`                                                                                    |
+| §3.2 Authors and licences credited in the application           | Done: About window with the credit lines of `ATTRIBUTIONS.md`                                                                                    |
 | §3.2 Educational use only, not a medical tool                   | Done: first screen and About window                                                                                                             |
 | §5 App deployed with HTTPS                                      | Done: GitHub Pages, deployed by CI/CD after every merge into `main`                                                                             |
 | §5 Source code on GitHub with the PWA files and 3D assets       | Done                                                                                                                                            |
@@ -78,7 +78,7 @@ second one changes Track A's `src/scripts/render/renderer.mjs` and `src/scripts/
 These branches are on GitHub; their pull requests still have to be opened. The first three were
 written before the WebGPU-only change: the draft and the notebook still describe the WebGL 2
 fallback and must be updated before merging. Each adds an entry to the Track C AI section of
-`ATTRIBUTION.md`, so the later ones will have a small conflict there: keep every entry.
+`ATTRIBUTIONS.md`, so the later ones will have a small conflict there: keep every entry.
 
 Merged on 18 November: `track-c/status-week3` (#6), `track-c/test-plan` (#7).
 
@@ -115,7 +115,7 @@ Planned in the real-device test plan ([`TEST_PLAN.md`](TEST_PLAN.md)):
 | No WebGL 2 fallback any more: browsers without WebGPU cannot use the app (§3.2); AR needs `XRGPUBinding`                                      | `src/scripts/render/renderer.mjs` | A, C  | Open: decision 1                                                  |
 | 4 of the 29 structures are not closed meshes (`aortic_valve`, `inferior_vena_cava`, `papillary_muscles`, `right_atrium`): no filled cut there | `heart.glb`                  | B     | Open (listed by `src/scripts/tests/slicing.test.mjs`)                         |
 | `ROADMAP.md` is out of date (AR as the core, 7 weeks); `README.md` was rewritten for WebGPU only on 18 November                               | `ROADMAP.md`                 | C     | Fix in draft PR `track-c/docs-align-with-spec`                    |
-| Track C's AI use is not fully declared in `ATTRIBUTION.md` (Weeks 1 and 2 missing)                                                            | `ATTRIBUTION.md`             | C     | Open                                                              |
+| Track C's AI use is not fully declared in `ATTRIBUTIONS.md` (Weeks 1 and 2 missing)                                                            | `ATTRIBUTIONS.md`             | C     | Open                                                              |
 | All 34 `organs.json` records are `draft` (not reviewed)                                                                                       | `organs.json`                | B     | Open: content review in Week 5                                    |
 | Placeholder app icons                                                                                                                         | `src/icons/`       | C     | Open (needs a real design)                                        |
 | The temporary dev panel covered about a third of a phone screen                                                                               | `src/scripts/dev/devPanel.mjs`    | C     | Fixed: real interface in `src/scripts/ui/`, dev panel only with `?dev` |

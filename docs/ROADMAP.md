@@ -18,7 +18,7 @@ Core features must be done and merged before any stretch work starts.
 | **2** Core viewing | System layers (show/hide); picking and highlight | Conversion pipeline v1; first body and organ set exported as GLB, grouped by system | UI panels (system toggles, info panel) wired to `organs.json` |
 | **3** AR core and learning | **WebXR AR core:** `immersive-ar` session, surface detection, placing the selected organ in the room, tested on an Android phone; `viewer.flyTo(id)` for Track C's search | Content for the first 5 organs; validation script (every mesh has metadata and licence) | Search with fly-to; Learn mode |
 | **4** AR interaction and depth | **AR interaction:** move, rotate and scale the placed organ; choose an organ from inside AR; lazy loading per system; `viewer.getViewState()` and `setViewState()` for Track C's shareable links in week 5 | Content for all chosen organs; quiz bank v1 | Quiz mode with progress saved on the device |
-| **5** Reach | AR performance pass on phones; lighter asset tier, once Track B's light pack is merged; organ labels in AR; slicing plane with filled cross-section | Light asset pack for phones; complete `ATTRIBUTION.md`; EN/FR content review | Shareable lesson links; EN/FR interface |
+| **5** Reach | AR performance pass on phones; lighter asset tier, once Track B's light pack is merged; organ labels in AR; slicing plane with filled cross-section | Light asset pack for phones; complete `ATTRIBUTIONS.md`; EN/FR content review | Shareable lesson links; EN/FR interface |
 | **6** Integration | Bug fixes; AR performance measurement on real phones; isolate and x-ray modes if time allows | Content accuracy review with supervisor or a student of medicine | Usability test with 5 students; automated tests; fixes |
 | **7** Finish | Freeze; stretch only if everything is stable | Final attribution check | Offline hardening; user manual; demo video; defence rehearsal |
 
@@ -28,4 +28,4 @@ Core features must be done and merged before any stretch work starts.
 
 ## Definition of done
 Merged through a reviewed PR, works on both rendering backends, AR features tested on a real
-Android phone, no console errors, documented, new assets credited in `ATTRIBUTION.md`.
+Android phone, no console errors, documented, new assets credited in `ATTRIBUTIONS.md`.

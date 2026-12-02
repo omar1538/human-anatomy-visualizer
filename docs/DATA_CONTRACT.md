@@ -110,7 +110,7 @@ Example:
 }
 ```
 
-`data_pipeline/validate_content.py` (standard library only) checks `organs.json` against the GLB:
+`data/pipeline/validate_content.py` (standard library only) checks `organs.json` against the GLB:
 every group and structure node has a record and vice versa, ids, required fields, both languages, and that
 `system`, `source`, `licence` and `fma` agree with the GLB. Missing content is a warning; with `--strict`
 (from Week 4, when all content is due) it is an error.

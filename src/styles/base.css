@@ -53,6 +53,7 @@ body {
 #viewer::after {
   content: '';
   position: absolute;
+  z-index: -1; /* under the canvas and the name labels (#viewer is fixed: its own stacking layer) */
   pointer-events: none;
   background-image:
     linear-gradient(rgba(255, 255, 255, var(--net-alpha)) 1px, transparent 1px),
@@ -82,8 +83,6 @@ body {
 }
 
 #viewer canvas {
-  position: relative; /* above the net */
-  z-index: 1;
   display: block;
   width: 100%;
   height: 100%;

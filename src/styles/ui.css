@@ -69,7 +69,8 @@
   gap: 7px;
 }
 
-.ui-segment[aria-disabled='true'] {
+.ui-segment[aria-disabled='true'],
+.ui-pill[aria-disabled='true'] {
   opacity: 0.45;
   cursor: default;
 }

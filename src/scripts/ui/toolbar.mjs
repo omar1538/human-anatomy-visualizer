@@ -7,6 +7,7 @@ import '../../styles/ui.css';
 import { getLanguage, onLanguageChange, localized } from '../learn/language.mjs';
 import { createHeader } from './header.mjs';
 import { createSearch } from './search.mjs';
+import { toggleIsolation, onIsolationChange } from './isolate.mjs';
 
 const TEXT = {
   en: {
@@ -28,6 +29,11 @@ const TEXT = {
     sliceFlip: 'Keep the other half',
     xray: 'X-ray',
     xrayTitle: 'See through the structures (outlines only)',
+    isolate: 'Isolate',
+    isolateTitle: 'Show only the selected structure',
+    isolateNone: 'Select a structure first, then show it alone',
+    showAll: 'Show all',
+    showAllTitle: 'Show the whole organ again',
   },
   fr: {
     toolbar: 'Commandes',
@@ -48,6 +54,11 @@ const TEXT = {
     sliceFlip: "Garder l'autre moitié",
     xray: 'Rayons X',
     xrayTitle: 'Voir à travers les structures (contours seulement)',
+    isolate: 'Isoler',
+    isolateTitle: 'Afficher seulement la structure sélectionnée',
+    isolateNone: "Sélectionnez d'abord une structure pour l'afficher seule",
+    showAll: 'Tout afficher',
+    showAllTitle: "Réafficher tout l'organe",
   },
 };
 
@@ -110,8 +121,23 @@ export function mountUI(viewer, meta = {}) {
       render();
     });
   }
-  // Isolate sits in the Learn panel, next to the structure it isolates (learnMode.mjs).
-  bar.append(layersToggle, sliceToggle, xrayButton);
+  // Isolate: shows only the selected structure; pressed again, shows everything. The Learn panel's
+  // name card has the same button (isolate.mjs keeps the two in step).
+  const isolateButton = button('ui-pill', '');
+  isolateButton.id = 'isolate-toggle';
+  let selectedId = null;
+  isolateButton.addEventListener('click', () => {
+    if (viewer.getIsolated() || selectedId) toggleIsolation(viewer, meta, selectedId);
+  });
+  viewer.onSelect((id) => {
+    selectedId = id;
+    syncIsolate();
+  });
+  onIsolationChange(() => {
+    syncBoxes(); // isolating can turn a hidden layer back on
+    syncIsolate();
+  });
+  bar.append(layersToggle, sliceToggle, isolateButton, xrayButton);
   if (labelsButton) bar.append(labelsButton);
   bar.append(reset);
 
@@ -301,6 +327,18 @@ export function mountUI(viewer, meta = {}) {
     }
     syncBoxes();
     syncXRay();
+    syncIsolate();
+  }
+
+  // Reflects the viewer's isolation, which a shared link or the ?dev panel can also change.
+  function syncIsolate() {
+    const t = TEXT[getLanguage()];
+    const isolated = viewer.getIsolated() !== null;
+    isolateButton.textContent = isolated ? t.showAll : t.isolate;
+    isolateButton.title = isolated ? t.showAllTitle : selectedId ? t.isolateTitle : t.isolateNone;
+    isolateButton.setAttribute('aria-pressed', String(isolated));
+    // Not `disabled`: a disabled button shows no tooltip, and the tooltip says what to do.
+    isolateButton.setAttribute('aria-disabled', String(!isolated && !selectedId));
   }
 
   // Reflects the viewer's x-ray mode, which a shared link or the ?dev panel can also change.
@@ -319,6 +357,8 @@ export function mountUI(viewer, meta = {}) {
   root.addEventListener('focusin', syncSlice);
   root.addEventListener('pointerenter', syncXRay);
   root.addEventListener('focusin', syncXRay);
+  root.addEventListener('pointerenter', syncIsolate);
+  root.addEventListener('focusin', syncIsolate);
 
   // Another organ: new layers list; setModel also cleared the cut, so the slice panel follows.
   viewer.onModelChange(() => {

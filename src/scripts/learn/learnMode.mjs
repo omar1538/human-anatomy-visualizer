@@ -4,6 +4,7 @@
 import '../../styles/learnMode.css';
 import { LANGUAGES, getLanguage, onLanguageChange, localized } from './language.mjs';
 import { openAbout } from '../ui/about.mjs';
+import { toggleIsolation, onIsolationChange } from '../ui/isolate.mjs';
 
 const TEXT = {
   en: {
@@ -103,19 +104,7 @@ export function mountLearnMode(viewer, meta = {}) {
     return b;
   };
 
-  /** Shows only the current structure; a hidden layer would leave nothing on screen, so it is turned on. */
-  function toggleIsolate() {
-    if (viewer.getIsolated()) {
-      viewer.isolate(null);
-    } else {
-      const system = meta[currentId]?.system;
-      if (system && viewer.systems().includes(system) && !viewer.isSystemVisible(system)) {
-        viewer.setSystemVisible(system, true);
-      }
-      viewer.isolate(currentId);
-    }
-    render();
-  }
+  const toggleIsolate = () => toggleIsolation(viewer, meta, currentId);
 
   function nameWidget(organ, lang, t) {
     const close = button('learn-close', '×');
@@ -223,6 +212,8 @@ export function mountLearnMode(viewer, meta = {}) {
   onLanguageChange(render);
   // A new organ clears the isolation: the Isolate button must say so.
   viewer.onModelChange(render);
+  // Either Isolate button (here or in the toolbar) changes what this card's button says.
+  onIsolationChange(render);
 
   // Escape closes the panel, unless the user is typing in a field or a window (About) is open:
   // then Escape closes that window only.

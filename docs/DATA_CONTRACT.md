@@ -129,7 +129,7 @@ Example:
 }
 ```
 
-`data_pipeline/validate_content.py` (standard library only) checks `organs.json` against **every GLB in
+`data/pipeline/validate_content.py` (standard library only) checks `organs.json` against **every GLB in
 `src/assets/models/`**: every organ, group and structure node has a record and vice versa, ids are unique
 across GLBs, required fields, both languages, and that `organ`, `system`, `source`, `licence` and `fma`
 agree with the GLBs. Missing content is a warning; with `--strict`

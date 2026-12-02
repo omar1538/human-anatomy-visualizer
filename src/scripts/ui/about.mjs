@@ -174,3 +174,10 @@ export function createAboutDialog() {
     },
   };
 }
+
+let shared = null;
+/** Opens the one About window of the page (created on first use). Used by the Learn panel. */
+export function openAbout() {
+  shared ??= createAboutDialog();
+  shared.open();
+}

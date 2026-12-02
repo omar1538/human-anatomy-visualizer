@@ -1,13 +1,14 @@
-"""Conversion pipeline: raw datasets -> one GLB per body system.
+"""Conversion pipeline: raw datasets -> one GLB per organ (data contract v2).
 
-    python data/pipeline/build.py --config data/pipeline/config/heart.json
+    python data_pipeline/build.py --config data_pipeline/config/heart.json
+    python data_pipeline/build.py --config data_pipeline/config/lungs.json
 
 For every structure in the config: load (BodyParts3D concepts or HRA nodes),
 place in the app frame, clean, decimate, finish, then group under its parent and
-export one GLB per system. Writes `build-report.json` next to the GLBs with the
-provenance of every node (feeds organs.json stubs and ATTRIBUTIONS.md).
+export one GLB per organ (`systems` in the config). Writes `build-report-<organ>.json`
+next to the GLBs with the provenance of every node (feeds organs.json and ATTRIBUTION.md).
 
-See data/pipeline/README.md for the config format.
+See data_pipeline/README.md for the config format.
 """
 from __future__ import annotations
 
@@ -31,7 +32,7 @@ from sources import (
     BodyParts3D,
 )
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = Path(__file__).resolve().parents[1]
 ID_OK = set("abcdefghijklmnopqrstuvwxyz0123456789_")
 
 
@@ -76,13 +77,17 @@ class Builder:
             self._hra = HRA(self.raw / "hra")
         return self._hra
 
-    def hra_placement(self, file: str, target_fma: list[str]) -> tuple[np.ndarray, float]:
-        """Fit the whole HRA organ (all nodes of `file`) onto the BodyParts3D concept
-        so that every part of that organ gets the same transform."""
-        key = (file, tuple(target_fma))
+    def hra_placement(
+        self, file: str, target_fma: list[str], with_nodes: list[str] | None = None
+    ) -> tuple[np.ndarray, float]:
+        """Fit the HRA organ onto the BodyParts3D concepts `target_fma`, so that every part of
+        that organ gets the same transform. By default the whole organ (all nodes of `file`) is
+        fitted; `with_nodes` fits only those HRA nodes (e.g. the lung's bronchi onto the
+        BodyParts3D bronchi: like for like) and the transform is then applied to every part."""
+        key = (file, tuple(target_fma), tuple(with_nodes or ()))
         if key not in self._registrations:
-            scene = self.hra.scene(file)
-            whole = decimate(clean(self.hra.load(file, list(scene.graph.nodes_geometry))), 40000)
+            nodes = with_nodes or list(self.hra.scene(file).graph.nodes_geometry)
+            whole = decimate(clean(self.hra.load(file, nodes)), 40000)
             target = clean(self.bp3d.load(target_fma))
             self._registrations[key] = register(whole, target)
         return self._registrations[key]
@@ -107,9 +112,11 @@ class Builder:
                 "attribution": HRA_ATTRIBUTION,
             }
             if "register_to" in src:
-                matrix, err = self.hra_placement(src["file"], src["register_to"])
+                matrix, err = self.hra_placement(src["file"], src["register_to"], src.get("register_with"))
                 mesh.apply_transform(matrix)
                 prov["registered_to_fma"] = src["register_to"]
+                if src.get("register_with"):
+                    prov["registered_with_nodes"] = src["register_with"]
                 prov["registration_mean_error_mm"] = round(err * 1000, 2)
         else:
             raise ValueError(f"unknown source type {src['type']}")
@@ -147,7 +154,7 @@ def build(cfg: dict, raw: Path, out: Path) -> dict:
         scene = trimesh.Scene()
         scene.graph.update(frame_from=scene.graph.base_frame, frame_to=sys_["id"])
         scenes[sys_["id"]] = scene
-        extras[sys_["id"]] = {"kind": "system"}
+        extras[sys_["id"]] = {"kind": "organ"}
 
     for s in cfg["structures"]:
         sid, scene = s["id"], scenes[s["system"]]
@@ -167,6 +174,8 @@ def build(cfg: dict, raw: Path, out: Path) -> dict:
             mesh = clip_y(mesh, *s["clip_y"])
             prov["clipped_y_m"] = s["clip_y"]
         mesh = clean(mesh, s.get("min_component_faces", defaults.get("min_component_faces", 0)))
+        if s.get("fill_holes"):  # small holes in the source surface (closed meshes get a filled cut)
+            trimesh.repair.fill_holes(mesh)
         mesh = decimate(mesh, s.get("max_faces", defaults.get("max_faces", 0)))
         mesh = finish(mesh)
         colour = s.get("color", defaults.get("color", "#cccccc"))
@@ -202,7 +211,8 @@ def build(cfg: dict, raw: Path, out: Path) -> dict:
         report["systems"][sys_id] = {"file": path.name, "faces": n, "bytes": path.stat().st_size}
         print(f"{path.name}: {n} faces, {path.stat().st_size / 1e6:.2f} MB")
 
-    (out / "build-report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    name = "-".join(s["id"] for s in cfg["systems"])
+    (out / f"build-report-{name}.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     return report
 
 

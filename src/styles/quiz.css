@@ -1,0 +1,399 @@
+/* Track C: Quiz mode panel, in the iOS-style dark theme (colours in base.css). It takes the
+   Learn panel's place: the left column on wide screens, a frosted bottom sheet on phones.
+   Right and wrong are blue and orange (not green and red) and always carry a ✓ or ✕ too. */
+.hav-quiz .learn-panel {
+  display: none;
+}
+
+.quiz-panel {
+  --quiz-right: #64d2ff;
+  --quiz-wrong: #ff9f0a;
+
+  position: fixed;
+  top: var(--hav-header);
+  left: var(--hav-gap);
+  bottom: var(--hav-gap);
+  width: var(--hav-side);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  color: var(--hav-text);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.quiz-panel::-webkit-scrollbar {
+  display: none;
+}
+
+.quiz-panel[hidden] {
+  display: none;
+}
+
+.quiz-panel button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.quiz-panel :focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.quiz-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  background: var(--hav-card);
+  border-radius: 22px;
+}
+
+.quiz-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.quiz-kicker {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--hav-accent);
+}
+
+.quiz-close {
+  width: 27px;
+  height: 27px;
+  padding: 0;
+  font-size: 17px !important;
+  line-height: 1;
+  background: var(--hav-fill);
+  border: 0;
+  border-radius: 50%;
+}
+
+.quiz-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px;
+  padding: 3px;
+  background: var(--hav-fill);
+  border-radius: 999px;
+}
+
+.quiz-tab {
+  min-height: 32px;
+  padding: 0 4px;
+  color: var(--hav-muted) !important;
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  font-size: 12px !important;
+  font-weight: 600;
+}
+
+.quiz-tab[aria-pressed='true'] {
+  color: #fff !important;
+  background: var(--hav-selected);
+  font-weight: 700;
+}
+
+.quiz-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.quiz-progress-line {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--hav-muted);
+}
+
+.quiz-bar {
+  height: 5px;
+  background: var(--hav-fill);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.quiz-bar-fill {
+  height: 100%;
+  background: #fff;
+  border-radius: 3px;
+}
+
+.quiz-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  background: var(--hav-card-2);
+  border-radius: 18px;
+}
+
+.quiz-prompt {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.quiz-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--hav-muted);
+}
+
+.quiz-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.quiz-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 41px;
+  padding: 8px 12px;
+  text-align: left;
+  background: var(--hav-fill);
+  border: 2px solid transparent;
+  border-radius: 12px;
+  font-size: 14px !important;
+}
+
+.quiz-choice:hover:not(:disabled) {
+  background: var(--hav-fill-strong);
+}
+
+.quiz-choice[aria-checked='true'] {
+  border-color: #fff;
+}
+
+.quiz-choice:disabled {
+  cursor: default;
+}
+
+.quiz-choice.is-right {
+  border-color: var(--quiz-right);
+}
+
+.quiz-choice.is-wrong {
+  border-color: var(--quiz-wrong);
+}
+
+.quiz-mark {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid rgba(235, 235, 245, 0.35);
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 800;
+  box-sizing: border-box;
+}
+
+.quiz-choice[aria-checked='true'] .quiz-mark {
+  background: #fff;
+  border-color: #fff;
+}
+
+.is-right > .quiz-mark,
+.is-right .quiz-feedback-title .quiz-mark {
+  color: #000;
+  background: var(--quiz-right);
+  border-color: var(--quiz-right);
+}
+
+.is-wrong > .quiz-mark,
+.is-wrong .quiz-feedback-title .quiz-mark {
+  color: #000;
+  background: var(--quiz-wrong);
+  border-color: var(--quiz-wrong);
+}
+
+.quiz-feedback {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  background: var(--hav-card-2);
+  border: 2px solid var(--quiz-right);
+  border-radius: 18px;
+}
+
+.quiz-feedback.is-wrong {
+  border-color: var(--quiz-wrong);
+}
+
+.quiz-feedback-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.quiz-feedback-text {
+  margin: 0;
+  font-size: 13px;
+  color: rgba(235, 235, 245, 0.85);
+}
+
+.quiz-actions {
+  display: flex;
+  gap: 7px;
+}
+
+.quiz-actions-column {
+  flex-direction: column;
+}
+
+.quiz-primary,
+.quiz-secondary {
+  min-height: 41px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+}
+
+.quiz-primary {
+  flex: 1;
+  color: #000 !important;
+  background: #fff;
+}
+
+.quiz-primary:disabled {
+  color: var(--hav-muted) !important;
+  background: var(--hav-fill);
+  cursor: default;
+}
+
+.quiz-secondary {
+  background: var(--hav-fill);
+}
+
+.quiz-secondary:hover {
+  background: var(--hav-fill-strong);
+}
+
+.quiz-grow {
+  flex: 1;
+}
+
+.quiz-score {
+  align-items: center;
+  text-align: center;
+  padding: 18px 14px;
+}
+
+.quiz-score-big {
+  font-size: 56px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.quiz-score-of {
+  font-size: 26px;
+  color: var(--hav-muted);
+}
+
+.quiz-score-title {
+  margin: 0;
+  font-size: 18px;
+}
+
+.quiz-types {
+  gap: 10px;
+}
+
+.quiz-type-row {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.quiz-type-row .quiz-progress-line {
+  color: var(--hav-text);
+  font-size: 13px;
+}
+
+.quiz-review {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.quiz-label {
+  margin: 4px 0 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--hav-accent);
+}
+
+.quiz-review-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  background: var(--hav-card-2);
+  border-radius: 14px;
+}
+
+.quiz-saved {
+  margin: 0 2px;
+  font-size: 11px;
+  color: var(--hav-muted);
+}
+
+/* Phones: a frosted bottom sheet, like Learn mode, so the model stays visible for "find it". */
+@media (max-width: 640px) {
+  .quiz-panel {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    max-height: 55vh;
+    box-sizing: border-box;
+    padding: 7px 10px calc(10px + env(safe-area-inset-bottom));
+    background: rgba(28, 28, 30, 0.88);
+    border-radius: 26px 26px 0 0;
+    box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.18);
+    -webkit-backdrop-filter: blur(30px) saturate(1.6);
+    backdrop-filter: blur(30px) saturate(1.6);
+  }
+
+  .quiz-panel::before {
+    content: '';
+    display: block;
+    width: 31px;
+    height: 4px;
+    margin: 0 auto 8px;
+    border-radius: 3px;
+    background: rgba(235, 235, 245, 0.3);
+  }
+
+  .quiz-body {
+    padding: 0;
+    background: none;
+  }
+
+  /* Buttons keep a 44px touch target on phones. */
+  .quiz-choice,
+  .quiz-primary,
+  .quiz-secondary {
+    min-height: 44px;
+  }
+}

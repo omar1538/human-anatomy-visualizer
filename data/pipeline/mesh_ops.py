@@ -31,6 +31,17 @@ def finish(mesh: trimesh.Trimesh) -> trimesh.Trimesh:
     mesh = mesh.copy()
     mesh.merge_vertices()
     closed = mesh.is_watertight
+    # Weld vertices closer than 0.01 mm (positions rounded to 5 decimals in metres). Decimation
+    # can leave distinct vertices a few micrometres apart; the app's closed-mesh check
+    # (slicing.mjs, isClosedMesh) compares positions at that same resolution and would see
+    # such near-duplicates as holes. Keep the original if welding would open a closed mesh.
+    welded = mesh.copy()
+    welded.merge_vertices(digits_vertex=5)
+    welded.update_faces(welded.nondegenerate_faces())
+    welded.update_faces(welded.unique_faces())
+    if welded.is_watertight or not closed:
+        mesh = welded
+        closed = mesh.is_watertight
     trial = mesh.copy()
     trial.update_faces(trial.nondegenerate_faces())
     # Dropping zero-area faces can open a closed mesh; keep them in that case

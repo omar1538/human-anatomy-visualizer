@@ -1747,5 +1747,574 @@
       "fr": "Le cœur droit envoie le sang aux poumons ; il revient oxygéné au cœur gauche, qui l'envoie vers le corps."
     },
     "status": "draft"
+  },
+  {
+    "id": "find_right_upper_lobe",
+    "type": "find-it",
+    "organId": "right_upper_lobe",
+    "difficulty": 1,
+    "prompt": {
+      "en": "Click the right upper lobe.",
+      "fr": "Cliquez sur le lobe supérieur droit."
+    },
+    "choices": [],
+    "answer": "right_upper_lobe",
+    "explanation": {
+      "en": "It is the top part of the right lung, above the horizontal fissure.",
+      "fr": "C'est la partie haute du poumon droit, au-dessus de la scissure horizontale."
+    },
+    "status": "draft"
+  },
+  {
+    "id": "find_right_middle_lobe",
+    "type": "find-it",
+    "organId": "right_middle_lobe",
+    "difficulty": 2,
+    "prompt": {
+      "en": "Click the right middle lobe.",
+      "fr": "Cliquez sur le lobe moyen droit."
+    },
+    "choices": [],
+    "answer": "right_middle_lobe",
+    "explanation": {
+      "en": "It lies at the front of the right lung, between the horizontal and oblique fissures.",
+      "fr": "Il se trouve à l'avant du poumon droit, entre la scissure horizontale et la scissure oblique."
+    },
+    "status": "draft"
+  },
+  {
+    "id": "find_right_lower_lobe",
+    "type": "find-it",
+    "organId": "right_lower_lobe",
+    "difficulty": 1,
+    "prompt": {
+      "en": "Click the right lower lobe.",
+      "fr": "Cliquez sur le lobe inférieur droit."
+    },
+    "choices": [],
+    "answer": "right_lower_lobe",
+    "explanation": {
+      "en": "It forms the back and base of the right lung, below the oblique fissure.",
+      "fr": "Il forme l'arrière et la base du poumon droit, sous la scissure oblique."
+    },
+    "status": "draft"
+  },
+  {
+    "id": "find_left_upper_lobe",
+    "type": "find-it",
+    "organId": "left_upper_lobe",
+    "difficulty": 1,
+    "prompt": {
+      "en": "Click the left upper lobe.",
+      "fr": "Cliquez sur le lobe supérieur gauche."
+    },
+    "choices": [],
+    "answer": "left_upper_lobe",
+    "explanation": {
+      "en": "It is the top and front part of the left lung, including the lingula.",
+      "fr": "C'est la partie haute et avant du poumon gauche, lingula comprise."
+    },
+    "status": "draft"
+  },
+  {
+    "id": "find_left_lower_lobe",
+    "type": "find-it",
+    "organId": "left_lower_lobe",
+    "difficulty": 1,
+    "prompt": {
+      "en": "Click the left lower lobe.",
+      "fr": "Cliquez sur le lobe inférieur gauche."
+    },
+    "choices": [],
+    "answer": "left_lower_lobe",
+    "explanation": {
+      "en": "It forms the back and base of the left lung, below the oblique fissure.",
+      "fr": "Il forme l'arrière et la base du poumon gauche, sous la scissure oblique."
+    },
+    "status": "draft"
+  },
+  {
+    "id": "find_right_bronchi",
+    "type": "find-it",
+    "organId": "right_bronchi",
+    "difficulty": 2,
+    "prompt": {
+      "en": "Click the right bronchial tree.",
+      "fr": "Cliquez sur l'arbre bronchique droit."
+    },
+    "choices": [],
+    "answer": "right_bronchi",
+    "explanation": {
+      "en": "The right bronchi branch inside the right lung towards its three lobes. Hide the lobes layer to see them.",
+      "fr": "Les bronches droites se ramifient dans le poumon droit vers ses trois lobes. Masquez le calque des lobes pour les voir."
+    },
+    "status": "draft"
+  },
+  {
+    "id": "find_lobe_with_lingula",
+    "type": "find-it",
+    "organId": "left_upper_lobe",
+    "difficulty": 3,
+    "prompt": {
+      "en": "Click the lobe that contains the lingula.",
+      "fr": "Cliquez sur le lobe qui contient la lingula."
+    },
+    "choices": [],
+    "answer": "left_upper_lobe",
+    "explanation": {
+      "en": "The lingula is the lower front part of the left upper lobe.",
+      "fr": "La lingula est la partie basse et antérieure du lobe supérieur gauche."
+    },
+    "status": "draft"
+  },
+  {
+    "id": "name_right_middle_lobe",
+    "type": "name-it",
+    "organId": "right_middle_lobe",
+    "difficulty": 2,
+    "prompt": {
+      "en": "Which structure is highlighted?",
+      "fr": "Quelle est la structure en surbrillance ?"
+    },
+    "choices": [
+      "left_upper_lobe",
+      "right_upper_lobe",
+      "right_middle_lobe",
+      "right_lower_lobe"
+    ],
+    "answer": "right_middle_lobe",
+    "explanation": {
+      "en": "Only the right lung has a middle lobe, at its front, between the two fissures.",
+      "fr": "Seul le poumon droit a un lobe moyen, à l'avant, entre les deux scissures."
+    },
+    "status": "draft"
+  },
+  {
+    "id": "name_right_lower_lobe",
+    "type": "name-it",
+    "organId": "right_lower_lobe",
+    "difficulty": 2,
+    "prompt": {
+      "en": "Which structure is highlighted?",
+      "fr": "Quelle est la structure en surbrillance ?"
+    },
+    "choices": [
+      "right_upper_lobe",
+      "right_lower_lobe",
+      "left_lower_lobe",
+      "right_middle_lobe"
+    ],
+    "answer": "right_lower_lobe",
+    "explanation": {
+      "en": "The right lower lobe is the largest lobe of the right lung, behind and below the oblique fissure.",
+      "fr": "Le lobe inférieur droit est le plus grand lobe du poumon droit, en arrière et en dessous de la scissure oblique."
+    },
+    "status": "draft"
+  },
+  {
+    "id": "name_left_upper_lobe",
+    "type": "name-it",
+    "organId": "left_upper_lobe",
+    "difficulty": 2,
+    "prompt": {
+      "en": "Which structure is highlighted?",
+      "fr": "Quelle est la structure en surbrillance ?"
+    },
+    "choices": [
+      "left_lower_lobe",
+      "right_middle_lobe",
+      "right_upper_lobe",
+      "left_upper_lobe"
+    ],
+    "answer": "left_upper_lobe",
+    "explanation": {
+      "en": "The left upper lobe has the cardiac notch on its front edge, where the heart lies.",
+      "fr": "Le lobe supérieur gauche présente l'incisure cardiaque sur son bord antérieur, là où se trouve le cœur."
+    },
+    "status": "draft"
+  },
+  {
+    "id": "name_left_lower_lobe",
+    "type": "name-it",
+    "organId": "left_lower_lobe",
+    "difficulty": 2,
+    "prompt": {
+      "en": "Which structure is highlighted?",
+      "fr": "Quelle est la structure en surbrillance ?"
+    },
+    "choices": [
+      "left_lower_lobe",
+      "left_upper_lobe",
+      "right_lower_lobe",
+      "right_middle_lobe"
+    ],
+    "answer": "left_lower_lobe",
+    "explanation": {
+      "en": "The left lower lobe forms the back and base of the left lung.",
+      "fr": "Le lobe inférieur gauche forme l'arrière et la base du poumon gauche."
+    },
+    "status": "draft"
+  },
+  {
+    "id": "name_left_bronchi",
+    "type": "name-it",
+    "organId": "left_bronchi",
+    "difficulty": 3,
+    "prompt": {
+      "en": "Which structure is highlighted?",
+      "fr": "Quelle est la structure en surbrillance ?"
+    },
+    "choices": [
+      "right_bronchi",
+      "left_pulmonary_artery",
+      "left_pulmonary_veins",
+      "left_bronchi"
+    ],
+    "answer": "left_bronchi",
+    "explanation": {
+      "en": "These airways branch inside the left lung: it is the left bronchial tree.",
+      "fr": "Ces voies aériennes se ramifient dans le poumon gauche : c'est l'arbre bronchique gauche."
+    },
+    "status": "draft"
+  },
+  {
+    "id": "mcq_lungs_function",
+    "type": "mcq",
+    "organId": "lungs",
+    "difficulty": 1,
+    "prompt": {
+      "en": "What is the main job of the lungs?",
+      "fr": "Quel est le rôle principal des poumons ?"
+    },
+    "choices": [
+      {
+        "en": "Filter waste from the blood into urine",
+        "fr": "Filtrer les déchets du sang dans l'urine"
+      },
+      {
+        "en": "Store oxygen for the night",
+        "fr": "Stocker l'oxygène pour la nuit"
+      },
+      {
+        "en": "Exchange gases: oxygen into the blood, carbon dioxide out",
+        "fr": "Les échanges gazeux : l'oxygène entre dans le sang, le dioxyde de carbone en sort"
+      },
+      {
+        "en": "Pump blood to the body",
+        "fr": "Propulser le sang vers le corps"
+      }
+    ],
+    "answer": 2,
+    "explanation": {
+      "en": "Air and blood meet in the alveoli, where oxygen enters the blood and carbon dioxide leaves it.",
+      "fr": "L'air et le sang se rencontrent dans les alvéoles, où l'oxygène entre dans le sang et le dioxyde de carbone en sort."
+    },
+    "status": "draft"
+  },
+  {
+    "id": "mcq_right_lung_lobes",
+    "type": "mcq",
+    "organId": "lobes",
+    "difficulty": 1,
+    "prompt": {
+      "en": "How many lobes does the right lung have?",
+      "fr": "Combien de lobes possède le poumon droit ?"
+    },
+    "choices": [
+      {
+        "en": "Three",
+        "fr": "Trois"
+      },
+      {
+        "en": "Two",
+        "fr": "Deux"
+      },
+      {
+        "en": "Four",
+        "fr": "Quatre"
+      },
+      {
+        "en": "Five",
+        "fr": "Cinq"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "en": "Upper, middle and lower lobes; the left lung has only two.",
+      "fr": "Lobes supérieur, moyen et inférieur ; le poumon gauche n'en a que deux."
+    },
+    "status": "draft"
+  },
+  {
+    "id": "mcq_left_lung_smaller",
+    "type": "mcq",
+    "organId": "lungs",
+    "difficulty": 2,
+    "prompt": {
+      "en": "Why does the left lung have only two lobes?",
+      "fr": "Pourquoi le poumon gauche n'a-t-il que deux lobes ?"
+    },
+    "choices": [
+      {
+        "en": "It receives less blood",
+        "fr": "Il reçoit moins de sang"
+      },
+      {
+        "en": "It leaves room for the heart",
+        "fr": "Il laisse de la place au cœur"
+      },
+      {
+        "en": "The left bronchus is narrower",
+        "fr": "La bronche gauche est plus étroite"
+      },
+      {
+        "en": "The liver pushes it up",
+        "fr": "Le foie le repousse vers le haut"
+      }
+    ],
+    "answer": 1,
+    "explanation": {
+      "en": "The heart lies more to the left; the left lung is smaller and has a cardiac notch.",
+      "fr": "Le cœur est plutôt à gauche ; le poumon gauche est plus petit et présente une incisure cardiaque."
+    },
+    "status": "draft"
+  },
+  {
+    "id": "mcq_lingula",
+    "type": "mcq",
+    "organId": "left_upper_lobe",
+    "difficulty": 2,
+    "prompt": {
+      "en": "The lingula belongs to which lobe?",
+      "fr": "La lingula fait partie de quel lobe ?"
+    },
+    "choices": [
+      {
+        "en": "Right middle lobe",
+        "fr": "Lobe moyen droit"
+      },
+      {
+        "en": "Right upper lobe",
+        "fr": "Lobe supérieur droit"
+      },
+      {
+        "en": "Left upper lobe",
+        "fr": "Lobe supérieur gauche"
+      },
+      {
+        "en": "Left lower lobe",
+        "fr": "Lobe inférieur gauche"
+      }
+    ],
+    "answer": 2,
+    "explanation": {
+      "en": "The lingula is the lower front part of the left upper lobe; it corresponds to the right middle lobe.",
+      "fr": "La lingula est la partie basse et antérieure du lobe supérieur gauche ; elle correspond au lobe moyen droit."
+    },
+    "status": "draft"
+  },
+  {
+    "id": "mcq_horizontal_fissure",
+    "type": "mcq",
+    "organId": "right_middle_lobe",
+    "difficulty": 3,
+    "prompt": {
+      "en": "Which fissure separates the right upper lobe from the right middle lobe?",
+      "fr": "Quelle scissure sépare le lobe supérieur droit du lobe moyen droit ?"
+    },
+    "choices": [
+      {
+        "en": "The oblique fissure",
+        "fr": "La scissure oblique"
+      },
+      {
+        "en": "The hilum",
+        "fr": "Le hile"
+      },
+      {
+        "en": "The horizontal fissure",
+        "fr": "La scissure horizontale"
+      },
+      {
+        "en": "The cardiac notch",
+        "fr": "L'incisure cardiaque"
+      }
+    ],
+    "answer": 2,
+    "explanation": {
+      "en": "The right lung has two fissures: horizontal (upper / middle lobe) and oblique (middle / lower lobe).",
+      "fr": "Le poumon droit a deux scissures : horizontale (lobe supérieur / moyen) et oblique (lobe moyen / inférieur)."
+    },
+    "status": "draft"
+  },
+  {
+    "id": "mcq_inhaled_object",
+    "type": "mcq",
+    "organId": "right_lower_lobe",
+    "difficulty": 3,
+    "prompt": {
+      "en": "Where does an inhaled object most often end up?",
+      "fr": "Où un objet inhalé finit-il le plus souvent ?"
+    },
+    "choices": [
+      {
+        "en": "In the right lung, often the right lower lobe",
+        "fr": "Dans le poumon droit, souvent le lobe inférieur droit"
+      },
+      {
+        "en": "In the oesophagus",
+        "fr": "Dans l'œsophage"
+      },
+      {
+        "en": "Equally in both lungs",
+        "fr": "Autant dans les deux poumons"
+      },
+      {
+        "en": "In the left upper lobe",
+        "fr": "Dans le lobe supérieur gauche"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "en": "The right main bronchus is wider, shorter and more vertical than the left, so objects fall into it more easily.",
+      "fr": "La bronche principale droite est plus large, plus courte et plus verticale que la gauche : les objets y tombent plus facilement."
+    },
+    "status": "draft"
+  },
+  {
+    "id": "mcq_bronchi_cartilage",
+    "type": "mcq",
+    "organId": "bronchi",
+    "difficulty": 2,
+    "prompt": {
+      "en": "What keeps the bronchi open when we breathe in and out?",
+      "fr": "Qu'est-ce qui maintient les bronches ouvertes quand on respire ?"
+    },
+    "choices": [
+      {
+        "en": "Bone rings",
+        "fr": "Des anneaux osseux"
+      },
+      {
+        "en": "Cartilage in their wall",
+        "fr": "Du cartilage dans leur paroi"
+      },
+      {
+        "en": "The diaphragm",
+        "fr": "Le diaphragme"
+      },
+      {
+        "en": "The pressure of the blood",
+        "fr": "La pression du sang"
+      }
+    ],
+    "answer": 1,
+    "explanation": {
+      "en": "Rings and plates of cartilage stiffen the airway wall so it does not collapse.",
+      "fr": "Des anneaux et des plaques de cartilage rigidifient la paroi pour qu'elle ne s'affaisse pas."
+    },
+    "status": "draft"
+  },
+  {
+    "id": "mcq_alveoli",
+    "type": "mcq",
+    "organId": "lungs",
+    "difficulty": 2,
+    "prompt": {
+      "en": "Where exactly do oxygen and carbon dioxide cross between air and blood?",
+      "fr": "Où exactement l'oxygène et le dioxyde de carbone passent-ils entre l'air et le sang ?"
+    },
+    "choices": [
+      {
+        "en": "In the lobar bronchi",
+        "fr": "Dans les bronches lobaires"
+      },
+      {
+        "en": "In the alveoli",
+        "fr": "Dans les alvéoles"
+      },
+      {
+        "en": "In the pleura",
+        "fr": "Dans la plèvre"
+      },
+      {
+        "en": "In the trachea",
+        "fr": "Dans la trachée"
+      }
+    ],
+    "answer": 1,
+    "explanation": {
+      "en": "The alveoli are tiny air sacs at the end of the airways, wrapped in capillaries.",
+      "fr": "Les alvéoles sont de minuscules sacs d'air au bout des voies aériennes, entourés de capillaires."
+    },
+    "status": "draft"
+  },
+  {
+    "id": "mcq_lungs_to_heart",
+    "type": "mcq",
+    "organId": "lungs",
+    "difficulty": 2,
+    "prompt": {
+      "en": "Oxygen-rich blood leaving the lungs goes first to which chamber?",
+      "fr": "Le sang riche en oxygène qui quitte les poumons arrive d'abord dans quelle cavité ?"
+    },
+    "choices": [
+      {
+        "en": "Left atrium",
+        "fr": "Oreillette gauche"
+      },
+      {
+        "en": "Left ventricle",
+        "fr": "Ventricule gauche"
+      },
+      {
+        "en": "Right atrium",
+        "fr": "Oreillette droite"
+      },
+      {
+        "en": "Right ventricle",
+        "fr": "Ventricule droit"
+      }
+    ],
+    "answer": 0,
+    "explanation": {
+      "en": "The pulmonary veins bring it from the lungs to the left atrium, then it passes to the left ventricle.",
+      "fr": "Les veines pulmonaires l'amènent des poumons à l'oreillette gauche, puis il passe dans le ventricule gauche."
+    },
+    "status": "draft"
+  },
+  {
+    "id": "mcq_right_segments",
+    "type": "mcq",
+    "organId": "right_bronchi",
+    "difficulty": 3,
+    "prompt": {
+      "en": "How many bronchopulmonary segments does the right lung usually have?",
+      "fr": "Combien de segments broncho-pulmonaires le poumon droit possède-t-il habituellement ?"
+    },
+    "choices": [
+      {
+        "en": "Three",
+        "fr": "Trois"
+      },
+      {
+        "en": "Five",
+        "fr": "Cinq"
+      },
+      {
+        "en": "Ten",
+        "fr": "Dix"
+      },
+      {
+        "en": "Twenty",
+        "fr": "Vingt"
+      }
+    ],
+    "answer": 2,
+    "explanation": {
+      "en": "Three in the upper lobe, two in the middle lobe and five in the lower lobe, each with its own segmental bronchus.",
+      "fr": "Trois dans le lobe supérieur, deux dans le lobe moyen et cinq dans le lobe inférieur, chacun avec sa bronche segmentaire."
+    },
+    "status": "draft"
   }
 ]

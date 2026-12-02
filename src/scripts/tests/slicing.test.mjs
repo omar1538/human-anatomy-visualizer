@@ -120,7 +120,7 @@ describe('slicer', () => {
 
 describe('the real heart model', () => {
   // Reads heart.glb directly, so the test needs no browser: which structures can be filled.
-  test('25 of its 29 structures are closed and can show a filled cut', () => {
+  test('26 of its 29 structures are closed and can show a filled cut', () => {
     const glb = readFileSync(new URL('../../assets/models/heart.glb', import.meta.url));
     const jsonLength = glb.readUInt32LE(12);
     const json = JSON.parse(glb.subarray(20, 20 + jsonLength).toString());
@@ -153,11 +153,8 @@ describe('the real heart model', () => {
       if (!isClosedMesh(geometry)) open.push(node.name);
     }
     assert.equal(total, 29);
-    assert.deepEqual(open.sort(), [
-      'aortic_valve',
-      'inferior_vena_cava',
-      'papillary_muscles',
-      'right_atrium',
-    ]);
+    // The holes come from the HRA source meshes. (The inferior vena cava used to show up here only
+    // because of near-duplicate vertices; the pipeline welds those since data contract v2.)
+    assert.deepEqual(open.sort(), ['aortic_valve', 'papillary_muscles', 'right_atrium']);
   });
 });

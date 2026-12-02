@@ -13,8 +13,11 @@ import {
 } from '../quiz/quizEngine.mjs';
 import { createProgress } from '../quiz/progress.mjs';
 
-const readJSON = (path) =>
-  JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8').replace(/^﻿/, ''));
+// organs.json may start with a byte-order mark (code 0xFEFF): drop it before parsing.
+const readJSON = (path) => {
+  const text = readFileSync(new URL(path, import.meta.url), 'utf8');
+  return JSON.parse(text.charCodeAt(0) === 0xfeff ? text.slice(1) : text);
+};
 const bank = readJSON('../../assets/data/quiz.json');
 const meta = Object.fromEntries(readJSON('../../assets/data/organs.json').map((r) => [r.id, r]));
 

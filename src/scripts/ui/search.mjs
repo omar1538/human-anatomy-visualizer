@@ -220,6 +220,8 @@ export function createSearch(viewer, meta = {}, { onChange } = {}) {
   });
 
   onLanguageChange(render);
+  // Results only cover the organ on screen: refresh them when it changes.
+  viewer.onModelChange(render);
   render();
   return { toggle, panel, open, close };
 }

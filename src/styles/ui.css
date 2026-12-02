@@ -188,6 +188,87 @@
   opacity: 0.45;
 }
 
+/* Search (search.mjs): a text box with the matching structures under it. */
+.ui-search {
+  width: min(300px, calc(100vw - 24px));
+  padding: 8px;
+  box-sizing: border-box;
+  background: var(--ui-bg);
+  border: 1px solid var(--ui-border);
+  border-radius: 10px;
+  backdrop-filter: blur(6px);
+}
+
+.ui-search[hidden] {
+  display: none;
+}
+
+.ui-search input {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 10px;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 16px; /* 16px or more: iOS does not zoom the page when the box gets focus */
+  color: inherit;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--ui-border);
+  border-radius: 8px;
+}
+
+.ui-search input:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 1px;
+}
+
+.ui-search-results {
+  max-height: 40vh;
+  margin: 6px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.ui-search-results[hidden] {
+  display: none;
+}
+
+.ui-search-option {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  min-height: 40px;
+  padding: 10px;
+  box-sizing: border-box;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.ui-search-option:hover,
+.ui-search-option[aria-selected='true'] {
+  background: rgba(46, 117, 182, 0.35);
+}
+
+.ui-search-option[aria-selected='true'] {
+  box-shadow: inset 3px 0 0 var(--ui-accent);
+}
+
+.ui-search-other {
+  font-size: 12px;
+  color: var(--ui-muted);
+}
+
+.ui-search-status {
+  margin: 6px 2px 0;
+  font-size: 12px;
+  color: var(--ui-muted);
+}
+
+.ui-search-status:empty {
+  display: none;
+}
+
 .ui-notice-line {
   margin: 6px 0 0;
   font-size: 12px;

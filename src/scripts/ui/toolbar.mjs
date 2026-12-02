@@ -1,5 +1,5 @@
-// Track C: main interface. Layers (show, hide, select a group), slicing, reset view, AR, language,
-// About. (Slicing controls added by Track A; they call viewer.setSlice / clearSlice.)
+// Track C: main interface. Layers (show, hide, select a group), slicing, search (search.mjs),
+// reset view, AR, language, About. (Slicing controls added by Track A; they call viewer.setSlice / clearSlice.)
 // Replaces the temporary dev panel (still available with ?dev in the URL).
 import '../../styles/ui.css';
 import {
@@ -10,6 +10,7 @@ import {
   localized,
 } from '../learn/language.mjs';
 import { createAboutDialog } from './about.mjs';
+import { createSearch } from './search.mjs';
 
 const TEXT = {
   en: {
@@ -103,7 +104,9 @@ export function mountUI(viewer, meta = {}) {
   const sliceToggle = button('ui-btn', '');
   sliceToggle.id = 'slice-toggle';
   sliceToggle.setAttribute('aria-controls', 'slice-panel');
-  bar.append(layersToggle, sliceToggle, reset, info, langGroup);
+  // Search: the checkboxes are refreshed when a pick turns a hidden layer back on.
+  const search = createSearch(viewer, meta, { onChange: () => syncBoxes() });
+  bar.append(layersToggle, sliceToggle, search.toggle, reset, info, langGroup);
 
   // ---- Layers list ----
   const layers = el('div', 'ui-layers');
@@ -206,7 +209,7 @@ export function mountUI(viewer, meta = {}) {
     flip.disabled = !sliceAxis;
   }
 
-  root.append(bar, layers, slicePanel);
+  root.append(bar, search.panel, layers, slicePanel);
 
   // ---- AR (only where the device supports it) ----
   let arButton = null;

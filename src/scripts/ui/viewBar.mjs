@@ -1,5 +1,5 @@
-// Bottom-right bar: choose the organ (heart, lungs, ...), show name labels on the model, and share
-// the current view as a link.
+// Bottom-right bar: choose the organ (heart, lungs, ...), x-ray mode, name labels on the model, and
+// share the current view as a link.
 // Own file and own styles, so the toolbar (toolbar.mjs) can take these controls over later
 // without a merge conflict.
 import '../../styles/viewBar.css';
@@ -11,6 +11,9 @@ const TEXT = {
     organ: 'Organ',
     loading: (p) => (p == null ? 'Loading…' : `Loading… ${p} %`),
     failed: 'This organ could not be loaded.',
+    xray: 'X-ray',
+    xrayTitle:
+      'See through the structures, with a bright outline (shows how they sit inside each other)',
     labels: 'Labels',
     labelsTitle: 'Show the names of the layers and of the selected structure on the model',
     share: 'Share',
@@ -22,6 +25,9 @@ const TEXT = {
     organ: 'Organe',
     loading: (p) => (p == null ? 'Chargement…' : `Chargement… ${p} %`),
     failed: "Cet organe n'a pas pu être chargé.",
+    xray: 'Rayons X',
+    xrayTitle:
+      'Voir à travers les structures, avec un contour lumineux (montre comment elles s’emboîtent)',
     labels: 'Étiquettes',
     labelsTitle: 'Afficher les noms des calques et de la structure sélectionnée sur le modèle',
     share: 'Partager',
@@ -51,6 +57,15 @@ export function mountViewBar(viewer) {
   organLabel.append(organText, select);
   organLabel.hidden = organs.length < 2;
 
+  // ---- X-ray ----
+  const xray = el('button', 'view-bar-btn');
+  xray.type = 'button';
+  xray.id = 'xray-toggle';
+  xray.addEventListener('click', () => {
+    viewer.setXRay(!viewer.isXRay());
+    sync();
+  });
+
   // ---- Labels ----
   const labels = el('button', 'view-bar-btn');
   labels.type = 'button';
@@ -72,7 +87,7 @@ export function mountViewBar(viewer) {
   linkBox.readOnly = true;
   linkBox.hidden = true;
 
-  bar.append(organLabel, labels, share, status, linkBox);
+  bar.append(organLabel, xray, labels, share, status, linkBox);
   document.body.append(bar);
 
   let statusTimer;
@@ -118,6 +133,15 @@ export function mountViewBar(viewer) {
 
   viewer.onARChange((active) => (bar.hidden = active));
 
+  // Pressed states. X-ray can also change through a shared link or the console, and the viewer has
+  // no event for it, so it is read again whenever the user comes back to the bar.
+  function sync() {
+    xray.setAttribute('aria-pressed', String(viewer.isXRay()));
+    labels.setAttribute('aria-pressed', String(viewer.areLabelsOn()));
+  }
+  bar.addEventListener('pointerenter', sync);
+  bar.addEventListener('focusin', sync);
+
   function render() {
     const lang = getLanguage();
     const t = TEXT[lang];
@@ -132,9 +156,11 @@ export function mountViewBar(viewer) {
       }),
     );
     select.value = current;
+    xray.textContent = t.xray;
+    xray.title = t.xrayTitle;
     labels.textContent = t.labels;
     labels.title = t.labelsTitle;
-    labels.setAttribute('aria-pressed', String(viewer.areLabelsOn()));
+    sync();
     // The labels follow the interface language.
     if (viewer.areLabelsOn()) viewer.setLabels(true, { text: labelText });
     share.textContent = t.share;

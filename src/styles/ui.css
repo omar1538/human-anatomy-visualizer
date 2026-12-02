@@ -52,16 +52,75 @@
 }
 
 .ui-app-name {
-  flex: 1;
+  min-width: calc(var(--hav-side) - 12px); /* the modes line up with the 3D view's left edge */
   font-size: 19px;
   font-weight: 700;
+  letter-spacing: -0.02em;
   white-space: nowrap;
 }
 
-.ui-header-end {
+.ui-organs {
+  margin-left: auto;
+}
+
+.ui-header-actions {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.ui-segment[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.ui-segment:disabled {
+  cursor: progress;
+}
+
+/* "Link copied", "Loading…", or the link to copy by hand, under the bar on the right. */
+.ui-header-status {
+  position: absolute;
+  top: calc(100% - 8px);
+  right: var(--hav-gap);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ui-header-status span:empty {
+  display: none;
+}
+
+.ui-header-status span {
+  padding: 6px 12px;
+  background: var(--hav-glass);
+  border-radius: 999px;
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+
+.ui-header-link {
+  width: min(360px, calc(100vw - 24px));
+  min-height: 36px;
+  padding: 0 12px;
+  box-sizing: border-box;
+  font: inherit;
+  color: inherit;
+  background: var(--hav-card-2);
+  border: 0;
+  border-radius: 10px;
+}
+
+/* A round button over the 3D view (reset): frosted like the pills. */
+.ui-glass {
+  background: var(--hav-glass);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
 }
 
 /* Round grey buttons: search, reset, About. */
@@ -81,12 +140,6 @@
 
 .ui-round:hover {
   background: var(--hav-fill-strong);
-}
-
-.ui-info {
-  font-family: Georgia, serif;
-  font-style: italic;
-  font-weight: 700;
 }
 
 /* Segmented control: language, slice axis. */
@@ -482,16 +535,53 @@
 
 /* ---- Phones: name on its own line, tools in a column on the right ---- */
 @media (max-width: 640px) {
+  /* Name and search/share on the first line, the modes on the second, organ and language on the
+     third, as in the phone design. */
   .ui-header {
     height: auto;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'name actions'
+      'modes modes'
+      'organs lang';
+    gap: 8px;
     padding: max(10px, env(safe-area-inset-top)) 12px 0;
-    row-gap: 8px;
   }
 
   .ui-app-name {
-    flex-basis: 100%;
+    grid-area: name;
+    min-width: 0;
+    align-self: center;
     font-size: 17px;
+    white-space: normal;
+  }
+
+  .ui-header-actions {
+    grid-area: actions;
+  }
+
+  .ui-modes {
+    grid-area: modes;
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+
+  .ui-organs {
+    grid-area: organs;
+    justify-self: start;
+    margin-left: 0;
+  }
+
+  .ui-header > .ui-segmented:not(.ui-modes, .ui-organs) {
+    grid-area: lang;
+    justify-self: end;
+  }
+
+  .ui-header-status {
+    top: calc(100% + 4px);
+    right: 12px;
   }
 
   .ui-tools {

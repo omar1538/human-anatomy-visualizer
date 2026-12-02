@@ -1,15 +1,11 @@
-// Track C: main interface. Top bar (app name, search, reset view, About, language, AR) and the
-// tools over the 3D view (layers, slicing, x-ray). (Slicing controls added by Track A; they call viewer.setSlice / clearSlice.)
+// Track C: main interface. The top bar (header.mjs) and the tools over the 3D view (layers,
+// slicing, x-ray, labels, reset view), plus the AR overlay. (Slicing controls added by Track A; they call viewer.setSlice / clearSlice.)
 // Replaces the temporary dev panel (still available with ?dev in the URL).
+// Inter: the iOS-like font for non-Apple devices, bundled so it works offline (base.css).
+import '@fontsource-variable/inter';
 import '../../styles/ui.css';
-import {
-  LANGUAGES,
-  getLanguage,
-  setLanguage,
-  onLanguageChange,
-  localized,
-} from '../learn/language.mjs';
-import { createAboutDialog } from './about.mjs';
+import { getLanguage, onLanguageChange, localized } from '../learn/language.mjs';
+import { createHeader } from './header.mjs';
 import { createSearch } from './search.mjs';
 
 const TEXT = {
@@ -19,9 +15,8 @@ const TEXT = {
     showHide: (name) => `Show or hide: ${name}`,
     select: (name) => `Select ${name} and read about it`,
     reset: 'Reset view',
-    about: 'About and credits',
-    language: 'Language',
-    ar: 'View in AR',
+    labels: 'Labels',
+    labelsTitle: 'Show the names on the model',
     arHint: 'Point at a surface and tap to place. Tap again to move.',
     arExit: 'Exit AR',
     arFailed: 'AR could not start:',
@@ -40,9 +35,8 @@ const TEXT = {
     showHide: (name) => `Afficher ou masquer : ${name}`,
     select: (name) => `Sélectionner ${name} et lire sa fiche`,
     reset: 'Réinitialiser la vue',
-    about: 'À propos et crédits',
-    language: 'Langue',
-    ar: 'Voir en RA',
+    labels: 'Étiquettes',
+    labelsTitle: 'Afficher les noms sur le modèle',
     arHint: 'Visez une surface et touchez pour placer. Touchez encore pour déplacer.',
     arExit: 'Quitter la RA',
     arFailed: "La RA n'a pas pu démarrer :",
@@ -80,34 +74,18 @@ const isNarrow = () => window.matchMedia('(max-width: 640px)').matches;
  * @param {Record<string, object>} meta organs.json indexed by id
  */
 export function mountUI(viewer, meta = {}) {
-  const about = createAboutDialog();
   const root = el('div', 'ui-root');
   root.id = 'ui';
 
-  // ---- Top bar: app name, search, reset, About, language (and AR, added below) ----
-  const header = el('header', 'ui-header');
-  const appName = el('span', 'ui-app-name', 'Human Anatomy Visualizer');
   // ---- Tools over the 3D view: layers, slice, x-ray ----
   const bar = el('div', 'ui-tools');
   bar.setAttribute('role', 'toolbar');
   const layersToggle = button('ui-pill', '');
   layersToggle.id = 'layers-toggle';
   layersToggle.setAttribute('aria-controls', 'layers');
-  const reset = button('ui-round', '⟲');
+  const reset = button('ui-round ui-glass', '⟲');
   reset.id = 'reset-view';
   reset.addEventListener('click', () => viewer.resetView());
-  const info = button('ui-round ui-info', 'i');
-  info.id = 'about-open';
-  info.addEventListener('click', () => about.open());
-  const langGroup = el('div', 'ui-segmented');
-  langGroup.setAttribute('role', 'group');
-  const langButtons = LANGUAGES.map((code) => {
-    const b = button('ui-segment', code.toUpperCase());
-    b.dataset.lang = code;
-    b.addEventListener('click', () => setLanguage(code));
-    return b;
-  });
-  langGroup.append(...langButtons);
   const sliceToggle = button('ui-pill', '');
   sliceToggle.id = 'slice-toggle';
   sliceToggle.setAttribute('aria-controls', 'slice-panel');
@@ -121,11 +99,21 @@ export function mountUI(viewer, meta = {}) {
     viewer.setXRay(!viewer.isXRay());
     syncXRay();
   });
-  // Isolate now sits in the Learn panel, next to the structure it isolates (learnMode.mjs).
+  // Labels: names on the model (Track A's setLabels), only when the viewer has them.
+  let labelsButton = null;
+  const labelText = (id) => localized(viewer.organ(id)?.name, getLanguage()) || id;
+  if (typeof viewer.setLabels === 'function') {
+    labelsButton = button('ui-pill', '');
+    labelsButton.id = 'labels-toggle';
+    labelsButton.addEventListener('click', () => {
+      viewer.setLabels(!viewer.areLabelsOn(), { text: labelText });
+      render();
+    });
+  }
+  // Isolate sits in the Learn panel, next to the structure it isolates (learnMode.mjs).
   bar.append(layersToggle, sliceToggle, xrayButton);
-  const headerEnd = el('div', 'ui-header-end');
-  headerEnd.append(search.toggle, reset, info, langGroup);
-  header.append(appName, headerEnd);
+  if (labelsButton) bar.append(labelsButton);
+  bar.append(reset);
 
   // ---- Layers list ----
   const layers = el('div', 'ui-layers');
@@ -238,16 +226,12 @@ export function mountUI(viewer, meta = {}) {
     flip.disabled = !sliceAxis;
   }
 
-  root.append(header, bar, search.panel, layers, slicePanel);
-
-  // ---- AR (only where the device supports it) ----
-  let arButton = null;
+  // ---- AR (only where the device supports it): started from the top bar's "View in AR" ----
+  let startAR = null;
   let arStatus = null;
   let arHint = null;
   let arExit = null;
   if (viewer.arSupported) {
-    arButton = button('ui-pill ui-ar', '');
-    arButton.id = 'enter-ar';
     arStatus = el('p', 'ui-ar-status');
     arStatus.setAttribute('role', 'status');
     // Stays visible over the camera image during the session.
@@ -260,16 +244,18 @@ export function mountUI(viewer, meta = {}) {
     arExit.addEventListener('click', () => viewer.exitAR());
     overlay.append(arHint, arExit);
     document.body.append(overlay);
-    arButton.addEventListener('click', () => {
+    startAR = () => {
       arStatus.textContent = '';
       viewer.enterAR({ overlay }).catch((error) => {
         arStatus.textContent = `${TEXT[getLanguage()].arFailed} ${error.message}`;
       });
-    });
+    };
     viewer.onARChange((active) => overlay.classList.toggle('is-active', active));
-    headerEnd.append(arButton);
-    root.append(arStatus);
   }
+
+  const header = createHeader(viewer, { searchToggle: search.toggle, onEnterAR: startAR });
+  root.append(header.element, bar, search.panel, layers, slicePanel);
+  if (arStatus) root.append(arStatus);
 
   document.body.append(root);
   viewer.onARChange((active) => (root.hidden = active));
@@ -286,10 +272,13 @@ export function mountUI(viewer, meta = {}) {
     layers.hidden = !layersOpen;
     reset.title = t.reset;
     reset.setAttribute('aria-label', t.reset);
-    info.title = t.about;
-    info.setAttribute('aria-label', t.about);
-    langGroup.setAttribute('aria-label', t.language);
-    langButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+    if (labelsButton) {
+      labelsButton.textContent = t.labels;
+      labelsButton.title = t.labelsTitle;
+      labelsButton.setAttribute('aria-pressed', String(viewer.areLabelsOn()));
+      // The labels follow the interface language.
+      if (viewer.areLabelsOn()) viewer.setLabels(true, { text: labelText });
+    }
     for (const r of rows) {
       const label = localized(meta[r.system]?.name, lang) || r.system;
       r.name.textContent = label;
@@ -306,8 +295,7 @@ export function mountUI(viewer, meta = {}) {
     positionText.textContent = t.slicePosition;
     flipText.textContent = t.sliceFlip;
     syncSlice();
-    if (arButton) {
-      arButton.textContent = t.ar;
+    if (arHint) {
       arHint.textContent = t.arHint;
       arExit.textContent = t.arExit;
     }

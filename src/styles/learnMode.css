@@ -197,6 +197,20 @@
   color: var(--hav-muted);
 }
 
+.learn-about {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--hav-text) !important;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  font-size: 12px !important;
+}
+
+.learn-widget .learn-notice {
+  margin: 10px 0 0;
+}
+
 /* Phones: a frosted bottom sheet that leaves the top of the 3D view visible. */
 @media (max-width: 640px) {
   .learn-panel {

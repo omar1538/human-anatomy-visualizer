@@ -23,8 +23,14 @@ body {
   height: 100%;
   background: var(--hav-bg);
   color: var(--hav-text);
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+  /* The iOS font (San Francisco) on Apple devices; elsewhere Inter, the closest free font, which
+     ships with the app (toolbar.mjs imports it) so it also works offline. Apple's licence does not
+     allow San Francisco to be served to other devices. */
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter Variable', Inter,
+    system-ui, sans-serif;
   letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
 }
 
 /* Wide screens: the 3D view is a rounded area right of the Learn column, under the top bar. */
@@ -49,7 +55,7 @@ body {
 /* Phones: the 3D view fills the screen; the bars and the Learn sheet float over it. */
 @media (max-width: 640px) {
   :root {
-    --hav-header: calc(112px + env(safe-area-inset-top));
+    --hav-header: calc(160px + env(safe-area-inset-top));
   }
 
   #viewer {

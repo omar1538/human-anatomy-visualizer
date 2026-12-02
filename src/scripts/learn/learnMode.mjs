@@ -3,6 +3,7 @@
 // screens, as a bottom sheet on phones. The name widget can isolate the structure or fly to it.
 import '../../styles/learnMode.css';
 import { LANGUAGES, getLanguage, onLanguageChange, localized } from './language.mjs';
+import { openAbout } from '../ui/about.mjs';
 
 const TEXT = {
   en: {
@@ -23,6 +24,7 @@ const TEXT = {
     showAllTitle: 'Show the whole organ again',
     flyTo: 'Fly to',
     flyToTitle: 'Move the camera to this structure',
+    about: 'About and credits',
   },
   fr: {
     region: 'Détails de la structure',
@@ -42,6 +44,7 @@ const TEXT = {
     showAllTitle: "Réafficher tout l'organe",
     flyTo: 'Y aller',
     flyToTitle: 'Amener la caméra sur cette structure',
+    about: 'À propos et crédits',
   },
 };
 
@@ -169,7 +172,7 @@ export function mountLearnMode(viewer, meta = {}) {
         widget(
           el('h2', 'learn-title learn-title-small', t.hintTitle),
           el('p', 'learn-text learn-muted', t.hint),
-          el('p', 'learn-notice', t.notice),
+          noticeLine(t.notice, t),
         ),
       );
       return;
@@ -199,9 +202,17 @@ export function mountLearnMode(viewer, meta = {}) {
       body.append(textWidget(t.contains, list));
     }
 
-    const foot = el('p', 'learn-notice');
-    foot.textContent = organ.status === 'reviewed' ? t.notice : `${t.draft} ${t.notice}`;
-    body.append(foot);
+    body.append(noticeLine(organ.status === 'reviewed' ? t.notice : `${t.draft} ${t.notice}`, t));
+  }
+
+  /** The "not a medical tool" line, with the way to the About window and the credits. */
+  function noticeLine(text, t) {
+    const line = el('p', 'learn-notice', `${text} `);
+    const about = button('learn-about', t.about);
+    about.id = 'about-open';
+    about.addEventListener('click', openAbout);
+    line.append(about);
+    return line;
   }
 
   viewer.onSelect((id) => {

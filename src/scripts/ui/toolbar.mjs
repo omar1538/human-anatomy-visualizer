@@ -1,5 +1,5 @@
-// Track C: main interface. Layers (show, hide, select a group), slicing, search (search.mjs),
-// reset view, AR, language, About. (Slicing controls added by Track A; they call viewer.setSlice / clearSlice.)
+// Track C: main interface. Top bar (app name, search, reset view, About, language, AR) and the
+// tools over the 3D view (layers, slicing, x-ray). (Slicing controls added by Track A; they call viewer.setSlice / clearSlice.)
 // Replaces the temporary dev panel (still available with ?dev in the URL).
 import '../../styles/ui.css';
 import {
@@ -31,11 +31,6 @@ const TEXT = {
     sliceAxes: { '': 'Off', z: 'Front-back', x: 'Left-right', y: 'Top-bottom' },
     slicePosition: 'Cut position',
     sliceFlip: 'Keep the other half',
-    isolate: 'Isolate',
-    isolateTitle: 'Show only the selected structure',
-    isolateNone: 'Select a structure first, then show it alone',
-    showAll: 'Show all',
-    showAllTitle: 'Show the whole organ again',
     xray: 'X-ray',
     xrayTitle: 'See through the structures (outlines only)',
   },
@@ -57,11 +52,6 @@ const TEXT = {
     sliceAxes: { '': 'Aucune', z: 'Avant-arrière', x: 'Gauche-droite', y: 'Haut-bas' },
     slicePosition: 'Position de la coupe',
     sliceFlip: "Garder l'autre moitié",
-    isolate: 'Isoler',
-    isolateTitle: 'Afficher seulement la structure sélectionnée',
-    isolateNone: "Sélectionnez d'abord une structure pour l'afficher seule",
-    showAll: 'Tout afficher',
-    showAllTitle: "Réafficher tout l'organe",
     xray: 'Rayons X',
     xrayTitle: 'Voir à travers les structures (contours seulement)',
   },
@@ -94,75 +84,48 @@ export function mountUI(viewer, meta = {}) {
   const root = el('div', 'ui-root');
   root.id = 'ui';
 
-  // ---- Top bar ----
-  const bar = el('div', 'ui-bar');
+  // ---- Top bar: app name, search, reset, About, language (and AR, added below) ----
+  const header = el('header', 'ui-header');
+  const appName = el('span', 'ui-app-name', 'Human Anatomy Visualizer');
+  // ---- Tools over the 3D view: layers, slice, x-ray ----
+  const bar = el('div', 'ui-tools');
   bar.setAttribute('role', 'toolbar');
-  const layersToggle = button('ui-btn', '');
+  const layersToggle = button('ui-pill', '');
   layersToggle.id = 'layers-toggle';
   layersToggle.setAttribute('aria-controls', 'layers');
-  const reset = button('ui-btn ui-icon', '⟲');
+  const reset = button('ui-round', '⟲');
   reset.id = 'reset-view';
   reset.addEventListener('click', () => viewer.resetView());
-  const info = button('ui-btn ui-icon', 'i');
+  const info = button('ui-round ui-info', 'i');
   info.id = 'about-open';
   info.addEventListener('click', () => about.open());
-  const langGroup = el('div', 'ui-lang');
+  const langGroup = el('div', 'ui-segmented');
   langGroup.setAttribute('role', 'group');
   const langButtons = LANGUAGES.map((code) => {
-    const b = button('ui-btn ui-lang-btn', code.toUpperCase());
+    const b = button('ui-segment', code.toUpperCase());
     b.dataset.lang = code;
     b.addEventListener('click', () => setLanguage(code));
     return b;
   });
   langGroup.append(...langButtons);
-  const sliceToggle = button('ui-btn', '');
+  const sliceToggle = button('ui-pill', '');
   sliceToggle.id = 'slice-toggle';
   sliceToggle.setAttribute('aria-controls', 'slice-panel');
-  // Search: a pick can turn a hidden layer back on or end the isolation; reflect both.
-  const search = createSearch(viewer, meta, {
-    onChange: () => {
-      syncBoxes();
-      syncIsolate();
-    },
-  });
-  // Isolate: shows only the selected structure or group; pressed again, shows everything.
-  const isolateButton = button('ui-btn ui-isolate', '');
-  isolateButton.id = 'isolate-toggle';
-  let selectedId = null;
-  isolateButton.addEventListener('click', () => {
-    if (viewer.getIsolated()) {
-      viewer.isolate(null);
-    } else if (selectedId) {
-      // A structure whose layer is off would stay hidden: turn its layer on first.
-      const system = meta[selectedId]?.system;
-      if (system && viewer.systems().includes(system) && !viewer.isSystemVisible(system)) {
-        viewer.setSystemVisible(system, true);
-      }
-      viewer.isolate(selectedId);
-    }
-    render();
-  });
-  viewer.onSelect((id) => {
-    selectedId = id;
-    syncIsolate();
-  });
+  // Search: a pick can turn a hidden layer back on; reflect it in the switches.
+  const search = createSearch(viewer, meta, { onChange: () => syncBoxes() });
+  search.toggle.className = 'ui-round';
   // X-ray: see-through structures with bright outlines (viewer.setXRay). Stays on across organs.
-  const xrayButton = button('ui-btn ui-toggle', '');
+  const xrayButton = button('ui-pill', '');
   xrayButton.id = 'xray-toggle';
   xrayButton.addEventListener('click', () => {
     viewer.setXRay(!viewer.isXRay());
     syncXRay();
   });
-  bar.append(
-    layersToggle,
-    sliceToggle,
-    isolateButton,
-    xrayButton,
-    search.toggle,
-    reset,
-    info,
-    langGroup,
-  );
+  // Isolate now sits in the Learn panel, next to the structure it isolates (learnMode.mjs).
+  bar.append(layersToggle, sliceToggle, xrayButton);
+  const headerEnd = el('div', 'ui-header-end');
+  headerEnd.append(search.toggle, reset, info, langGroup);
+  header.append(appName, headerEnd);
 
   // ---- Layers list ----
   const layers = el('div', 'ui-layers');
@@ -178,6 +141,8 @@ export function mountUI(viewer, meta = {}) {
     const row = el('div', 'ui-layer');
     const box = el('input');
     box.type = 'checkbox';
+    box.className = 'ui-switch';
+    box.setAttribute('role', 'switch');
     box.id = `layer-${system}`;
     box.dataset.system = system;
     box.checked = viewer.isSystemVisible(system);
@@ -213,10 +178,10 @@ export function mountUI(viewer, meta = {}) {
     sliceOpen = !sliceOpen;
     render();
   });
-  const axisGroup = el('div', 'ui-slice-axes');
+  const axisGroup = el('div', 'ui-segmented ui-slice-axes');
   axisGroup.setAttribute('role', 'group');
   const axisButtons = SLICE_AXES.map((axis) => {
-    const b = button('ui-btn ui-slice-axis', '');
+    const b = button('ui-segment', '');
     b.dataset.sliceAxis = axis;
     b.addEventListener('click', () => {
       sliceAxis = axis;
@@ -273,7 +238,7 @@ export function mountUI(viewer, meta = {}) {
     flip.disabled = !sliceAxis;
   }
 
-  root.append(bar, search.panel, layers, slicePanel);
+  root.append(header, bar, search.panel, layers, slicePanel);
 
   // ---- AR (only where the device supports it) ----
   let arButton = null;
@@ -281,7 +246,7 @@ export function mountUI(viewer, meta = {}) {
   let arHint = null;
   let arExit = null;
   if (viewer.arSupported) {
-    arButton = button('ui-btn ui-ar', '');
+    arButton = button('ui-pill ui-ar', '');
     arButton.id = 'enter-ar';
     arStatus = el('p', 'ui-ar-status');
     arStatus.setAttribute('role', 'status');
@@ -289,7 +254,7 @@ export function mountUI(viewer, meta = {}) {
     const overlay = el('div', 'ui-ar-overlay');
     overlay.id = 'ar-overlay';
     arHint = el('p');
-    arExit = button('ui-btn', '');
+    arExit = button('ui-pill', '');
     // Without this, tapping the button would also place the organ.
     arExit.addEventListener('beforexrselect', (e) => e.preventDefault());
     arExit.addEventListener('click', () => viewer.exitAR());
@@ -302,7 +267,8 @@ export function mountUI(viewer, meta = {}) {
       });
     });
     viewer.onARChange((active) => overlay.classList.toggle('is-active', active));
-    root.append(arButton, arStatus);
+    headerEnd.append(arButton);
+    root.append(arStatus);
   }
 
   document.body.append(root);
@@ -315,7 +281,7 @@ export function mountUI(viewer, meta = {}) {
     const lang = getLanguage();
     const t = TEXT[lang];
     bar.setAttribute('aria-label', t.toolbar);
-    layersToggle.textContent = `${layersOpen ? '▾' : '▸'} ${t.layers}`;
+    layersToggle.textContent = t.layers;
     layersToggle.setAttribute('aria-expanded', String(layersOpen));
     layers.hidden = !layersOpen;
     reset.title = t.reset;
@@ -331,7 +297,7 @@ export function mountUI(viewer, meta = {}) {
       r.box.setAttribute('aria-label', t.showHide(label));
     }
     notice.textContent = t.notice;
-    sliceToggle.textContent = `${sliceOpen ? '▾' : '▸'} ${t.slice}`;
+    sliceToggle.textContent = t.slice;
     sliceToggle.title = t.sliceTitle;
     sliceToggle.setAttribute('aria-expanded', String(sliceOpen));
     slicePanel.hidden = !sliceOpen;
@@ -346,7 +312,6 @@ export function mountUI(viewer, meta = {}) {
       arExit.textContent = t.arExit;
     }
     syncBoxes();
-    syncIsolate();
     syncXRay();
   }
 
@@ -358,25 +323,12 @@ export function mountUI(viewer, meta = {}) {
     xrayButton.setAttribute('aria-pressed', String(viewer.isXRay()));
   }
 
-  // Reflects the viewer's isolation, which a shared link or the ?dev panel can also change.
-  function syncIsolate() {
-    const t = TEXT[getLanguage()];
-    const isolated = viewer.getIsolated() !== null;
-    isolateButton.textContent = isolated ? t.showAll : t.isolate;
-    isolateButton.title = isolated ? t.showAllTitle : selectedId ? t.isolateTitle : t.isolateNone;
-    isolateButton.setAttribute('aria-pressed', String(isolated));
-    // Not `disabled`: a disabled button shows no tooltip, and the tooltip says what to do.
-    isolateButton.setAttribute('aria-disabled', String(!isolated && !selectedId));
-  }
-
   // The viewer has no "visibility changed" event, so refresh the boxes whenever the user comes
   // back to the interface (pointer or keyboard).
   root.addEventListener('pointerenter', syncBoxes);
   root.addEventListener('focusin', syncBoxes);
   root.addEventListener('pointerenter', syncSlice);
   root.addEventListener('focusin', syncSlice);
-  root.addEventListener('pointerenter', syncIsolate);
-  root.addEventListener('focusin', syncIsolate);
   root.addEventListener('pointerenter', syncXRay);
   root.addEventListener('focusin', syncXRay);
 

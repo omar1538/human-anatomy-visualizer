@@ -1,36 +1,47 @@
-// Track C: Learn mode. Selecting a structure in 3D shows its organs.json record
-// (name, function, location, key facts) in English or French.
+// Track C: Learn mode. Selecting a structure in 3D shows its organs.json record (name, function,
+// location, key facts) in English or French, as a column of widgets: on the left on wide
+// screens, as a bottom sheet on phones. The name widget can isolate the structure or fly to it.
 import '../../styles/learnMode.css';
-import { LANGUAGES, getLanguage, setLanguage, onLanguageChange, localized } from './language.mjs';
+import { LANGUAGES, getLanguage, onLanguageChange, localized } from './language.mjs';
 
 const TEXT = {
   en: {
     region: 'Structure details',
+    hintTitle: 'Explore the organ',
     hint: 'Tap or click a structure to learn about it.',
     close: 'Close',
     function: 'Function',
     location: 'Location',
     facts: 'Key facts',
-    partOf: 'Part of',
     contains: 'Structures in this group',
     draft: 'Draft content, not yet reviewed by a medical reader.',
     missing: 'No details for this structure yet.',
-    language: 'Language',
     notice: 'Educational use only, not a medical tool.',
+    isolate: 'Isolate',
+    isolateTitle: 'Show only this structure',
+    showAll: 'Show all',
+    showAllTitle: 'Show the whole organ again',
+    flyTo: 'Fly to',
+    flyToTitle: 'Move the camera to this structure',
   },
   fr: {
     region: 'Détails de la structure',
+    hintTitle: "Explorer l'organe",
     hint: 'Touchez ou cliquez sur une structure pour en savoir plus.',
     close: 'Fermer',
     function: 'Fonction',
     location: 'Localisation',
     facts: 'À retenir',
-    partOf: 'Fait partie de',
     contains: 'Structures de ce groupe',
     draft: 'Contenu provisoire, pas encore relu par un spécialiste.',
     missing: 'Pas encore de fiche pour cette structure.',
-    language: 'Langue',
     notice: 'Usage pédagogique uniquement, pas un outil médical.',
+    isolate: 'Isoler',
+    isolateTitle: 'Afficher seulement cette structure',
+    showAll: 'Tout afficher',
+    showAllTitle: "Réafficher tout l'organe",
+    flyTo: 'Y aller',
+    flyToTitle: 'Amener la caméra sur cette structure',
   },
 };
 
@@ -39,6 +50,12 @@ const el = (tag, className, text) => {
   if (className) node.className = className;
   if (text != null) node.textContent = text;
   return node;
+};
+
+const button = (className, text) => {
+  const b = el('button', className, text);
+  b.type = 'button';
+  return b;
 };
 
 /**
@@ -58,92 +75,133 @@ export function mountLearnMode(viewer, meta = {}) {
 
   const panel = el('aside', 'learn-panel');
   panel.id = 'learn-panel';
-  const header = el('div', 'learn-header');
-  const switcher = el('div', 'learn-lang');
-  switcher.setAttribute('role', 'group');
-  const langButtons = LANGUAGES.map((code) => {
-    const button = el('button', 'learn-lang-btn', code.toUpperCase());
-    button.type = 'button';
-    button.dataset.lang = code;
-    button.addEventListener('click', () => setLanguage(code));
-    return button;
-  });
-  switcher.append(...langButtons);
-  const close = el('button', 'learn-close', '×');
-  close.type = 'button';
-  close.addEventListener('click', () => viewer.select(null));
-  header.append(switcher, close);
-
   const body = el('div', 'learn-body');
   body.setAttribute('aria-live', 'polite'); // announce the new structure to screen readers
-  panel.append(header, body);
+  panel.append(body);
   document.body.append(panel);
 
-  const structureButton = (id, lang) => {
-    const button = el('button', 'learn-link', localized(meta[id]?.name, lang) || id);
-    button.type = 'button';
-    button.dataset.select = id;
-    button.addEventListener('click', () => viewer.select(id));
-    return button;
+  const widget = (...children) => {
+    const w = el('section', 'learn-widget');
+    w.append(...children);
+    return w;
   };
 
-  const section = (title, content) => {
-    const wrap = el('section', 'learn-section');
-    wrap.append(el('h3', null, title));
-    if (typeof content === 'string') wrap.append(el('p', null, content));
-    else wrap.append(content);
-    return wrap;
+  const textWidget = (title, content) => {
+    const w = widget(el('h3', 'learn-label', title));
+    if (typeof content === 'string') w.append(el('p', 'learn-text', content));
+    else w.append(content);
+    return w;
   };
+
+  const structureButton = (id, lang) => {
+    const b = button('learn-chip', localized(meta[id]?.name, lang) || id);
+    b.dataset.select = id;
+    b.addEventListener('click', () => viewer.select(id));
+    return b;
+  };
+
+  /** Shows only the current structure; a hidden layer would leave nothing on screen, so it is turned on. */
+  function toggleIsolate() {
+    if (viewer.getIsolated()) {
+      viewer.isolate(null);
+    } else {
+      const system = meta[currentId]?.system;
+      if (system && viewer.systems().includes(system) && !viewer.isSystemVisible(system)) {
+        viewer.setSystemVisible(system, true);
+      }
+      viewer.isolate(currentId);
+    }
+    render();
+  }
+
+  function nameWidget(organ, lang, t) {
+    const close = button('learn-close', '×');
+    close.setAttribute('aria-label', t.close);
+    close.addEventListener('click', () => viewer.select(null));
+
+    // Breadcrumb: the organ, then the group the structure belongs to (a button that selects it).
+    const crumbs = el('div', 'learn-crumbs');
+    const organRecord = meta[organ.organ];
+    if (organRecord && organRecord.id !== organ.id)
+      crumbs.append(el('span', null, localized(organRecord.name, lang)));
+    if (organ.system && organ.system !== organ.id && meta[organ.system]) {
+      if (crumbs.childNodes.length) crumbs.append(el('span', 'learn-crumb-sep', '›'));
+      crumbs.append(structureButton(organ.system, lang));
+    }
+
+    const title = el('h2', 'learn-title', localized(organ.name, lang) || organ.id);
+    const others = LANGUAGES.filter((l) => l !== lang)
+      .map((l) => organ.name?.[l])
+      .filter(Boolean);
+    const subtitle = el('p', 'learn-subtitle', others.join(' · '));
+    subtitle.lang = LANGUAGES.find((l) => l !== lang) ?? '';
+
+    const isolated = viewer.getIsolated() !== null;
+    const isolate = button('learn-action', isolated ? t.showAll : t.isolate);
+    isolate.title = isolated ? t.showAllTitle : t.isolateTitle;
+    isolate.setAttribute('aria-pressed', String(isolated));
+    isolate.addEventListener('click', toggleIsolate);
+    const fly = button('learn-action', t.flyTo);
+    fly.title = t.flyToTitle;
+    fly.addEventListener('click', () => viewer.flyTo(organ.id));
+    const actions = el('div', 'learn-actions');
+    actions.append(isolate, fly);
+
+    const top = el('div', 'learn-name-top');
+    top.append(crumbs, close);
+    const w = widget(top, title);
+    if (others.length) w.append(subtitle);
+    w.append(actions);
+    w.classList.add('learn-name');
+    return w;
+  }
 
   function render() {
     const lang = getLanguage();
     const t = TEXT[lang];
     panel.setAttribute('aria-label', t.region);
-    switcher.setAttribute('aria-label', t.language);
-    close.setAttribute('aria-label', t.close);
-    close.hidden = !currentId;
-    langButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
     panel.classList.toggle('is-open', Boolean(currentId));
     body.replaceChildren();
 
     if (!currentId) {
       // The notice is visible from the first screen, as the cahier des charges requires.
-      body.append(el('p', 'learn-hint', t.hint), el('p', 'learn-notice', t.notice));
+      body.append(
+        widget(
+          el('h2', 'learn-title learn-title-small', t.hintTitle),
+          el('p', 'learn-text learn-muted', t.hint),
+          el('p', 'learn-notice', t.notice),
+        ),
+      );
       return;
     }
     const organ = viewer.organ(currentId);
     if (!organ) {
-      body.append(el('h2', 'learn-title', currentId), el('p', 'learn-muted', t.missing));
+      body.append(widget(el('h2', 'learn-title', currentId), el('p', 'learn-muted', t.missing)));
       return;
     }
 
-    body.append(el('h2', 'learn-title', localized(organ.name, lang) || currentId));
-    const isGroup = membersOf.has(organ.id);
-    if (!isGroup && organ.system && meta[organ.system]) {
-      const partOf = el('p', 'learn-part-of', `${t.partOf} `);
-      partOf.append(structureButton(organ.system, lang));
-      body.append(partOf);
-    }
-
+    body.append(nameWidget(organ, lang, t));
     const fn = localized(organ.function, lang);
-    if (fn) body.append(section(t.function, fn));
+    if (fn) body.append(textWidget(t.function, fn));
     const location = localized(organ.location, lang);
-    if (location) body.append(section(t.location, location));
+    if (location) body.append(textWidget(t.location, location));
 
     const facts = (organ.facts ?? []).map((f) => localized(f, lang)).filter(Boolean);
     if (facts.length) {
       const list = el('ul', 'learn-facts');
       facts.forEach((fact) => list.append(el('li', null, fact)));
-      body.append(section(t.facts, list));
+      body.append(textWidget(t.facts, list));
     }
 
-    if (isGroup) {
-      const list = el('div', 'learn-members');
+    if (membersOf.has(organ.id)) {
+      const list = el('div', 'learn-chips');
       membersOf.get(organ.id).forEach((id) => list.append(structureButton(id, lang)));
-      body.append(section(t.contains, list));
+      body.append(textWidget(t.contains, list));
     }
 
-    if (organ.status !== 'reviewed') body.append(el('p', 'learn-draft', t.draft));
+    const foot = el('p', 'learn-notice');
+    foot.textContent = organ.status === 'reviewed' ? t.notice : `${t.draft} ${t.notice}`;
+    body.append(foot);
   }
 
   viewer.onSelect((id) => {
@@ -152,6 +210,8 @@ export function mountLearnMode(viewer, meta = {}) {
     body.scrollTop = 0;
   });
   onLanguageChange(render);
+  // A new organ clears the isolation: the Isolate button must say so.
+  viewer.onModelChange(render);
 
   // Escape closes the panel, unless the user is typing in a field or a window (About) is open:
   // then Escape closes that window only.

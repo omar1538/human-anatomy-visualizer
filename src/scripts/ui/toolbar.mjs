@@ -9,6 +9,8 @@ import { createHeader } from './header.mjs';
 import { createSearch } from './search.mjs';
 import { toggleIsolation, onIsolationChange } from './isolate.mjs';
 import { createQuiz } from '../quiz/quizMode.mjs';
+// Last, so its button styles win over ui.css, learnMode.css and quiz.css.
+import './liquidGlass.mjs';
 
 const TEXT = {
   en: {

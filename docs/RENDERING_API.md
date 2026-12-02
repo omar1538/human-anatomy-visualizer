@@ -62,8 +62,7 @@ each other. The shader is explained in [`SHADERS.md`](SHADERS.md).
 
 - Selection, the selection highlight, layer toggles and slicing keep working in x-ray mode.
 - Organs placed in AR always use their normal materials, even if x-ray mode is on.
-- There is no button yet: Track C adds it to the toolbar. Until then, with `?dev`, type
-  `viewer.setXRay(true)` in the browser console.
+- The **X-ray** button (bottom right, `src/scripts/ui/viewBar.mjs`) switches it on and off.
 
 ## Isolate
 

@@ -240,7 +240,7 @@ After checking `lung-check.glb` in Blender, the team member chose **option 2**:
   bronchi of each side. Data contract v2 approved by Tracks A and C on 2026-12-01.
 
 ## Result: `lungs.glb`
-Built by `data_pipeline/config/lungs.json` → `src/assets/models/lungs.glb`.
+Built by `data/pipeline/config/lungs.json` → `src/assets/models/lungs.glb`.
 
 |               |                                                                                                                                                             |
 | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -1,14 +1,14 @@
 """Conversion pipeline: raw datasets -> one GLB per organ (data contract v2).
 
-    python data_pipeline/build.py --config data_pipeline/config/heart.json
-    python data_pipeline/build.py --config data_pipeline/config/lungs.json
+    python data/pipeline/build.py --config data/pipeline/config/heart.json
+    python data/pipeline/build.py --config data/pipeline/config/lungs.json
 
 For every structure in the config: load (BodyParts3D concepts or HRA nodes),
 place in the app frame, clean, decimate, finish, then group under its parent and
 export one GLB per organ (`systems` in the config). Writes `build-report-<organ>.json`
-next to the GLBs with the provenance of every node (feeds organs.json and ATTRIBUTION.md).
+next to the GLBs with the provenance of every node (feeds organs.json and ATTRIBUTIONS.md).
 
-See data_pipeline/README.md for the config format.
+See data/pipeline/README.md for the config format.
 """
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ from sources import (
     BodyParts3D,
 )
 
-REPO = Path(__file__).resolve().parents[1]
+REPO = Path(__file__).resolve().parents[2]  # data/pipeline/build.py -> repository root
 ID_OK = set("abcdefghijklmnopqrstuvwxyz0123456789_")
 
 

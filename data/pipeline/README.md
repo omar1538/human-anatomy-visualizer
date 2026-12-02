@@ -24,8 +24,8 @@ Python 3.11+.
 
 ```sh
 python -m venv .venv
-.venv/Scripts/python -m pip install -r data_pipeline/requirements.txt   # Windows
-# .venv/bin/python -m pip install -r data_pipeline/requirements.txt    # macOS/Linux
+.venv/Scripts/python -m pip install -r data/pipeline/requirements.txt   # Windows
+# .venv/bin/python -m pip install -r data/pipeline/requirements.txt    # macOS/Linux
 ```
 
 Raw data goes in `data/raw/`. Only the two HRA hearts are in Git; download the rest with the commands
@@ -43,19 +43,19 @@ data/raw/hra/           https://humanatlas.io/3d-reference-library
 ## Run
 
 ```sh
-.venv/Scripts/python data_pipeline/build.py --config data_pipeline/config/heart.json
-.venv/Scripts/python data_pipeline/build.py --config data_pipeline/config/lungs.json
-.venv/Scripts/python data_pipeline/check_glb.py data/out/heart.glb data/out/lungs.glb
+.venv/Scripts/python data/pipeline/build.py --config data/pipeline/config/heart.json
+.venv/Scripts/python data/pipeline/build.py --config data/pipeline/config/lungs.json
+.venv/Scripts/python data/pipeline/check_glb.py data/out/heart.glb data/out/lungs.glb
 ```
 
 After copying a GLB to `src/assets/models/` or editing `src/assets/data/organs.json`:
 
 ```sh
-python data_pipeline/validate_content.py --strict   # every GLB in src/assets/models/ + organs.json + quiz.json
+python data/pipeline/validate_content.py --strict   # every GLB in src/assets/models/ + organs.json + quiz.json
 ```
 
 Output goes to `data/out/` (ignored). Copy accepted GLBs to `src/assets/models/`
-and add their sources to `ATTRIBUTION.md` in the same PR.
+and add their sources to `ATTRIBUTIONS.md` in the same PR.
 
 `check_glb.py` checks what the app relies on: well-formed GLB, normals present and
 unit length, accessor bounds, valid indices, snake_case unique node names, licence

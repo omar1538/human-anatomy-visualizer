@@ -14,7 +14,7 @@ Les champs marqués *[À compléter — Track X]* sont à remplir par le membre 
     *   **Source originale :** BodyParts3D 4.0, arbre PART-OF, réduction 99 % (`partof_BP3D_4.0_obj_99.zip`) : https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html
     *   **Auteur / Créateur :** The Database Center for Life Science (DBCLS)
     *   **Licence :** CC BY 4.0 (depuis le 2025-02-25, voir https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html). Mention : « BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International »
-    *   **Modifications apportées par l'équipe :** fusion des fichiers OBJ élémentaires par structure (ids FMA dans `data_pipeline/config/heart.json`), conversion mm → m et Z-up → Y-up, placement dans le repère du corps (contrat de données v2, origine au centre du corps BodyParts3D), aorte descendante et veine cave inférieure coupées 75 mm sous le centre du cœur et refermées, nettoyage, décimation, renommage en snake_case, export GLB par le pipeline `data_pipeline/build.py`
+    *   **Modifications apportées par l'équipe :** fusion des fichiers OBJ élémentaires par structure (ids FMA dans `data/pipeline/config/heart.json`), conversion mm → m et Z-up → Y-up, placement dans le repère du corps (contrat de données v2, origine au centre du corps BodyParts3D), aorte descendante et veine cave inférieure coupées 75 mm sous le centre du cœur et refermées, nettoyage, décimation, renommage en snake_case, export GLB par le pipeline `data/pipeline/build.py`
 
 *   **Asset :** `src/assets/models/heart.glb`, structures des groupes `chambers`, `valves` (cavités, septum, muscles papillaires, valves)
     *   **Source originale :** HuBMAP Human Reference Atlas, « 3D Reference Organ for Heart, Male v1.3 » : https://doi.org/10.48539/HBM564.WKNG.249 (fichier https://cdn.humanatlas.io/digital-objects/ref-organ/heart-male/latest/assets/3d-vh-m-heart.glb)
@@ -26,7 +26,7 @@ Les champs marqués *[À compléter — Track X]* sont à remplir par le membre 
     *   **Source originale :** HuBMAP Human Reference Atlas, « 3D Reference Organ for Lung, Male v1.3 » : https://doi.org/10.48539/HBM532.KLZD.394 (fichier https://cdn.humanatlas.io/digital-objects/ref-organ/lung-male/latest/assets/3d-vh-m-lung.glb), créé à partir des données du Visible Human Male (National Library of Medicine)
     *   **Auteur / Créateur :** Kristen Browne, Heidi Schlehlein (2024), HuBMAP CCF 3D Reference Object Library ; responsable du projet Katy Börner
     *   **Licence :** CC BY 4.0 (vérifiée sur https://lod.humanatlas.io/ref-organ/lung-male/latest/ le 2026-11-26)
-    *   **Modifications apportées par l'équipe :** segments broncho-pulmonaires et hiles fusionnés en cinq lobes ; hiles des poumons entiers (doublons) et cartilages bronchiques retirés ; bronches regroupées par côté et décimées (145 000 → 24 000 triangles) ; petit trou du lobe inférieur gauche bouché ; placement par recalage des bronches HRA sur les bronches BodyParts3D (ICP, erreur moyenne 7,6 mm) dans le repère du corps commun avec le cœur ; renommage, export GLB par `data_pipeline/build.py` (`config/lungs.json`)
+    *   **Modifications apportées par l'équipe :** segments broncho-pulmonaires et hiles fusionnés en cinq lobes ; hiles des poumons entiers (doublons) et cartilages bronchiques retirés ; bronches regroupées par côté et décimées (145 000 → 24 000 triangles) ; petit trou du lobe inférieur gauche bouché ; placement par recalage des bronches HRA sur les bronches BodyParts3D (ICP, erreur moyenne 7,6 mm) dans le repère du corps commun avec le cœur ; renommage, export GLB par `data/pipeline/build.py` (`config/lungs.json`)
 
 *   **Asset :** `data/raw/hra/3d-vh-m-heart.glb` et `data/raw/hra/3d-vh-f-heart.glb` (fichiers sources bruts, non chargés par l'application ; le poumon brut `3d-vh-m-lung.glb` n'est pas dans Git, voir `docs/DATA_SOURCES.md`)
     *   **Source originale :** https://cdn.humanatlas.io/digital-objects/ref-organ/heart-male/latest/assets/3d-vh-m-heart.glb et https://cdn.humanatlas.io/digital-objects/ref-organ/heart-female/latest/assets/3d-vh-f-heart.glb
@@ -96,7 +96,7 @@ L'application installe ses dépendances par npm, avec des versions exactes figé
 
 ### Pipeline de données (Track B, Python 3.13, hors application)
 
-Versions figées dans `data_pipeline/requirements.txt`, installées par pip depuis PyPI (pas de CDN).
+Versions figées dans `data/pipeline/requirements.txt`, installées par pip depuis PyPI (pas de CDN).
 
 *   **Bibliothèque :** trimesh
     *   **Version fixée :** 5.2.0
@@ -128,7 +128,7 @@ Versions figées dans `data_pipeline/requirements.txt`, installées par pip depu
     *   **Lien de référence :** https://pypi.org/project/shapely/2.2.0/, https://pypi.org/project/mapbox-earcut/2.1.0/
     *   **Rôle dans le projet :** fermeture (capping) des vaisseaux coupés (`clip_y`)
 
-`data_pipeline/validate_content.py` et `check_glb.py` n'utilisent que la bibliothèque standard Python (et NumPy pour `check_glb.py`).
+`data/pipeline/validate_content.py` et `check_glb.py` n'utilisent que la bibliothèque standard Python (et NumPy pour `check_glb.py`).
 
 ---
 
@@ -144,7 +144,7 @@ Versions figées dans `data_pipeline/requirements.txt`, installées par pip depu
     *   **Auteur :** équipe du projet (Track A)
     *   **Adaptation effectuée :** sans objet
 
-*   **Track B (`data_pipeline/`) :** aucun extrait copié identifié. Le code a été écrit avec un assistant IA (voir section 4) et s'appuie sur la documentation officielle de trimesh, fast-simplification et du format glTF 2.0 (https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html).
+*   **Track B (`data/pipeline/`) :** aucun extrait copié identifié. Le code a été écrit avec un assistant IA (voir section 4) et s'appuie sur la documentation officielle de trimesh, fast-simplification et du format glTF 2.0 (https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html).
 
 *   **Track C (`src/pwa/`, `public/sw.js`, `.github/workflows/`) :** *[À compléter — Track C]*
     *   **Source du code original :**

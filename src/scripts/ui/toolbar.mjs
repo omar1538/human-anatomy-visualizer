@@ -31,6 +31,11 @@ const TEXT = {
     sliceAxes: { '': 'Off', z: 'Front-back', x: 'Left-right', y: 'Top-bottom' },
     slicePosition: 'Cut position',
     sliceFlip: 'Keep the other half',
+    isolate: 'Isolate',
+    isolateTitle: 'Show only the selected structure',
+    isolateNone: 'Select a structure first, then show it alone',
+    showAll: 'Show all',
+    showAllTitle: 'Show the whole organ again',
   },
   fr: {
     toolbar: 'Commandes',
@@ -50,6 +55,11 @@ const TEXT = {
     sliceAxes: { '': 'Aucune', z: 'Avant-arrière', x: 'Gauche-droite', y: 'Haut-bas' },
     slicePosition: 'Position de la coupe',
     sliceFlip: "Garder l'autre moitié",
+    isolate: 'Isoler',
+    isolateTitle: 'Afficher seulement la structure sélectionnée',
+    isolateNone: "Sélectionnez d'abord une structure pour l'afficher seule",
+    showAll: 'Tout afficher',
+    showAllTitle: "Réafficher tout l'organe",
   },
 };
 
@@ -104,9 +114,35 @@ export function mountUI(viewer, meta = {}) {
   const sliceToggle = button('ui-btn', '');
   sliceToggle.id = 'slice-toggle';
   sliceToggle.setAttribute('aria-controls', 'slice-panel');
-  // Search: the checkboxes are refreshed when a pick turns a hidden layer back on.
-  const search = createSearch(viewer, meta, { onChange: () => syncBoxes() });
-  bar.append(layersToggle, sliceToggle, search.toggle, reset, info, langGroup);
+  // Search: a pick can turn a hidden layer back on or end the isolation; reflect both.
+  const search = createSearch(viewer, meta, {
+    onChange: () => {
+      syncBoxes();
+      syncIsolate();
+    },
+  });
+  // Isolate: shows only the selected structure or group; pressed again, shows everything.
+  const isolateButton = button('ui-btn ui-isolate', '');
+  isolateButton.id = 'isolate-toggle';
+  let selectedId = null;
+  isolateButton.addEventListener('click', () => {
+    if (viewer.getIsolated()) {
+      viewer.isolate(null);
+    } else if (selectedId) {
+      // A structure whose layer is off would stay hidden: turn its layer on first.
+      const system = meta[selectedId]?.system;
+      if (system && viewer.systems().includes(system) && !viewer.isSystemVisible(system)) {
+        viewer.setSystemVisible(system, true);
+      }
+      viewer.isolate(selectedId);
+    }
+    render();
+  });
+  viewer.onSelect((id) => {
+    selectedId = id;
+    syncIsolate();
+  });
+  bar.append(layersToggle, sliceToggle, isolateButton, search.toggle, reset, info, langGroup);
 
   // ---- Layers list ----
   const layers = el('div', 'ui-layers');
@@ -290,6 +326,18 @@ export function mountUI(viewer, meta = {}) {
       arExit.textContent = t.arExit;
     }
     syncBoxes();
+    syncIsolate();
+  }
+
+  // Reflects the viewer's isolation, which a shared link or the ?dev panel can also change.
+  function syncIsolate() {
+    const t = TEXT[getLanguage()];
+    const isolated = viewer.getIsolated() !== null;
+    isolateButton.textContent = isolated ? t.showAll : t.isolate;
+    isolateButton.title = isolated ? t.showAllTitle : selectedId ? t.isolateTitle : t.isolateNone;
+    isolateButton.setAttribute('aria-pressed', String(isolated));
+    // Not `disabled`: a disabled button shows no tooltip, and the tooltip says what to do.
+    isolateButton.setAttribute('aria-disabled', String(!isolated && !selectedId));
   }
 
   // The viewer has no "visibility changed" event, so refresh the boxes whenever the user comes
@@ -298,6 +346,8 @@ export function mountUI(viewer, meta = {}) {
   root.addEventListener('focusin', syncBoxes);
   root.addEventListener('pointerenter', syncSlice);
   root.addEventListener('focusin', syncSlice);
+  root.addEventListener('pointerenter', syncIsolate);
+  root.addEventListener('focusin', syncIsolate);
 
   // Another organ: new layers list; setModel also cleared the cut, so the slice panel follows.
   viewer.onModelChange(() => {

@@ -36,6 +36,7 @@
 
 .ui-bar {
   display: flex;
+  flex-wrap: wrap; /* narrow phones: a second line rather than buttons off the screen */
   align-items: center;
   gap: 6px;
   padding: 6px;
@@ -186,6 +187,17 @@
 .ui-slice-row input:disabled,
 .ui-slice-row input:disabled + span {
   opacity: 0.45;
+}
+
+/* Isolate: highlighted while only one structure is shown, dimmed until something is selected. */
+.ui-isolate[aria-pressed='true'] {
+  background: var(--ui-border);
+  font-weight: 700;
+}
+
+.ui-isolate[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
 }
 
 /* Search (search.mjs): a text box with the matching structures under it. */

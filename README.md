@@ -1,8 +1,9 @@
 # Human Anatomy Visualizer
 
 An **interactive 3D anatomy viewer** that runs in the browser and renders **with WebGPU only**.
-Rotate the heart, show it layer by layer, cut through it, and read what each structure does, in
-English or French. It installs as an app and works offline. No account.
+Rotate the heart or the lungs, show them layer by layer, cut through them, read what each structure
+does, and test yourself with a quiz, in English or French. It installs as an app and works offline.
+No account.
 
 > Educational use only. Not a medical tool.
 
@@ -24,27 +25,37 @@ Add `?dev` to the address to see the active renderer (`Renderer: WebGPU`).
 
 ## The experience
 
-1. Open the link (or the installed app). The heart appears.
-2. Rotate, zoom and pan with the mouse or with your fingers.
-3. Show or hide layers, cut through the heart with "Slice", tap a structure to learn about it.
-4. Optional, where supported: "View in AR" places the heart in your room through the phone's camera.
+1. Open the link (or the installed app). The heart appears; switch to the lungs in the top bar.
+2. Rotate by dragging, pan with the right button or two fingers, and zoom with the mouse wheel,
+   the touchpad or a pinch (the zoom goes towards the pointer).
+3. Tap a structure to read about it in the left panel, or find one by name with Search (`/` or
+   Ctrl+K). The tools over the 3D view show or hide layers, cut through the organ (Slice), show one
+   structure alone (Isolate), make it see-through (X-ray) and put names on the model (Labels).
+4. Press **Quiz** in the top bar to test yourself on the organ on screen.
+5. Optional, where supported: "View in AR" places the organ in your room through the phone's camera.
+
+The interface is dark, in the style of iOS: the system font on Apple devices (Inter elsewhere),
+grey and white "Liquid Glass" buttons, and a blurred black-and-white grid behind the organ.
 
 ## Features
 
-| Feature                                                                                                              | Status                                                                                                                                              |
-| -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **3D viewer on WebGPU** (no WebGL 2 fallback), mouse and touch controls                                              | Done: runs on WebGPU in Edge on a laptop GPU; phones pending                                                                                        |
-| **Place an organ, a group or the whole heart in your room** with WebXR, on a detected surface or floating in the air | Written; now needs WebXR through WebGPU (`XRGPUBinding`), which most phone browsers do not have yet                                                 |
-| **Move, rotate and scale** the placed organ with gestures                                                            | Written: tap to move, drag or twist to turn, pinch to resize; tested with a simulated session, not on a phone                                       |
-| **Choose organs and see labels inside AR**                                                                           | Choosing what is placed: written (`viewer.select` during AR). Labels: on the 3D view (Labels button); not in AR yet                                 |
-| **Explore the heart by layer** (chambers, valves, coronary arteries, cardiac veins, great vessels)                   | Done                                                                                                                                                |
-| **Learn mode**: select a structure to get its function, location and key facts (EN/FR)                               | Working: the Learn panel (`src/scripts/learn/`) shows the FR/EN record of the selected structure or group; texts are drafts until the Week 6 review |
-| **Quiz mode**: "find this organ", "name this organ", with progress saved on the device                               | Planned                                                                                                                                             |
-| **Slicing**: cut through an organ with an adjustable plane to see the inside                                         | Done: "Slice" menu in the toolbar (three axes, position, keep the other half)                                                                       |
-| **Shareable lesson links**: a teacher sends one link, the class sees the same view                                   | Working: Share button (bottom right) copies a `?view=` link with the organ, camera, layers, cut and selection                                       |
-| **Offline PWA**: revise anywhere, no connection needed                                                               | Working: installable, and the heart, `organs.json` and the quiz bank work offline after the first visit                                             |
-| _Stretch:_ **flow visualisation** along vessels and airways with WebGPU compute shaders                              | Stretch                                                                                                                                             |
-| _Stretch:_ **real CT slices** linked to the model                                                                    | Stretch                                                                                                                                             |
+| Feature                                                                                                                | Status                                                                                                                                              |
+| ---------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **3D viewer on WebGPU** (no WebGL 2 fallback), mouse and touch controls                                                | Done: runs on WebGPU in Edge on a laptop GPU; phones pending                                                                                        |
+| **Place an organ, a group or the whole heart in your room** with WebXR, on a detected surface or floating in the air   | Written; now needs WebXR through WebGPU (`XRGPUBinding`), which most phone browsers do not have yet                                                 |
+| **Move, rotate and scale** the placed organ with gestures                                                              | Written: tap to move, drag or twist to turn, pinch to resize; tested with a simulated session, not on a phone                                       |
+| **Choose organs and see labels inside AR**                                                                             | Choosing what is placed: written (`viewer.select` during AR). Labels: on the 3D view (Labels button); not in AR yet                                 |
+| **Two organs: heart and lungs**, switched from the top bar, each loaded once when first asked for                      | Done: heart (29 structures in 5 groups) and lungs (5 lobes and the bronchi of each side)                                                            |
+| **Explore by layer** (heart: chambers, valves, coronary arteries, cardiac veins, great vessels; lungs: lobes, bronchi) | Done: Layers menu, rebuilt when the organ changes                                                                                                   |
+| **Search** a structure by name (EN/FR, accents optional) and fly the camera to it                                      | Done: Search in the top bar, `/` or Ctrl+K                                                                                                          |
+| **Isolate, X-ray and Labels**: one structure alone, see-through materials, names on the model                          | Done: buttons over the 3D view; Isolate also on the Learn card                                                                                      |
+| **Learn mode**: select a structure to get its function, location and key facts (EN/FR)                                 | Working: the Learn panel (`src/scripts/learn/`) shows the FR/EN record of the selected structure or group; texts are drafts until the Week 6 review |
+| **Quiz mode**: "find it" on the model, "name it", multiple choice, with progress saved on the device                   | Working: 10 questions per session, results per type, retry the missed ones, best score per organ (`src/scripts/quiz/`)                              |
+| **Slicing**: cut through an organ with an adjustable plane to see the inside                                           | Done: "Slice" menu over the 3D view (three axes, position, keep the other half)                                                                     |
+| **Shareable lesson links**: a teacher sends one link, the class sees the same view                                     | Working: Share button in the top bar copies a `?view=` link with the organ, camera, layers, cut and selection                                       |
+| **Offline PWA**: revise anywhere, no connection needed                                                                 | Working: installable, and the heart, `organs.json` and the quiz bank work offline after the first visit                                             |
+| _Stretch:_ **flow visualisation** along vessels and airways with WebGPU compute shaders                                | Stretch                                                                                                                                             |
+| _Stretch:_ **real CT slices** linked to the model                                                                      | Stretch                                                                                                                                             |
 
 Scope is split into **core** (must ship) and **stretch** (only if the core is solid). See `docs/ROADMAP.md`.
 
@@ -55,20 +66,23 @@ WebXR/WebGPU binding, `XRGPUBinding`). The "View in AR" button only appears in b
 it together with immersive AR; today that is very few phones. Everywhere else the 3D viewer works
 without AR. See "Testing AR" in `docs/RENDERING_API.md`.
 
-## Team and tracks
+## Team
 
-Each member owns one track and its issues (labels `track-a`, `track-b`, `track-c`).
+Since December the team works by feature, and **each file has one owner**: only the owner edits it;
+the others send a suggestion. Branches are named `person/feature` and every change reaches `main`
+through a pull request reviewed by a teammate (`CONTRIBUTING.md`).
 
-| Track                    | Owner         | Focus                                                                                   |
-| ------------------------ | ------------- | --------------------------------------------------------------------------------------- |
-| **A: WebXR & rendering** | Omar          | WebGPU renderer, scene, layers, picking, slicing, performance, optional WebXR AR        |
-| **B: Data & content**    | Adam          | Datasets, conversion pipeline, organ metadata, educational content, quiz bank, licences |
-| **C: Platform & UX**     | Mohamed Amine | App shell, UI, learn/quiz modes, shareable links, PWA, CI/CD, tests, docs               |
+| Member        | Features                                                                                     | Files                                                                                                                                                                                |
+| ------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Omar          | WebGPU renderer, scene, layers, picking, slicing, labels, share links, performance, WebXR AR | `src/scripts/main.mjs`, `src/scripts/render/`, `docs/RENDERING_API.md`, `docs/SHADERS.md`                                                                                            |
+| Adam          | Datasets, pipeline, models, organ records, quiz bank, licences                               | `src/assets/`, `data/pipeline/`, `docs/DATA_CONTRACT.md`, `docs/DATA_SOURCES.md`, `ATTRIBUTIONS.md`                                                                                  |
+| Mohamed Amine | Interface, search, Learn and Quiz modes, PWA, CI/CD, docs                                    | `src/scripts/ui/`, `learn/`, `quiz/`, `src/styles/`, `src/sw.mjs`, `src/index.html`, `README.md`, `docs/STATUS.md`, `docs/SETUP.md`, `docs/TEST_PLAN.md`, `package.json`, `.github/` |
 
 ## Tech
 
 WebGPU · Three.js r187 (`WebGPURenderer`, WebGPU backend only: no WebGL 2 fallback) · WebXR Device
-API (optional AR) · glTF/GLB · HTML/CSS/JavaScript (ES modules) · Service Worker + Web App Manifest ·
+API (optional AR) · glTF/GLB · HTML/CSS/JavaScript (ES modules, no framework) · Vite (build) · Inter
+font (bundled, OFL) · Service Worker + Web App Manifest · Node's test runner · ESLint and Prettier ·
 GitHub Actions.
 
 ## Folder architecture
@@ -108,31 +122,44 @@ human-anatomy-visualizer/
 │   │   │   ├── xr.mjs           Optional WebXR AR: place the organ in the room
 │   │   │   ├── gestures.mjs     AR touch gestures: turn and resize the placed organ
 │   │   │   └── placeholder.mjs  Stand-in body shown if the model cannot load
-│   │   ├── ui/                  Toolbar, About window, "WebGPU is required" message, viewBar.mjs
-│   │   │                        (organ menu, Labels and Share buttons)
+│   │   ├── ui/                  The interface
+│   │   │   ├── toolbar.mjs      Mounts it all; tools over the 3D view (Layers, Slice, Isolate,
+│   │   │   │                    X-ray, Labels, reset) and the AR overlay
+│   │   │   ├── header.mjs       Top bar: modes (Explore, Quiz, AR), organ switch, search, share, EN/FR
+│   │   │   ├── search.mjs       Search box and results; searchMatch.mjs ranks the matches
+│   │   │   ├── isolate.mjs      Isolate, kept in step between the toolbar and the Learn card
+│   │   │   ├── liquidGlass.mjs  Lens filter for the glass buttons
+│   │   │   ├── about.mjs        About window and credits
+│   │   │   ├── unsupported.mjs  "WebGPU is required" message
+│   │   │   └── viewBar.mjs      Former bottom-right bar (organ, X-ray, Labels, Share)
 │   │   ├── share/link.mjs       Shareable lesson links: the view in the address (?view=)
-│   │   ├── learn/               Track C: Learn mode, current language (EN/FR)
+│   │   ├── learn/               Learn mode panel, current language (EN/FR)
+│   │   ├── quiz/                Quiz mode: quizMode.mjs (panel), quizEngine.mjs (questions,
+│   │   │                        scoring), progress.mjs (best score saved on the device)
 │   │   ├── pwa/register.mjs     Track C: registers the service worker (production build only)
 │   │   ├── dev/devPanel.mjs     Developer panel, only with ?dev in the URL
 │   │   └── tests/               Automated tests (Node's test runner): npm test
 │   │
 │   ├── styles/                  All the CSS
-│   │   ├── base.css             Page background and the full-screen 3D viewer
-│   │   ├── ui.css               Toolbar, panels, About window
+│   │   ├── base.css             Colours, font, layout, the 3D view and the grid behind it
+│   │   ├── ui.css               Top bar, tools, panels, search, About window
+│   │   ├── liquidGlass.css      Glass buttons (loaded last)
 │   │   ├── learnMode.css        Learn mode panel
-│   │   └── viewBar.css          Organ menu, Labels and Share buttons
+│   │   ├── quiz.css             Quiz mode panel
+│   │   └── viewBar.css          Former bottom-right bar
 │   │
 │   ├── assets/                  Files the app loads at run time
 │   │   ├── models/heart.glb     The 3D heart: 29 structures in 5 groups (built by the pipeline)
+│   │   ├── models/lungs.glb     The lungs: 5 lobes and the bronchi of each side (built by the pipeline)
 │   │   └── data/
-│   │       ├── organs.json      One EN/FR record per structure and group
-│   │       └── quiz.json        Quiz bank (71 questions)
+│   │       ├── organs.json      One EN/FR record per organ, group and structure (45)
+│   │       └── quiz.json        Quiz bank (93 questions)
 │   │
 │   └── icons/                   App icons (192 and 512 px)
 │
 ├── data/
-│   ├── raw/                     Raw datasets: hra/ is committed, the rest is downloaded and ignored
-│   └── pipeline/                Track B: Python scripts that build heart.glb and check the content
+│   ├── raw/                     Raw datasets: the HRA hearts are committed, the rest is downloaded (docs/DATA_SOURCES.md)
+│   └── pipeline/                Track B: Python scripts that build heart.glb and lungs.glb and check the content
 ├── docs/                        Project documentation (list below)
 ├── .github/
 │   ├── workflows/ci-cd.yml      CI/CD: lint, tests, data validation, build, deploy to GitHub Pages
@@ -145,25 +172,27 @@ human-anatomy-visualizer/
 └── README.md
 ```
 
-Not in Git: `node_modules/` (npm packages), `dist/` (the built site), `data/raw/bodyparts3d/`
-(downloaded dataset) and `data/out/` (pipeline output).
+Not in Git: `node_modules/` (npm packages), `dist/` (the built site), `data/raw/bodyparts3d/` and
+`data/raw/hra/3d-vh-m-lung.glb` (downloaded datasets: commands and checksums in `docs/DATA_SOURCES.md`,
+"Downloading the raw data") and `data/out/` (pipeline output).
 
 ### How the parts fit together
 
 ```
-data/raw/  ──(data/pipeline/build.py)──►  src/assets/models/heart.glb
+data/raw/  ──(data/pipeline/build.py)──►  src/assets/models/heart.glb, lungs.glb
                                           src/assets/data/organs.json, quiz.json
                                                       │
 src/  (index.html, scripts/, styles/, ...)            │
           ──────────────(npm run build: Vite)─────────┴──►  dist/  ──(CI/CD)──►  GitHub Pages
 ```
 
-1. **Data:** Track B builds `heart.glb` from the raw datasets with `data/pipeline/`, and writes the
-   texts in `organs.json` and `quiz.json`. `validate_content.py` checks that every structure in the
-   model has its record.
+1. **Data:** Track B builds one GLB per organ (`heart.glb`, `lungs.glb`) from the raw datasets with
+   `data/pipeline/`, and writes the texts in `organs.json` and `quiz.json`. `validate_content.py` checks
+   that every structure of every model has its record (data contract v2: `docs/DATA_CONTRACT.md`).
 2. **App:** `src/scripts/main.mjs` loads those files by URL (`assets/models/heart.glb`,
-   `assets/data/organs.json`), passes the model to `render/` (the 3D viewer), then mounts `ui/`
-   and `learn/` on top of it. `ui/` and `learn/` use the viewer only through `render/index.mjs`.
+   `assets/data/organs.json`), passes the model to `render/` (the 3D viewer), then mounts `ui/`,
+   `learn/` and `quiz/` on top of it. They use the viewer only through `render/index.mjs`; the
+   quiz loads `quiz.json` the first time it opens.
 3. **Build:** `npm run build` bundles `index.html`, `scripts/` and `styles/` into `dist/`, and copies
    `sw.mjs`, `manifest.webmanifest`, `assets/` and `icons/` there unchanged, at the same paths.
 4. **Deploy:** on every merge into `main`, CI/CD runs the checks, builds, and publishes `dist/` to
@@ -175,7 +204,8 @@ src/  (index.html, scripts/, styles/, ...)            │
 | ------------------------------------- | ---------------------------------------- |
 | 3D or rendering code                  | `src/scripts/render/`                    |
 | A button, panel or window             | `src/scripts/ui/`                        |
-| Learn or quiz mode code               | `src/scripts/learn/`                     |
+| Learn mode code                       | `src/scripts/learn/`                     |
+| Quiz mode code                        | `src/scripts/quiz/`                      |
 | Styles                                | `src/styles/`                            |
 | A model or data file the app loads    | `src/assets/`                            |
 | A script that converts or checks data | `data/pipeline/`                         |
@@ -189,9 +219,19 @@ worker precaches them by name.
 ## Getting started
 
 ```
-npm ci
-npm run dev
+npm ci          # install the exact versions in package-lock.json
+npm run dev     # dev server, open the address it prints
 ```
+
+| Command            | What it does                                                     |
+| ------------------ | ---------------------------------------------------------------- |
+| `npm run dev`      | Dev server with live reload                                      |
+| `npm test`         | Automated tests (170, Node's test runner)                        |
+| `npm run lint`     | ESLint on `src/`                                                 |
+| `npm run format`   | Prettier on the code and the docs                                |
+| `npm run validate` | Checks `organs.json` and `quiz.json` against the models (Python) |
+| `npm run build`    | Builds the site into `dist/`                                     |
+| `npm run preview`  | Serves `dist/` locally, as GitHub Pages will                     |
 
 Full instructions are in `docs/SETUP.md` (install, dev server, deployment, testing the PWA).
 

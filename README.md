@@ -130,8 +130,7 @@ human-anatomy-visualizer/
 │   │   │   ├── isolate.mjs      Isolate, kept in step between the toolbar and the Learn card
 │   │   │   ├── liquidGlass.mjs  Lens filter for the glass buttons
 │   │   │   ├── about.mjs        About window and credits
-│   │   │   ├── unsupported.mjs  "WebGPU is required" message
-│   │   │   └── viewBar.mjs      Former bottom-right bar (organ, X-ray, Labels, Share)
+│   │   │   └── unsupported.mjs  "WebGPU is required" message
 │   │   ├── share/link.mjs       Shareable lesson links: the view in the address (?view=)
 │   │   ├── learn/               Learn mode panel, current language (EN/FR)
 │   │   ├── quiz/                Quiz mode: quizMode.mjs (panel), quizEngine.mjs (questions,
@@ -145,8 +144,7 @@ human-anatomy-visualizer/
 │   │   ├── ui.css               Top bar, tools, panels, search, About window
 │   │   ├── liquidGlass.css      Glass buttons (loaded last)
 │   │   ├── learnMode.css        Learn mode panel
-│   │   ├── quiz.css             Quiz mode panel
-│   │   └── viewBar.css          Former bottom-right bar
+│   │   └── quiz.css             Quiz mode panel
 │   │
 │   ├── assets/                  Files the app loads at run time
 │   │   ├── models/heart.glb     The 3D heart: 29 structures in 5 groups (built by the pipeline)

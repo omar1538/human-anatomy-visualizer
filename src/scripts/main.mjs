@@ -7,7 +7,6 @@ import { mountDevPanel } from './dev/devPanel.mjs';
 import { registerServiceWorker } from './pwa/register.mjs';
 import { mountLearnMode } from './learn/learnMode.mjs';
 import { mountUI } from './ui/toolbar.mjs';
-import { mountViewBar } from './ui/viewBar.mjs';
 import { readViewParam } from './share/link.mjs';
 import { showWebGPUUnavailable } from './ui/unsupported.mjs';
 
@@ -57,7 +56,6 @@ try {
 
 if (viewer) {
   mountUI(viewer, meta);
-  mountViewBar(viewer); // before Learn mode, whose bottom sheet must cover it on phones
   mountLearnMode(viewer, meta);
   // After the interface, so Learn mode opens the shared selection's record.
   if (sharedView && !viewer.setViewState(sharedView)) {

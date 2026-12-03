@@ -22,3 +22,6 @@ data/out/
 .prettierrc
 .prettierignore
 .editorconfig
+
+# npm lock file: not kept in Git. The direct dependencies are pinned to exact versions in package.json.
+package-lock.json

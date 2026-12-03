@@ -3,15 +3,15 @@
 Everyone must use the same Node version and the same dependency versions.
 
 1. Install **Node 22** (the version the CI uses; `package.json` "engines" accepts 20 or newer).
-2. Install dependencies from the lockfile: `npm ci` (not `npm install`, so versions never drift).
+2. Install dependencies: `npm install`. The versions are pinned exactly in `package.json`;
+   `package-lock.json` is not kept in Git.
 3. Start the dev server: `npm run dev`, then open the printed address.
 4. Before opening a pull request: `npm run lint`, `npm run validate` and `npm run build` must pass
    (`validate` needs Python 3, standard library only).
 5. Format with `npm run format` (Prettier).
 
 Dependencies are pinned to exact versions in `package.json`. Add or upgrade one only in a
-dedicated pull request that all three review, because `package.json` and `package-lock.json`
-are shared files.
+dedicated pull request that all three review, because `package.json` is a shared file.
 
 ## WebGPU only
 
@@ -27,7 +27,7 @@ active renderer (always WebGPU), raw layer ids, and test controls. Users never s
 
 `.github/workflows/ci-cd.yml` has two jobs:
 
-- **CI**, on every push and pull request to `main`: `npm ci`, `npm run lint`, `npm run validate`
+- **CI**, on every push and pull request to `main`: `npm install`, `npm run lint`, `npm run validate`
   (data contract: every GLB node has its EN/FR record, licence and attribution; the GLB exists;
   `quiz.json` is consistent), a check that fails if any `.glb` file in Git is larger than 5 MB
   (5 × 1024 × 1024 bytes), then `npm run build`. Node 22, Python 3.13.

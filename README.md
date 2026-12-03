@@ -217,7 +217,7 @@ worker precaches them by name.
 ## Getting started
 
 ```
-npm ci          # install the exact versions in package-lock.json
+npm install     # install the versions pinned in package.json
 npm run dev     # dev server, open the address it prints
 ```
 

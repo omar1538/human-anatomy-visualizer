@@ -32,7 +32,7 @@ from sources import (
     BodyParts3D,
 )
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = Path(__file__).resolve().parents[2]  # data/pipeline/build.py -> repository root
 ID_OK = set("abcdefghijklmnopqrstuvwxyz0123456789_")
 
 

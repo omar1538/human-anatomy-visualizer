@@ -171,10 +171,10 @@ Travail fait **sans assistant IA** :
         - Téléchargement des données par l'étudiant depuis les sites officiels
         - Visualisation et contrôle des données brutes dans Blender (BodyParts3D, HRA)
 
-*   **Composant ou Shader concerné :** pipeline de conversion v1 (`data_pipeline/build.py`, `sources.py`, `mesh_ops.py`, `check_glb.py`, `config/heart.json`) et `src/assets/models/heart.glb`
+*   **Composant ou Shader concerné :** pipeline de conversion v1 (`data/pipeline/build.py`, `sources.py`, `mesh_ops.py`, `check_glb.py`, `config/heart.json`) et `src/assets/models/heart.glb`
     *   **Prompt ou usage principal :** « Écris un pipeline Python qui prend les cavités et les valves du cœur HRA et les vaisseaux de BodyParts3D, les met dans le même repère (mètres, Y vers le haut), les nettoie, les décime, les renomme en snake_case, les range en groupes et exporte un seul heart.glb avec la source et la licence de chaque maillage. »
     *   **Axe de vérification appliqué par l'étudiant :**
-        - Relance du pipeline (`python data_pipeline/build.py --config data_pipeline/config/heart.json`) et contrôle `python data_pipeline/check_glb.py data/out/heart.glb` sans erreur
+        - Relance du pipeline (`python data/pipeline/build.py --config data/pipeline/config/heart.json`) et contrôle `python data/pipeline/check_glb.py data/out/heart.glb` sans erreur
         - Import de `heart.glb` dans Blender : orientation (+Y haut, +Z avant), échelle en mètres, 29 structures dans 5 groupes, noms des nœuds
         - Superposition dans Blender du `heart.glb` et des données brutes : les vaisseaux BodyParts3D rejoignent les cavités HRA
         - Vérification de quelques ids FMA de `config/heart.json` dans `partof_parts_list_e.txt`
@@ -198,10 +198,10 @@ Travail fait **sans assistant IA** :
         - Résolution de toutes les questions par l'étudiant : une seule bonne réponse, distracteurs plausibles mais faux
         - Contrôle des réponses avec la même référence que `organs.json`
 
-*   **Composant ou Shader concerné :** script de validation (`data_pipeline/validate_content.py`)
+*   **Composant ou Shader concerné :** script de validation (`data/pipeline/validate_content.py`)
     *   **Prompt ou usage principal :** « Écris un script de validation qui vérifie que chaque maillage de heart.glb a sa fiche dans organs.json, avec les textes en anglais et en français et une licence. » Puis : « Ajoute la vérification de quiz.json. »
     *   **Axe de vérification appliqué par l'étudiant :**
-        - Exécution de `python data_pipeline/validate_content.py --strict` : 0 erreur
+        - Exécution de `python data/pipeline/validate_content.py --strict` : 0 erreur
 
 *   **Composant ou Shader concerné :** pipeline CI/CD (`.github/workflows/ci-cd.yml`, script `validate` de `package.json`, `docs/SETUP.md`)
     *   **Prompt ou usage principal :** (recopié tel quel)
@@ -237,7 +237,7 @@ Travail fait **sans assistant IA** :
         - Contrôle dans Blender du fichier de contrôle (poumon recalé, vaisseaux, cœur), puis choix de l'option 2 (poumon HRA seul)
         - Relevé sur la page officielle du poumon HRA des créateurs, du DOI et de la version
 
-*   **Composant ou Shader concerné :** ajout des poumons : contrat de données v2 (`docs/DATA_CONTRACT.md`), pipeline (`data_pipeline/build.py`, `mesh_ops.py`, `config/lungs.json`, `config/heart.json`), `src/assets/models/lungs.glb`, `heart.glb` reconstruit dans le repère du corps, validateur (`validate_content.py`), fiches et questions des poumons (`organs.json`, `quiz.json`), test de coupe mis à jour (`src/scripts/tests/slicing.test.mjs`)
+*   **Composant ou Shader concerné :** ajout des poumons : contrat de données v2 (`docs/DATA_CONTRACT.md`), pipeline (`data/pipeline/build.py`, `mesh_ops.py`, `config/lungs.json`, `config/heart.json`), `src/assets/models/lungs.glb`, `heart.glb` reconstruit dans le repère du corps, validateur (`validate_content.py`), fiches et questions des poumons (`organs.json`, `quiz.json`), test de coupe mis à jour (`src/scripts/tests/slicing.test.mjs`)
     *   **Prompt ou usage principal :** « Débloque la PR et passe à la tâche suivante : Omar et Amine ont validé le contrat v2 ; pour la liste des structures des poumons, je retiens votre proposition (5 lobes et les bronches). » Claude a résolu le conflit de fusion, écrit la configuration des poumons et les évolutions du pipeline (recalage par une partie de l'organe, bouchage des petits trous, fusion des sommets presque confondus), reconstruit les deux GLB, adapté le validateur à plusieurs organes, rédigé les 11 fiches et les 22 questions des poumons, et mis à jour la documentation.
     *   **Axe de vérification appliqué par l'étudiant :**
         - Test dans l'application : le cœur et les poumons (`?model=assets/models/lungs.glb`)

@@ -62,7 +62,8 @@ each other. The shader is explained in [`SHADERS.md`](SHADERS.md).
 
 - Selection, the selection highlight, layer toggles and slicing keep working in x-ray mode.
 - Organs placed in AR always use their normal materials, even if x-ray mode is on.
-- The **X-ray** button (bottom right, `src/scripts/ui/viewBar.mjs`) switches it on and off.
+- The **X-ray** button in the tools over the 3D view (`src/scripts/ui/toolbar.mjs`) switches it on
+  and off.
 
 ## Isolate
 
@@ -106,7 +107,7 @@ centre of what is visible of it, plus a highlighted label for the selected struc
 `viewer.areLabelsOn()` tells whether they are on.
 
 - `text(id)` gives a label's text; default: the English `name` from `organs.json`, else the id. The
-  **Labels** button (bottom right) passes the name in the interface language and calls
+  **Labels** button in the tools over the 3D view (`src/scripts/ui/toolbar.mjs`) passes the name in the interface language and calls
   `setLabels` again when the language changes.
 - HTML labels over the canvas: sharp in any language, no GPU cost, ignored by screen readers (the
   names are already in the Layers list and the Learn panel).
@@ -160,7 +161,7 @@ The object looks like this (version 1):
 - **The links:** `src/scripts/share/link.mjs` puts the state in the address as
   `?view=<JSON>` (`viewLink(state, location.href)`) and reads it back (`readViewParam(location.search)`,
   checked, at most 2000 characters). `main.mjs` opens a link's organ first, then applies its view.
-  The **Share** button (bottom right, `src/scripts/ui/viewBar.mjs`) copies the link.
+  The **Share** button in the top bar (`src/scripts/ui/header.mjs`) copies the link.
 - `setViewState` checks everything, because a link can contain anything: invalid parts are
   ignored, and missing parts leave that part of the view as it is.
 - `organ` is the organ on screen. `setViewState` refuses (`false`) a state for another organ: open

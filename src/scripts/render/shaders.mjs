@@ -1,22 +1,34 @@
-// Track A: the app's two custom GPU shaders, written in TSL (Three.js Shading Language).
+// Track A: the app's custom GPU shaders, written in TSL (Three.js Shading Language): x-ray and
+// cut surface for the 3D view, depth occlusion, plane grid and scan wireframe for AR.
 // TSL describes a shader as a graph of nodes in JavaScript; Three.js compiles that graph to WGSL
 // for WebGPU. Each function returns a node material: a normal Three.js material whose colour and
 // opacity come from our node graph instead of the built-in lighting. See docs/SHADERS.md.
 import * as THREE from 'three/webgpu';
 import {
   abs,
+  cameraProjectionMatrix,
+  clamp,
   dot,
   float,
   fract,
+  fwidth,
+  ivec2,
+  min,
   mix,
   normalView,
+  positionGeometry,
+  positionLocal,
   positionViewDirection,
   pow,
   reference,
   screenCoordinate,
+  screenUV,
+  select,
   smoothstep,
+  textureLoad,
   uniform,
   vec3,
+  vec4,
 } from 'three/tsl';
 
 // ---- X-ray ----
@@ -97,4 +109,101 @@ export function createCutMaterial(fillColor) {
   // Between lines: the fill colour. On a line: the same colour, darker.
   material.colorNode = mix(fill, fill.mul(STRIPE_DARKNESS), line);
   return material;
+}
+
+// ---- AR: depth occlusion ----
+const DEPTH_VIEW_RANGE_M = 4; // in the depth debug view, black = 0 m, white = this distance
+
+/**
+ * AR occlusion: a full-screen pass, drawn before the organ, that writes the real world's depth
+ * (from WebXR depth sensing) into the depth buffer and no colour. Where a real object (a hand, a
+ * table edge) is closer to the phone than the organ, the organ then fails the depth test and the
+ * camera image stays visible: the real object hides the organ.
+ *
+ * `depthTexture` holds metres, one texel per depth sample (filled each frame by xr-depth.mjs).
+ * `uvTransform` is WebXR's normDepthBufferFromNormView matrix: it turns a position on the screen
+ * (0..1, top left = 0,0) into a position in the depth image. `depthSize` is that image's size in
+ * texels. `debug` (0 or 1) draws the depth as grey levels instead, to check the alignment.
+ * @param {{ depthTexture: THREE.Texture, uvTransform: object, depthSize: object, debug: object }} inputs
+ * uniforms from xr-depth.mjs
+ */
+export function createDepthOcclusionMaterial({ depthTexture, uvTransform, depthSize, debug }) {
+  const material = new THREE.MeshBasicNodeMaterial({ depthTest: true, depthWrite: true });
+  material.name = 'ar-depth-occlusion';
+  material.userData.arDepth = true;
+
+  // A 2 x 2 plane drawn straight in clip space: it always covers the whole view.
+  material.vertexNode = vec4(positionGeometry.x, positionGeometry.y, 0, 1);
+
+  // screenUV: this pixel's position in the view, 0..1. The matrix moves it into the depth image;
+  // textureLoad reads one texel by its integer column and row (no filtering between depths).
+  const depthUV = uvTransform.mul(vec4(screenUV.x, screenUV.y, 0, 1)).xy;
+  const texel = ivec2(clamp(depthUV, 0, 0.9999).mul(depthSize));
+  const depthMap = textureLoad(depthTexture, texel);
+  material.userData.depthMap = depthMap; // xr-depth.mjs swaps its texture if the depth size changes
+  const metres = depthMap.r;
+
+  // The same projection as the organ's vertices: a point `metres` in front of the camera
+  // (view space looks along -Z) gives the depth-buffer value to compare with the organ's.
+  const clip = cameraProjectionMatrix.mul(vec4(0, 0, metres.negate(), 1));
+  // 0 m means "no depth measured here": write the far plane, so nothing is hidden by mistake.
+  material.depthNode = select(metres.greaterThan(0), clip.z.div(clip.w), float(1));
+
+  const grey = clamp(metres.div(DEPTH_VIEW_RANGE_M), 0, 1);
+  material.colorNode = vec3(grey);
+  material.opacityNode = debug.mul(0.6);
+  material.transparent = true; // colour only shows (60 %) in the debug view
+  return material;
+}
+
+// ---- AR: detected planes ----
+const GRID_CELL_M = 0.1; // one grid square = 10 cm on the real surface
+const GRID_LINE_PX = 1.2; // grid line width in screen pixels, at any distance
+
+/**
+ * Grid drawn on a surface detected by WebXR plane detection (a floor, a table, a wall), so the user
+ * sees what the phone has understood of the room. The plane's geometry lies in its local XZ
+ * plane, in metres.
+ */
+export function createPlaneGridMaterial() {
+  const material = new THREE.MeshBasicNodeMaterial({
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  material.name = 'ar-plane-grid';
+
+  // Position on the surface counted in grid squares. fwidth() is how much that changes from one
+  // pixel to the next, so dividing by it measures the distance to a line in pixels: the lines keep
+  // the same width near and far.
+  const cell = positionLocal.xz.div(GRID_CELL_M);
+  const toLine = abs(fract(cell.sub(0.5)).sub(0.5)).div(fwidth(cell));
+  const line = float(1).sub(min(min(toLine.x, toLine.y).div(GRID_LINE_PX), 1));
+
+  material.colorNode = vec3(0.45, 0.85, 1);
+  material.opacityNode = mix(float(0.06), float(0.55), line); // faint fill, brighter lines
+  return material;
+}
+
+/** Wireframe for the room shape scanned by WebXR mesh detection. */
+export function createScanMeshMaterial() {
+  const material = new THREE.MeshBasicNodeMaterial({
+    wireframe: true,
+    transparent: true,
+    depthWrite: false,
+  });
+  material.name = 'ar-scan-mesh';
+  material.colorNode = vec3(1, 0.75, 0.35);
+  material.opacityNode = float(0.3);
+  return material;
+}
+
+/** The uniforms createDepthOcclusionMaterial reads (kept here so tests can build the material). */
+export function createDepthUniforms(placeholder) {
+  return {
+    depthTexture: placeholder,
+    uvTransform: uniform(new THREE.Matrix4()),
+    depthSize: uniform(new THREE.Vector2(1, 1)),
+    debug: uniform(0),
+  };
 }

@@ -6,6 +6,7 @@ import { createControls } from './controls.mjs';
 import { createLayers } from './layers.mjs';
 import { createPicker } from './picking.mjs';
 import { createAR } from './xr.mjs';
+import { createMarkerCanvas } from './xr-marker.mjs';
 import { createSlicer } from './slicing.mjs';
 import { createXRay } from './xray.mjs';
 import { createFrameMeter } from './perf.mjs';
@@ -122,6 +123,11 @@ export async function createViewer({
     picker,
     // The copy placed in AR always uses the normal materials: no highlight, no x-ray.
     prepareCopy: (fn) => picker.withoutHighlight(() => xray.withoutXRay(fn)),
+    // The label layer shows the placed structure's name, in the language setLabels() was given.
+    labelText: () => {
+      const id = picker.selected()?.name ?? currentId;
+      return id ? labelText(id) : null;
+    },
     onChange(active) {
       controls.enabled = !active; // in AR the camera follows the phone
       labels.setVisible(labelsOn && !active); // HTML labels cannot follow the organ in AR
@@ -267,6 +273,25 @@ export async function createViewer({
     },
     exitAR: () => ar.exit(),
     isInAR: () => ar.isActive(),
+    /**
+     * The WebXR features of the AR mode: for each, whether it was asked for and granted
+     * (`enabled` is null when the browser does not say), and what is live right now (planes and
+     * meshes detected, light estimate, depth occlusion, anchor, hands, marker, label layer).
+     * For an "AR features" panel in the overlay. See docs/RENDERING_API.md#ar-features.
+     */
+    arStatus: () => ar.status(),
+    /**
+     * AR debug views. `depthView`: the depth image as grey levels (to check occlusion lines up).
+     * `environment`: show or hide the detected planes grid and the room wireframe (default shown).
+     * @param {{ depthView?: boolean, environment?: boolean }} options
+     */
+    setARDebug: (options) => ar.setDebug(options),
+    /**
+     * The marker card for AR image tracking, as a canvas to show, print (15 cm wide) or download
+     * with `canvas.toDataURL()`. While the phone sees the printed card, the organ stands on it.
+     * @returns {HTMLCanvasElement}
+     */
+    arMarker: () => createMarkerCanvas(),
     /** Called with true or false when AR starts or ends. Returns an unsubscribe function. */
     onARChange(cb) {
       arListeners.add(cb);

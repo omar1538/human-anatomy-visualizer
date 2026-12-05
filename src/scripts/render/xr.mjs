@@ -1,8 +1,19 @@
 // Track A: WebXR augmented reality. Places the selected organ (or the whole model)
 // in the user's real space, on a detected surface or floating in front of the phone.
 // With an overlay, touch gestures turn and resize the placed organ (gestures.mjs).
+// The session asks for every WebXR feature the AR mode uses (xr-features.mjs); each one is
+// switched on only if the browser grants it: anchors (here), light estimation (xr-lighting.mjs),
+// depth occlusion (xr-depth.mjs), plane and mesh detection (xr-environment.mjs), hand tracking
+// (xr-hands.mjs), image tracking (xr-marker.mjs) and a quad layer for the label (xr-label.mjs).
 import * as THREE from 'three/webgpu';
 import { createGestureTracker } from './gestures.mjs';
+import { buildSessionInits, featureReport, mayUse, requestARSession } from './xr-features.mjs';
+import { createARLighting } from './xr-lighting.mjs';
+import { createDepthOcclusion } from './xr-depth.mjs';
+import { createEnvironmentView } from './xr-environment.mjs';
+import { createHands } from './xr-hands.mjs';
+import { createMarkerTracker, markerTrackedImages } from './xr-marker.mjs';
+import { createLabelLayer } from './xr-label.mjs';
 
 const DEFAULT_SIZE_M = 0.4; // an organ at life size is too small to study on a phone
 const FLOAT_DISTANCE_M = 0.8; // used when no surface has been detected yet
@@ -97,6 +108,7 @@ function createReticle() {
  * @param {() => THREE.Object3D} [options.getModel] the current model, when the viewer can swap it
  * @param {ReturnType<typeof import('./picking.mjs').createPicker>} options.picker
  * @param {(active: boolean) => void} options.onChange called when a session starts or ends
+ * @param {() => string | null} [options.labelText] the name shown above the placed organ
  */
 export function createAR({
   renderer,
@@ -108,6 +120,9 @@ export function createAR({
   onChange,
   // Puts the model's normal look back while the copy is made (index.mjs adds x-ray to this).
   prepareCopy = (fn) => picker.withoutHighlight(fn),
+  labelText = () => null,
+  // The tracked-image entries for image tracking (replaced in tests, where there is no canvas).
+  markerImages = markerTrackedImages,
 }) {
   const reticle = createReticle();
   const target = new THREE.Vector3();
@@ -122,6 +137,39 @@ export function createAR({
   let placedSource = null;
   let gestureRoot = null; // the overlay element that receives the touches, during a session
   let savedTouchAction = '';
+  let features = []; // featureReport() of the current session
+  let referenceSpace = null;
+
+  // Anchors: the placed organ follows an XRAnchor, which the browser keeps on the same real spot.
+  let anchor = null;
+  let anchorRequest = 0; // the latest request wins; older promises delete their anchor
+  let reanchor = false; // set after a hand grab: anchor again on the next frame
+
+  // Image tracking: while the printed marker is seen, the organ stands on it. A tap takes it off
+  // the card until the card is lost and found again.
+  let onMarker = false;
+  let markerWasTracked = false;
+
+  // Built before the first session so the marker image is ready when the user taps "View in AR".
+  let trackedImages = null;
+  const lighting = createARLighting(scene);
+  const depth = createDepthOcclusion();
+  const environment = createEnvironmentView();
+  const marker = createMarkerTracker();
+  const label = createLabelLayer({ renderer });
+  const hands = createHands({
+    renderer,
+    scene,
+    getPlaced: () => placed?.object ?? null,
+    onGrab(grabbing) {
+      if (grabbing) {
+        dropAnchor(); // the hand moves it now
+        onMarker = false;
+      } else {
+        reanchor = true;
+      }
+    },
+  });
 
   const gestures = createGestureTracker({
     onTurn(radians) {
@@ -153,8 +201,74 @@ export function createAR({
     gestureRoot = null;
   }
 
+  function dropAnchor() {
+    anchorRequest += 1; // an anchor still being created is deleted when it arrives
+    anchor?.delete?.();
+    anchor = null;
+  }
+
+  /**
+   * Anchors the placed organ where it stands now. On a detected surface the anchor is made from
+   * the hit test result, so the browser ties it to that surface; otherwise at the organ's pose.
+   * Must run while `frame` is active (during a select event or an animation frame).
+   */
+  function anchorPlaced(frame, hit = null) {
+    dropAnchor();
+    if (!placed || !frame || !mayUse(features, 'anchors')) return;
+    const request = anchorRequest;
+    let promise;
+    try {
+      if (hit?.createAnchor) {
+        promise = hit.createAnchor();
+      } else if (frame.createAnchor && typeof XRRigidTransform === 'function') {
+        const { position: p, quaternion: q } = placed.object;
+        const pose = new XRRigidTransform(
+          { x: p.x, y: p.y, z: p.z },
+          { x: q.x, y: q.y, z: q.z, w: q.w },
+        );
+        promise = frame.createAnchor(pose, referenceSpace);
+      }
+    } catch (error) {
+      console.warn('AR anchor could not be created:', error);
+      return;
+    }
+    Promise.resolve(promise)
+      .then((created) => {
+        if (!created) return;
+        if (request !== anchorRequest || !session) created.delete?.();
+        else anchor = created;
+      })
+      .catch((error) => console.warn('AR anchor could not be created:', error));
+  }
+
+  /** Each frame: puts the organ back on its anchor, which the browser may have refined. */
+  function followAnchor(frame) {
+    if (!anchor || !frame.trackedAnchors?.has(anchor)) return;
+    const pose = frame.getPose(anchor.anchorSpace, referenceSpace);
+    if (pose) placed?.object.position.copy(pose.transform.position);
+  }
+
+  /** Puts the current selection on the marker card (placing it first if needed). */
+  function putOnMarker(position) {
+    if (!placed) {
+      const current = currentSource();
+      placed = buildCopy(current);
+      placedSource = current.source;
+      scene.add(placed.object);
+      const pose = renderer.xr.getCamera().matrixWorld;
+      cameraPosition.setFromMatrixPosition(pose);
+      placed.object.rotation.y = Math.atan2(
+        cameraPosition.x - position.x,
+        cameraPosition.z - position.z,
+      );
+    }
+    dropAnchor(); // the card moves: the organ follows the card, not a fixed spot
+    placed.object.position.set(position.x, position.y, position.z);
+  }
+
   function removePlaced() {
     if (!placed) return;
+    dropAnchor();
     scene.remove(placed.object);
     placed.dispose();
     placed = null;
@@ -191,8 +305,12 @@ export function createAR({
   }
 
   /** Tap: puts the current selection in the room, or moves it there if already placed. */
-  function place() {
+  function place(event) {
     if (gestures.isGesture()) return; // the end of a drag or a pinch, not a tap
+    // A hand's pinch also sends "select": once the organ is placed, hands grab it instead.
+    if (event?.inputSource?.hand && placed) return;
+    if (hands.isGrabbing()) return;
+    onMarker = false; // a tap takes the organ off the marker card
     const first = !placed;
     if (first) {
       const current = currentSource();
@@ -221,6 +339,13 @@ export function createAR({
         cameraPosition.z - target.z,
       );
     }
+    // The select event's frame is active during the event: anchor the organ where it now is.
+    const frame = event?.frame;
+    const hit =
+      reticle.visible && hitTestSource && frame?.getHitTestResults
+        ? frame.getHitTestResults(hitTestSource)[0]
+        : null;
+    anchorPlaced(frame, hit);
   }
 
   function cleanup() {
@@ -231,6 +356,17 @@ export function createAR({
     removePlaced();
     scene.remove(reticle);
     reticle.visible = false;
+    lighting.stop();
+    depth.stop();
+    environment.stop();
+    hands.stop();
+    marker.stop();
+    label.stop();
+    scene.remove(depth.mesh, environment.group);
+    referenceSpace = null;
+    onMarker = false;
+    markerWasTracked = false;
+    reanchor = false;
 
     scene.background = saved.background;
     saved.model.visible = saved.modelVisible;
@@ -249,13 +385,19 @@ export function createAR({
     /** Must be called from a user gesture such as a click: browsers require it. */
     async enter({ overlay, size: requestedSize = DEFAULT_SIZE_M } = {}) {
       if (session) return;
-      // The renderer is WebGPU only, so the session needs the WebXR/WebGPU binding.
-      const init = { requiredFeatures: ['webgpu'], optionalFeatures: ['hit-test'] };
-      if (overlay) {
-        init.optionalFeatures.push('dom-overlay');
-        init.domOverlay = { root: overlay };
+      // The renderer is WebGPU only, so 'webgpu' (the WebXR/WebGPU binding) is required; every
+      // other feature is optional, and the request falls back to fewer features if refused.
+      trackedImages ??= await markerImages();
+      const { session: xrSession, init } = await requestARSession(
+        navigator.xr,
+        buildSessionInits({ overlay, trackedImages }),
+      );
+      features = featureReport(xrSession, init.optionalFeatures);
+      if (session) {
+        // enter() was called twice quickly: keep the first session.
+        await xrSession.end().catch(() => {});
+        return;
       }
-      const xrSession = await navigator.xr.requestSession('immersive-ar', init);
 
       session = xrSession;
       size = requestedSize;
@@ -284,7 +426,19 @@ export function createAR({
         await xrSession.end().catch(() => {});
         throw error;
       }
+      referenceSpace = renderer.xr.getReferenceSpace();
       onChange(true);
+
+      // Each feature module starts only if its feature was granted; a failure switches off that
+      // feature alone, never the session.
+      scene.add(depth.mesh, environment.group);
+      if (mayUse(features, 'depth-sensing')) depth.start(xrSession);
+      if (mayUse(features, 'hand-tracking')) hands.start();
+      if (mayUse(features, 'layers')) label.start(xrSession, referenceSpace);
+      const starts = [];
+      if (mayUse(features, 'light-estimation')) starts.push(lighting.start(xrSession));
+      if (mayUse(features, 'image-tracking')) starts.push(marker.start(xrSession));
+      await Promise.allSettled(starts);
 
       try {
         const viewerSpace = await xrSession.requestReferenceSpace('viewer');
@@ -298,6 +452,33 @@ export function createAR({
 
     exit: () => session?.end(),
 
+    /**
+     * What the AR session uses right now: each WebXR feature (asked for, granted) and what the
+     * modules are doing with it. Empty `features` before the first session.
+     */
+    status() {
+      return {
+        active: session !== null,
+        features: features.map((f) => ({ ...f })),
+        live: {
+          surfaceUnderReticle: reticle.visible,
+          anchored: anchor !== null,
+          lightEstimate: lighting.isActive(),
+          depthOcclusion: depth.isActive(),
+          ...environment.counts(),
+          handsTracked: hands.tracked(),
+          marker: marker.state(),
+          labelLayer: label.isActive(),
+        },
+      };
+    },
+
+    /** Debug views: the depth image as grey levels, and the plane grid / room wireframe. */
+    setDebug({ depthView, environment: showEnvironment } = {}) {
+      if (depthView !== undefined) depth.setDebug(depthView);
+      if (showEnvironment !== undefined) environment.setVisible(showEnvironment);
+    },
+
     /** Call when the selection changes: the placed organ becomes the new selection, in place. */
     selectionChanged() {
       if (session) syncPlacement();
@@ -306,18 +487,52 @@ export function createAR({
     /** The placed copy's root (position, rotation.y, scale), or null before the first tap. */
     placedObject: () => placed?.object ?? null,
 
-    /** Call once per XR frame. Moves the reticle onto the surface the phone points at. */
+    /**
+     * Call once per XR frame. Moves the reticle onto the surface the phone points at, and runs
+     * every feature module for this frame.
+     */
     update(frame) {
       const results = hitTestSource && frame ? frame.getHitTestResults(hitTestSource) : [];
       const pose = results[0]?.getPose(renderer.xr.getReferenceSpace());
       reticle.visible = Boolean(pose);
       if (pose) reticle.matrix.fromArray(pose.transform.matrix);
+      if (!session || !frame) return;
+
+      lighting.update(frame);
+      depth.update(frame, referenceSpace);
+      environment.update(frame, referenceSpace);
+      hands.update();
+
+      const card = marker.update(frame, referenceSpace);
+      if (card && !markerWasTracked) onMarker = true; // the card was just found (again)
+      // The card was just lost: leave the organ where the card was last seen, anchored there.
+      if (!card && markerWasTracked && onMarker && placed) anchorPlaced(frame);
+      markerWasTracked = Boolean(card);
+      if (card && onMarker && !hands.isGrabbing()) putOnMarker(card);
+      else if (!hands.isGrabbing()) followAnchor(frame);
+
+      if (reanchor && placed && !hands.isGrabbing()) {
+        reanchor = false;
+        anchorPlaced(frame);
+      }
+
+      const viewer = renderer.xr.getCamera().matrixWorld;
+      cameraPosition.setFromMatrixPosition(viewer);
+      let top = null;
+      if (placed) {
+        const box = new THREE.Box3().setFromObject(placed.object);
+        top = { x: (box.min.x + box.max.x) / 2, y: box.max.y, z: (box.min.z + box.max.z) / 2 };
+      }
+      label.update(frame, { text: placed ? labelText() : null, top, viewer: cameraPosition });
     },
 
     dispose() {
       session?.end();
       reticle.geometry.dispose();
       reticle.material.dispose();
+      depth.dispose();
+      environment.dispose();
+      hands.dispose();
     },
   };
 }

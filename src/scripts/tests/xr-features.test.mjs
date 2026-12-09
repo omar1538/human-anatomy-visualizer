@@ -30,6 +30,20 @@ import { createPicker } from '../render/picking.mjs';
 
 const ALL_IDS = AR_FEATURES.map((f) => f.id);
 
+/** A 2D context that records the text drawn and does nothing else. */
+const drawnText = [];
+const fakeContext = new Proxy(
+  {},
+  {
+    get: (_, key) => {
+      if (key === 'measureText') return () => ({ width: 100 });
+      if (key === 'fillText') return (text) => drawnText.push(text);
+      return () => {};
+    },
+    set: () => true,
+  },
+);
+
 describe('AR session request', () => {
   test('asks for every feature, with WebGPU as the only required one', () => {
     const overlay = {};
@@ -355,6 +369,8 @@ describe('AR session with every feature', () => {
       picker,
       onChange() {},
       markerImages: async () => [{ image: {}, widthInMeters: 0.15 }],
+      labelText: () => 'Left ventricle',
+      makeLabelCanvas: () => ({ width: 1024, height: 192, getContext: () => fakeContext }),
     });
     await ar.enter({});
     const restore = async () => {
@@ -475,6 +491,26 @@ describe('AR session with every feature', () => {
     } finally {
       await s.restore();
     }
+  });
+
+  test('without a WebGPU quad layer, the name is shown on a panel above the organ', async () => {
+    const s = await start(); // 'layers' granted, but this renderer has no XRGPUBinding
+    try {
+      s.ar.update(s.frame);
+      assert.equal(s.ar.status().live.label, 'off', 'nothing placed yet: no label');
+      s.select();
+      await tick();
+      s.ar.update(s.frame);
+      assert.equal(s.ar.status().live.label, 'in-scene');
+      const panel = s.scene.getObjectByName('ar-label');
+      const organTop = new THREE.Box3().setFromObject(s.ar.placedObject()).max.y;
+      assert.equal(panel.visible, true);
+      assert.ok(panel.position.y > organTop, 'above the organ');
+      assert.equal(drawnText.at(-1), 'Left ventricle');
+    } finally {
+      await s.restore();
+    }
+    assert.equal(s.scene.getObjectByName('ar-label'), undefined, 'removed when AR ends');
   });
 
   test('refused features stay off and the session still works', async () => {

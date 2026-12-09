@@ -1,8 +1,12 @@
-// Track A: the name of the placed structure, shown above it in AR as a WebXR composition layer
-// (WebXR Layers, quad layer). The browser's compositor draws a quad layer directly from its own
-// texture, so the text stays sharp instead of being resampled into the 3D image.
-// Three.js r187 only makes quad layers for WebGL; with WebGPU this module makes one through the
-// WebXR/WebGPU binding (XRGPUBinding.createQuadLayer) and copies a 2D canvas into it every frame.
+﻿// Track A: the name of the placed structure, shown above it in AR.
+// First choice: a WebXR composition layer (WebXR Layers, quad layer). The browser's compositor draws
+// a quad layer directly from its own texture, so the text stays sharp instead of being resampled
+// into the 3D image. Three.js r187 only makes quad layers for WebGL; with WebGPU this module makes
+// one through the WebXR/WebGPU binding (XRGPUBinding.createQuadLayer) and copies a 2D canvas into
+// it every frame.
+// Fallback, when the session has no 'layers' feature: the same canvas on a small panel in the 3D
+// scene. Slightly less sharp, but AR always has its label.
+import * as THREE from 'three/webgpu';
 
 const PIXELS_W = 1024;
 const PIXELS_H = 192;
@@ -37,11 +41,28 @@ export function facingQuaternion(from, to) {
   return { x: 0, y: Math.sin(yaw / 2), z: 0, w: Math.cos(yaw / 2) };
 }
 
-/** @param {{ renderer: { xr: object, backend: { device?: GPUDevice } } }} options */
-export function createLabelLayer({ renderer }) {
+/** A canvas for the label: an OffscreenCanvas, or a page canvas where there is none. */
+function defaultCanvas() {
+  if (typeof OffscreenCanvas !== 'undefined') return new OffscreenCanvas(PIXELS_W, PIXELS_H);
+  if (typeof document === 'undefined') return null;
+  const canvas = document.createElement('canvas');
+  canvas.width = PIXELS_W;
+  canvas.height = PIXELS_H;
+  return canvas;
+}
+
+/**
+ * @param {object} options
+ * @param {{ xr: object, backend?: { device?: GPUDevice } }} options.renderer
+ * @param {THREE.Scene} options.scene where the fallback panel goes
+ * @param {() => object | null} [options.makeCanvas] a 1024 x 192 canvas (replaced in tests)
+ */
+export function createLabelLayer({ renderer, scene, makeCanvas = defaultCanvas }) {
   let session = null;
+  let mode = 'off'; // 'layer' (WebXR quad layer), 'in-scene' (fallback panel) or 'off'
   let binding = null;
   let quad = null;
+  let panel = null; // the fallback mesh
   let canvas = null;
   let ctx = null;
   let text = null;
@@ -49,42 +70,68 @@ export function createLabelLayer({ renderer }) {
 
   function setShown(next) {
     if (next === shown) return;
-    const layers = session.renderState.layers ?? [];
-    session.updateRenderState({
-      layers: next ? [...layers, quad] : layers.filter((l) => l !== quad),
-    });
+    if (mode === 'layer') {
+      const layers = session.renderState.layers ?? [];
+      session.updateRenderState({
+        layers: next ? [...layers, quad] : layers.filter((l) => l !== quad),
+      });
+    } else {
+      panel.visible = next;
+    }
     shown = next;
   }
 
+  function startLayer(referenceSpace) {
+    if (!session.enabledFeatures?.includes('layers')) return false;
+    binding = renderer.xr.getWebGPUBinding?.();
+    if (!binding?.createQuadLayer || !renderer.backend?.device) return false;
+    try {
+      quad = binding.createQuadLayer({
+        space: referenceSpace,
+        colorFormat: binding.getPreferredColorFormat(),
+        viewPixelWidth: PIXELS_W,
+        viewPixelHeight: PIXELS_H,
+        width: WIDTH_M, // the quad's full size in the room, in metres
+        height: HEIGHT_M,
+        // The canvas is copied in, so the texture must accept copies as well as drawing.
+        textureUsage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_DST,
+      });
+      return true;
+    } catch (error) {
+      console.warn('AR label layer is unavailable, using a panel in the scene:', error);
+      quad = null;
+      return false;
+    }
+  }
+
+  function startPanel() {
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    const material = new THREE.MeshBasicMaterial({
+      map: texture,
+      transparent: true,
+      depthWrite: false,
+    });
+    panel = new THREE.Mesh(new THREE.PlaneGeometry(WIDTH_M, HEIGHT_M), material);
+    panel.name = 'ar-label';
+    panel.renderOrder = 1000; // after the organ, so its transparent edges blend over it
+    panel.visible = false;
+    scene.add(panel);
+  }
+
   return {
-    /** @returns {boolean} whether the layer could be made */
+    /**
+     * Prepares the label for a session: a quad layer if possible, otherwise the panel.
+     * @returns {'layer' | 'in-scene' | 'off'} how the label will be shown
+     */
     start(xrSession, referenceSpace) {
       session = xrSession;
-      if (!xrSession.enabledFeatures?.includes('layers')) return false;
-      binding = renderer.xr.getWebGPUBinding?.();
-      const device = renderer.backend?.device;
-      if (!binding?.createQuadLayer || !device || typeof OffscreenCanvas === 'undefined') {
-        return false;
-      }
-      try {
-        canvas = new OffscreenCanvas(PIXELS_W, PIXELS_H);
-        ctx = canvas.getContext('2d');
-        quad = binding.createQuadLayer({
-          space: referenceSpace,
-          colorFormat: binding.getPreferredColorFormat(),
-          viewPixelWidth: PIXELS_W,
-          viewPixelHeight: PIXELS_H,
-          width: WIDTH_M, // the quad's full size in the room, in metres
-          height: HEIGHT_M,
-          // The canvas is copied in, so the texture must accept copies as well as drawing.
-          textureUsage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_DST,
-        });
-        return true;
-      } catch (error) {
-        console.warn('AR label layer is unavailable:', error);
-        quad = null;
-        return false;
-      }
+      canvas = makeCanvas();
+      ctx = canvas?.getContext('2d') ?? null;
+      if (!ctx) return (mode = 'off');
+      if (startLayer(referenceSpace)) return (mode = 'layer');
+      startPanel();
+      return (mode = 'in-scene');
     },
     /**
      * Call once per XR frame.
@@ -93,7 +140,7 @@ export function createLabelLayer({ renderer }) {
      *   viewer: { x: number, y: number, z: number } }} label `top`: the top of the placed organ
      */
     update(frame, { text: nextText, top, viewer }) {
-      if (!quad || !frame) return;
+      if (mode === 'off' || !frame) return;
       if (!nextText || !top) {
         setShown(false);
         return;
@@ -101,9 +148,17 @@ export function createLabelLayer({ renderer }) {
       if (nextText !== text) {
         text = nextText;
         drawLabel(ctx, text);
+        if (panel) panel.material.map.needsUpdate = true;
       }
       const position = { x: top.x, y: top.y + GAP_M + HEIGHT_M / 2, z: top.z };
-      quad.transform = new XRRigidTransform(position, facingQuaternion(position, viewer));
+      const q = facingQuaternion(position, viewer);
+      if (mode === 'in-scene') {
+        panel.position.set(position.x, position.y, position.z);
+        panel.quaternion.set(q.x, q.y, q.z, q.w);
+        setShown(true);
+        return;
+      }
+      quad.transform = new XRRigidTransform(position, q);
       setShown(true);
       // A non-static layer's texture must be filled again on every frame it is shown.
       const sub = binding.getSubImage(quad, frame);
@@ -113,14 +168,24 @@ export function createLabelLayer({ renderer }) {
         [PIXELS_W, PIXELS_H],
       );
     },
-    isActive: () => shown,
+    /** @returns {'layer' | 'in-scene' | 'off'} how the label is shown right now */
+    mode: () => (shown ? mode : 'off'),
     stop() {
       quad?.destroy?.();
+      if (panel) {
+        scene.remove(panel);
+        panel.material.map.dispose();
+        panel.material.dispose();
+        panel.geometry.dispose();
+      }
       quad = null;
+      panel = null;
       binding = null;
       session = null;
+      canvas = ctx = null;
       text = null;
       shown = false;
+      mode = 'off';
     },
   };
 }

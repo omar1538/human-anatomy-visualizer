@@ -123,6 +123,8 @@ export function createAR({
   labelText = () => null,
   // The tracked-image entries for image tracking (replaced in tests, where there is no canvas).
   markerImages = markerTrackedImages,
+  // The label's 2D canvas (replaced in tests); undefined keeps the module's default.
+  makeLabelCanvas,
 }) {
   const reticle = createReticle();
   const target = new THREE.Vector3();
@@ -156,7 +158,7 @@ export function createAR({
   const depth = createDepthOcclusion();
   const environment = createEnvironmentView();
   const marker = createMarkerTracker();
-  const label = createLabelLayer({ renderer });
+  const label = createLabelLayer({ renderer, scene, makeCanvas: makeLabelCanvas });
   const hands = createHands({
     renderer,
     scene,
@@ -434,7 +436,8 @@ export function createAR({
       scene.add(depth.mesh, environment.group);
       if (mayUse(features, 'depth-sensing')) depth.start(xrSession);
       if (mayUse(features, 'hand-tracking')) hands.start();
-      if (mayUse(features, 'layers')) label.start(xrSession, referenceSpace);
+      // The label always starts: a WebXR quad layer if 'layers' was granted, else a panel.
+      label.start(xrSession, referenceSpace);
       const starts = [];
       if (mayUse(features, 'light-estimation')) starts.push(lighting.start(xrSession));
       if (mayUse(features, 'image-tracking')) starts.push(marker.start(xrSession));
@@ -468,7 +471,7 @@ export function createAR({
           ...environment.counts(),
           handsTracked: hands.tracked(),
           marker: marker.state(),
-          labelLayer: label.isActive(),
+          label: label.mode(),
         },
       };
     },

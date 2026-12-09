@@ -65,6 +65,23 @@ each other. The shader is explained in [`SHADERS.md`](SHADERS.md).
 - The **X-ray** button in the tools over the 3D view (`src/scripts/ui/toolbar.mjs`) switches it on
   and off.
 
+## Blood flow
+
+Particles following the circulation through the heart, moved by a WebGPU compute shader: blue on
+the right side (to the lungs), red on the left (to the body), faster at each heartbeat. Explained
+in [`SHADERS.md`](SHADERS.md#blood-flow-compute-shader).
+
+| Member                         | Description                                                                         |
+| ------------------------------ | ----------------------------------------------------------------------------------- |
+| `viewer.setBloodFlow(enabled)` | Switch it on or off. Returns `false` if the organ on screen has no flow (the lungs) |
+| `viewer.isBloodFlow()`         | Whether it is on and the organ on screen has one                                    |
+| `viewer.hasBloodFlow()`        | Whether the organ on screen has a flow (to show or hide a button)                   |
+
+- The choice stays across organ switches: back on the heart, the flow shows again.
+- While it is on, every frame is drawn (the particles move), so it uses more battery.
+- It is drawn over the heart walls, so it is visible without x-ray; slicing cuts it too.
+- It is not shown in AR.
+
 ## Isolate
 
 | Member                 | Description                                                                                    |
@@ -200,6 +217,39 @@ AR is the core of the product. Select an organ on the phone, enter AR, then tap 
   Switching to another organ (`showOrgan`) is not possible during AR.
 - AR runs through WebGPU, so it is only offered where the browser provides the WebXR/WebGPU binding (`XRGPUBinding`) and the session gets the `webgpu` feature. Most phones do not have it yet; there `viewer.arSupported` is `false`.
 
+### AR features
+
+The AR session asks for every WebXR Device API feature it uses ([`xr-features.mjs`](../src/scripts/render/xr-features.mjs)).
+Only `webgpu` is required; all the others are optional. The browser grants what the device can do,
+and each part of the AR mode switches itself on only if its feature was granted. If the browser
+refuses the whole request, it is tried again with fewer features (first without depth sensing,
+image tracking, plane and mesh detection, then with only hit test and DOM overlay).
+
+| Feature            | What it does in the app                                                                                                                                                           | Module                                                              | Devices                                             |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | --------------------------------------------------- |
+| `hit-test`         | The reticle sits on the real surface the phone points at; a tap places the organ there                                                                                            | `xr.mjs`                                                            | Android (ARCore), headsets                          |
+| `dom-overlay`      | The app interface (buttons, Learn panel) stays over the camera view and receives the gestures                                                                                     | `xr.mjs`                                                            | Android                                             |
+| `anchors`          | Each placement creates an anchor (from the hit test result on a surface); every frame the organ is put back on it, so it stays on the same real spot                              | `xr.mjs`                                                            | Android, headsets                                   |
+| `light-estimation` | The room's light is measured: a light probe (light from all around) and a main directional light (direction, colour, strength) replace the app's lights                           | [`xr-lighting.mjs`](../src/scripts/render/xr-lighting.mjs)          | Android                                             |
+| `depth-sensing`    | Real objects closer than the organ hide it: the depth image is written into the depth buffer by the occlusion shader                                                              | [`xr-depth.mjs`](../src/scripts/render/xr-depth.mjs), `shaders.mjs` | Android phones with depth (ARCore Depth API)        |
+| `plane-detection`  | Detected floors, tables and walls are drawn with a grid shader                                                                                                                    | [`xr-environment.mjs`](../src/scripts/render/xr-environment.mjs)    | Android (Chrome flag "WebXR Incubations"), headsets |
+| `mesh-detection`   | The scanned shape of the room is drawn as a wireframe                                                                                                                             | `xr-environment.mjs`                                                | Headsets (Quest 3, Android XR)                      |
+| `hand-tracking`    | A dot on each of the 25 joints of each hand; a pinch near the placed organ grabs it and moves it, and it is anchored again where it is let go                                     | [`xr-hands.mjs`](../src/scripts/render/xr-hands.mjs)                | Headsets only (no phone tracks hands)               |
+| `image-tracking`   | While the phone sees the printed marker card, the organ stands on the card and follows it. A tap takes it off the card until the card is seen again                               | [`xr-marker.mjs`](../src/scripts/render/xr-marker.mjs)              | Android (Chrome flag "WebXR Incubations")           |
+| `layers`           | The placed structure's name is shown above it as a WebXR quad layer, drawn by the compositor so the text stays sharp. Without `layers`, the same label is a panel in the 3D scene | [`xr-label.mjs`](../src/scripts/render/xr-label.mjs)                | Where the WebXR/WebGPU binding supports quad layers |
+
+Not used, and why: `camera-access` gives the camera image only to WebGL (`XRWebGLBinding`), and the
+reflection cube map of light estimation is WebGL-only too.
+
+| Member                                          | Description                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `viewer.arStatus()`                             | `{ active, features, live }`. `features`: for each feature, `{ id, use, requested, enabled }` (`enabled` is `null` when the browser does not say). `live`: `surfaceUnderReticle`, `anchored`, `lightEstimate`, `depthOcclusion`, `planes`, `meshes`, `handsTracked`, `marker` (`'off'`, `'untrackable'`, `'searching'`, `'tracked'`, `'emulated'`), `label` (`'layer'`: WebXR quad layer, `'in-scene'`: fallback panel, `'off'`) |
+| `viewer.setARDebug({ depthView, environment })` | `depthView: true` draws the depth image as grey levels (black near, white 4 m), to check that occlusion lines up. `environment: false` hides the plane grid and room wireframe                                                                                                                                                                                                                                                   |
+| `viewer.arMarker()`                             | The marker card as a canvas: show it, print it **15 cm wide**, or download it with `toDataURL()`                                                                                                                                                                                                                                                                                                                                 |
+
+For an "AR features" panel in the overlay, call `viewer.arStatus()` about once a second during AR
+and show a ✓ or ✗ per feature. The label language follows `viewer.setLabels(…, { text })`.
+
 ### Testing AR in a desktop browser
 
 Without a phone, use the **Immersive Web Emulator** by Meta, which adds an emulated WebXR device to the browser.
@@ -215,12 +265,19 @@ Without a phone, use the **Immersive Web Emulator** by Meta, which adds an emula
    controller's trigger to place it. Load a room in the emulator to test surface detection.
 
 An emulator does not test the real camera image, real surface detection or phone performance,
-so AR must still be tested on a real phone before release.
+so AR must still be tested on a real phone before release. **Since the app became WebGPU only, the
+emulator probably cannot start our AR at all:** it emulates WebXR in JavaScript for WebGL, without
+`XRGPUBinding`, so `viewer.arSupported` stays `false` (not tried yet).
 
 ### Testing AR on a phone
 
-You need an Android phone with Chrome and Google Play Services for AR. WebXR only runs on HTTPS or
-`localhost`, so connect the phone by USB, enable USB debugging, then run:
+You need an Android phone with Chrome and Google Play Services for AR. WebGPU in WebXR is still
+experimental: open `chrome://flags`, enable **WebXR Projection Layers** and **WebXR/WebGPU
+Bindings** (and **WebXR Incubations** for plane detection and image tracking), then restart Chrome.
+`immersiveweb.dev` on the phone shows whether "WebXR/WebGPU Bindings" is supported.
+
+WebXR only runs on HTTPS or `localhost`. Either open the live site, or connect the phone by USB,
+enable USB debugging, then run:
 
 ```
 npm run dev

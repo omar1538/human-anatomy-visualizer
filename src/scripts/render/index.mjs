@@ -6,6 +6,8 @@ import { createControls } from './controls.mjs';
 import { createLayers } from './layers.mjs';
 import { createPicker } from './picking.mjs';
 import { createAR } from './xr.mjs';
+import { createMarkerCanvas } from './xr-marker.mjs';
+import { createFlow } from './flow.mjs';
 import { createSlicer } from './slicing.mjs';
 import { createXRay } from './xray.mjs';
 import { createFrameMeter } from './perf.mjs';
@@ -68,6 +70,9 @@ export async function createViewer({
   controls.addEventListener('start', () => (userMoved = true));
 
   let layers, slicer, xray;
+  let flow = null; // blood-flow particles (flow.mjs); null for an organ without them
+  let flowOn = false; // what the user asked for; kept across organ switches
+  let flowClock = 0; // performance.now() of the last flow step
   let isolatedId = null; // id passed to isolate(), or null
   /** Builds the per-organ parts for `organ` and puts it on the stage. */
   function attach(organ, organMeta) {
@@ -77,9 +82,15 @@ export async function createViewer({
     layers = createLayers(organ, organMeta);
     slicer = createSlicer({ scene: stage, model: organ }); // moves the organ into its clipping group
     xray = createXRay({ model: organ });
+    flow = createFlow(organ); // next to the organ, in its clipping group: the cut applies to it
+    flow?.attach();
+    flow?.setVisible(flowOn);
+    flowClock = performance.now();
   }
   /** Removes the current organ and undoes everything attach() changed on it. */
   function detach() {
+    flow?.dispose(); // before the slicer removes the clipping group it is in
+    flow = null;
     xray.dispose(); // puts the normal materials back
     slicer.dispose(); // removes the cut fills and the clipping group
     layers.reset(); // a cached organ must come back with all its layers on
@@ -122,8 +133,14 @@ export async function createViewer({
     picker,
     // The copy placed in AR always uses the normal materials: no highlight, no x-ray.
     prepareCopy: (fn) => picker.withoutHighlight(() => xray.withoutXRay(fn)),
+    // The label layer shows the placed structure's name, in the language setLabels() was given.
+    labelText: () => {
+      const id = picker.selected()?.name ?? currentId;
+      return id ? labelText(id) : null;
+    },
     onChange(active) {
       controls.enabled = !active; // in AR the camera follows the phone
+      flow?.setVisible(flowOn && !active); // the flow stays with the 3D view, not the AR copy
       labels.setVisible(labelsOn && !active); // HTML labels cannot follow the organ in AR
       needsRender = true;
       arListeners.forEach((cb) => cb(active));
@@ -185,6 +202,14 @@ export async function createViewer({
       controls.target.copy(step.target);
       needsRender = true;
       if (step.done) endFlight(true);
+    }
+    if (flow?.isVisible()) {
+      // The particles move every frame: step the compute shader on the GPU, then draw.
+      const now = performance.now();
+      flow.step((now - flowClock) / 1000);
+      flowClock = now;
+      renderer.compute(flow.computeNode);
+      needsRender = true;
     }
     const moved = controls.update();
     if (moved || needsRender || measuring) {
@@ -267,6 +292,25 @@ export async function createViewer({
     },
     exitAR: () => ar.exit(),
     isInAR: () => ar.isActive(),
+    /**
+     * The WebXR features of the AR mode: for each, whether it was asked for and granted
+     * (`enabled` is null when the browser does not say), and what is live right now (planes and
+     * meshes detected, light estimate, depth occlusion, anchor, hands, marker, label layer).
+     * For an "AR features" panel in the overlay. See docs/RENDERING_API.md#ar-features.
+     */
+    arStatus: () => ar.status(),
+    /**
+     * AR debug views. `depthView`: the depth image as grey levels (to check occlusion lines up).
+     * `environment`: show or hide the detected planes grid and the room wireframe (default shown).
+     * @param {{ depthView?: boolean, environment?: boolean }} options
+     */
+    setARDebug: (options) => ar.setDebug(options),
+    /**
+     * The marker card for AR image tracking, as a canvas to show, print (15 cm wide) or download
+     * with `canvas.toDataURL()`. While the phone sees the printed card, the organ stands on it.
+     * @returns {HTMLCanvasElement}
+     */
+    arMarker: () => createMarkerCanvas(),
     /** Called with true or false when AR starts or ends. Returns an unsubscribe function. */
     onARChange(cb) {
       arListeners.add(cb);
@@ -312,6 +356,25 @@ export async function createViewer({
     setXRay,
     /** @returns {boolean} whether x-ray mode is on */
     isXRay: () => xray.isEnabled(),
+    /**
+     * Blood flow: thousands of particles moved by a WebGPU compute shader along the circulation
+     * through the heart, blue on the right side (to the lungs), red on the left (to the body),
+     * faster at each heartbeat. Drawn over the walls. Stays on across organ switches; organs
+     * without the heart's chambers, valves and great vessels show none.
+     * @param {boolean} enabled
+     * @returns {boolean} whether the organ on screen has a blood flow
+     */
+    setBloodFlow(enabled) {
+      flowOn = Boolean(enabled);
+      flow?.setVisible(flowOn && !ar.isActive());
+      flowClock = performance.now();
+      needsRender = true;
+      return flow !== null;
+    },
+    /** @returns {boolean} whether blood flow is on (and the organ on screen has one) */
+    isBloodFlow: () => flowOn && flow !== null,
+    /** @returns {boolean} whether the organ on screen has a blood flow to show */
+    hasBloodFlow: () => flow !== null,
     /** Selects an organ or a group (for example 'valves') by id; pass null to clear. */
     select: (id) => picker.selectById(id),
     /**

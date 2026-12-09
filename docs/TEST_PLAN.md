@@ -69,6 +69,44 @@ off: open `about:config`, set `dom.webgpu.enabled` to `false`, restart Firefox.
 | ---- | ------ | ------------------------- | --------------- | -------------- | ------------- | ------- | -------------- | ---------- | ------ | ------- | -------- | ------------------ | --- | ----- |
 |      |        |                           |                 |                |               |         |                |            |        |         |          |                    |     |       |
 
+## 3b. AR features (Android phone with ARCore)
+
+Each WebXR feature of the AR mode, one line each ([`RENDERING_API.md`](RENDERING_API.md#ar-features)).
+Nothing here has been seen on a real phone yet.
+
+**Before:** update Chrome, open `chrome://flags`, enable **WebXR Projection Layers**, **WebXR/WebGPU
+Bindings** and **WebXR Incubations**, restart Chrome. Open `immersiveweb.dev`: note whether the
+"WebXR/WebGPU Bindings" row says supported. Print the marker card 15 cm wide (in the console:
+`open(viewer.arMarker().toDataURL())`, then print). Open the site with `?dev` and connect the
+phone to a laptop (`chrome://inspect`) to use the console.
+
+1. **Start:** tap "View in AR", allow the camera. In the console, run `viewer.arStatus()` and copy
+   the `features` list (requested / enabled for each feature) into the notes.
+2. **Hit test:** point at a table: the white ring sits on it. Tap: the organ stands on the table.
+3. **Plane detection:** a light blue 10 cm grid appears on the table and the floor.
+4. **Anchors:** walk 2 m away and come back: the organ is still on the same spot of the table.
+   `viewer.arStatus().live.anchored` is `true`.
+5. **Light estimation:** turn the room light off and on, or move to a window: the organ gets
+   darker and brighter with the room. `live.lightEstimate` is `true`.
+6. **Depth sensing:** pass a hand between the phone and the organ: the hand hides the organ.
+   If it looks wrong, run `viewer.setARDebug({ depthView: true })`: the grey image must line up
+   with the real objects (near = dark). Note whether it is upside down or shifted.
+7. **Layers / label:** the selected structure's name floats above the organ, facing you.
+   `live.label` says `'layer'` (WebXR quad layer) or `'in-scene'` (fallback panel).
+8. **Image tracking:** put the printed card on the table and point at it: the organ jumps onto the
+   card and follows it when the card is moved. `live.marker` is `'tracked'`. Tap elsewhere: the
+   organ leaves the card.
+9. **Gestures:** drag sideways to turn the organ, pinch to resize it.
+10. **Exit:** tap "Exit AR": the normal 3D view comes back with its lights and colours.
+
+Headset only (Quest 3, Android XR), if one is ever available: **mesh detection** (orange wireframe
+of the room) and **hand tracking** (dots on the finger joints; pinch near the organ to grab and move
+it).
+
+| Date | Tester | Phone | Flags on | WebXR/WebGPU Bindings (immersiveweb.dev) | Granted features (arStatus) | Hit test | Planes | Anchor | Light | Depth | Label (layer/in-scene) | Marker | Gestures | Notes |
+| ---- | ------ | ----- | -------- | ---------------------------------------- | --------------------------- | -------- | ------ | ------ | ----- | ----- | ---------------------- | ------ | -------- | ----- |
+|      |        |       |          |                                          |                             |          |        |        |       |       |                        |        |          |       |
+
 ## 4. iPhone (Safari)
 
 1. Open the site in Safari, portrait. The whole heart is visible.

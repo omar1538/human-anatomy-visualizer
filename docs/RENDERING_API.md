@@ -67,10 +67,12 @@ each other. The shader is explained in [`SHADERS.md`](SHADERS.md).
 
 ## Blood flow
 
-Particles following the blood, moved by a WebGPU compute shader in time with a real heartbeat.
-Heart: blue on the right side (to the lungs), red on the left (to the body); blood crosses each
-valve only while it is open, and the heart's walls beat with it (atria, then ventricles). Lungs:
-blue blood comes in at the hilum, turns red inside the lobes and goes back. Explained in
+Particles following the blood through the organ's real anatomy (routes computed through the
+middle of the actual cavities, valve openings and vessels), moved by a WebGPU compute shader in
+time with a real heartbeat. Heart: blue on the right side (to the lungs), red on the left (to the
+body); blood crosses each valve only while it is open, speeds up where the passage narrows, and the
+walls beat with it (atria, then ventricles). Lungs: blue blood follows the bronchial tree out from
+the hilum, turns red in the lobes' capillary bed and comes back. Explained in
 [`SHADERS.md`](SHADERS.md#blood-flow-compute-shader).
 
 | Member                                 | Description                                                                                                                                                                            |
@@ -82,6 +84,9 @@ blue blood comes in at the hilum, turns red inside the lobes and goes back. Expl
 
 - Off by default. The **Blood flow** button in the tools over the 3D view
   (`src/scripts/ui/toolbar.mjs`) switches it on and off; it is hidden for organs without a flow.
+- The first time it is switched on for an organ, the routes are computed in a Web Worker (about
+  1 s for the heart, 2–4 s for the lungs); the page keeps responding and the particles appear
+  when they are ready.
 - The choice and the heart rate stay across organ switches.
 - Switched off, the heart's walls go back exactly to their rest shape.
 - While it is on, every frame is drawn (the particles move), so it uses more battery.

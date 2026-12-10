@@ -29,6 +29,17 @@ export {
 // ---- From the model to triangles ----
 
 /**
+ * The organ's own meshes under `object`. The slicer adds a hidden copy inside each closed mesh (the
+ * cut surface, slicing.mjs). Those must be left out: with every surface there twice, the inside of
+ * a structure counts as outside, and a copy already moves with its mesh when the heart beats.
+ */
+function ownMeshes(object) {
+  const meshes = [];
+  object?.traverse((o) => o.isMesh && !o.userData.sliceHelper && meshes.push(o));
+  return meshes;
+}
+
+/**
  * Triangles of each structure the organ's flow uses, in the model's own coordinates (9 numbers per
  * triangle), ready to send to the worker.
  * @param {THREE.Object3D} model
@@ -43,8 +54,7 @@ export function trianglesOf(model, ids) {
   const out = {};
   for (const id of ids) {
     const list = [];
-    model.getObjectByName(id)?.traverse((o) => {
-      if (!o.isMesh) return;
+    for (const o of ownMeshes(model.getObjectByName(id))) {
       m.multiplyMatrices(toModel, o.matrixWorld);
       const pos = o.geometry.attributes.position;
       const index = o.geometry.index;
@@ -53,7 +63,7 @@ export function trianglesOf(model, ids) {
         v.fromBufferAttribute(pos, index ? index.getX(i) : i).applyMatrix4(m);
         list.push(v.x, v.y, v.z);
       }
-    });
+    }
     out[id] = Float32Array.from(list);
   }
   return out;
@@ -118,8 +128,7 @@ const VENTRICLE_SQUEEZE = 0.14;
 export function createHeartbeat(model) {
   model.updateWorldMatrix(true, true);
   const group = (ids, squeeze) => {
-    const meshes = [];
-    ids.forEach((id) => model.getObjectByName(id)?.traverse((o) => o.isMesh && meshes.push(o)));
+    const meshes = ids.flatMap((id) => ownMeshes(model.getObjectByName(id)));
     const box = new THREE.Box3();
     meshes.forEach((m) => box.expandByObject(m));
     const world = box.isEmpty() ? new THREE.Vector3() : box.getCenter(new THREE.Vector3());

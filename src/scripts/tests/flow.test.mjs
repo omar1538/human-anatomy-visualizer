@@ -18,6 +18,7 @@ import {
   REGIONS,
   SAMPLES_PER_PATH,
 } from '../render/flow.mjs';
+import { createSlicer } from '../render/slicing.mjs';
 import { createGrid, fillSurface, findPath, wallDistance } from '../render/voxels.mjs';
 
 /** Loads one of the app's organ models, without a browser. */
@@ -341,6 +342,26 @@ describe('blood-flow object', () => {
     assert.equal(hits.length, 0, 'clicks go through the particles');
     flow.dispose();
     assert.equal(flow.object.parent, null);
+  });
+
+  test('works on the organ as the viewer prepares it, with the slicer’s cut surfaces inside', async () => {
+    for (const [name, paths] of [
+      ['heart', 8],
+      ['lungs', 15],
+    ]) {
+      const organ = await loadOrgan(name);
+      const stage = new THREE.Group();
+      stage.add(organ);
+      createSlicer({ scene: stage, model: organ });
+      const flow = createFlow(organ, { count: 256 });
+      flow.attach();
+      flow.setVisible(true);
+      assert.equal(flow.status(), 'ready', name);
+      assert.ok(flow.pathCount() >= paths, `${name}: ${flow.pathCount()} paths`);
+      if (name === 'heart') {
+        assert.deepEqual(createHeartbeat(organ).sizes(), { atria: 2, ventricles: 11 });
+      }
+    }
   });
 
   test('stepping beats the heart; switching off puts it back at rest; rate 40-180', async () => {

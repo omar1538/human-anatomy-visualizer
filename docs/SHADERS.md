@@ -272,5 +272,9 @@ heart path starts at a vein's end, goes through both valve openings of its side,
 into the ventricle and ends at an artery's end; every point is inside the blood volumes; the lung
 paths start and end at the hilum and reach into each lobe; the cycle's timing (valves, E/A ratio,
 S/D waves, ventricle volume). The same arithmetic as the shader was run on the CPU and drawn to
-check the result frame by frame. **Not seen on screen yet:** the compute shader itself needs a real
-GPU.
+check the result frame by frame. Then the app itself, in Chrome on an Intel integrated GPU: heart and
+lungs, x-ray, switching organ, flow on and off, no GPU error, 60 frames per second.
+**Not checked yet on a phone.**
+
+**Buffer limit:** by default WebGPU allows 8 storage buffers per shader. The arrays are therefore
+packed four numbers at a time (`pack` in `shaders.mjs`): the compute shader uses 7 buffers.

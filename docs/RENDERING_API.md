@@ -65,6 +65,29 @@ each other. The shader is explained in [`SHADERS.md`](SHADERS.md).
 - The **X-ray** button in the tools over the 3D view (`src/scripts/ui/toolbar.mjs`) switches it on
   and off.
 
+## Blood flow
+
+Particles following the blood, moved by a WebGPU compute shader in time with a real heartbeat.
+Heart: blue on the right side (to the lungs), red on the left (to the body); blood crosses each
+valve only while it is open, and the heart's walls beat with it (atria, then ventricles). Lungs:
+blue blood comes in at the hilum, turns red inside the lobes and goes back. Explained in
+[`SHADERS.md`](SHADERS.md#blood-flow-compute-shader).
+
+| Member                                 | Description                                                                                                                                                                            |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `viewer.setBloodFlow(enabled, {bpm}?)` | Switch it on or off; `bpm` sets the heart rate (40–180, default 70). Returns `false` if the organ has none                                                                             |
+| `viewer.isBloodFlow()`                 | Whether it is on and the organ on screen has one                                                                                                                                       |
+| `viewer.hasBloodFlow()`                | Whether the organ on screen has a flow: heart and lungs (to show or hide a button)                                                                                                     |
+| `viewer.heartbeat()`                   | `{ bpm, phase, stage }`: `phase` 0–1 through the beat, `stage` `'atrial systole'`, `'ventricular systole'` or `'diastole'`; `null` without a flow. For a live label next to the button |
+
+- Off by default. The **Blood flow** button in the tools over the 3D view
+  (`src/scripts/ui/toolbar.mjs`) switches it on and off; it is hidden for organs without a flow.
+- The choice and the heart rate stay across organ switches.
+- Switched off, the heart's walls go back exactly to their rest shape.
+- While it is on, every frame is drawn (the particles move), so it uses more battery.
+- It is drawn over the heart walls, so it is visible without x-ray; slicing cuts it too.
+- It is not shown in AR.
+
 ## Isolate
 
 | Member                 | Description                                                                                    |

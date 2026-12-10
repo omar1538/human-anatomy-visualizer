@@ -6,12 +6,18 @@
 import * as THREE from 'three/webgpu';
 import {
   abs,
+  attributeArray,
   cameraProjectionMatrix,
   clamp,
   dot,
   float,
+  floor,
+  Fn,
   fract,
   fwidth,
+  instancedArray,
+  instanceIndex,
+  int,
   ivec2,
   min,
   mix,
@@ -27,6 +33,7 @@ import {
   smoothstep,
   textureLoad,
   uniform,
+  uv,
   vec3,
   vec4,
 } from 'three/tsl';
@@ -196,6 +203,134 @@ export function createScanMeshMaterial() {
   material.colorNode = vec3(1, 0.75, 0.35);
   material.opacityNode = float(0.3);
   return material;
+}
+
+// ---- Blood flow: a compute shader ----
+const DEOXYGENATED = new THREE.Color(0x3d5cff); // venous blood (teaching blue, like the veins)
+const OXYGENATED = new THREE.Color(0xe8232f); // arterial blood (scarlet)
+const REGION_COUNT = 5; // vein, inflow, outflow, artery, capillary (flow.mjs REGIONS)
+
+/**
+ * Blood-flow particles, moved by a WebGPU compute shader: every frame, one GPU thread per particle
+ * advances it along its path. This is the one shader here that WebGL could not run (WebGL has no
+ * compute shaders). The CPU sends only a few numbers per frame: the time step, the speed of each
+ * region of the circulation at this moment of the heartbeat (flow.mjs, cardiacCycle), and how
+ * contracted the atria and the ventricles are.
+ *
+ * Data, in GPU storage buffers:
+ * - per path point (paths one after the other, `samples` points each): `points` (the centre of the
+ *   lumen), `normals` and `binormals` (two directions across it), `radius` (the lumen's radius),
+ *   `rates` (paths per second there, faster where the lumen is narrow), `regions` (0 vein,
+ *   1 inflow valve, 2 outflow valve, 3 artery, 4 capillary), `beat` (how much the point follows the
+ *   atria and the ventricles: 1 inside them, 0 in the vessels).
+ * - per particle: `path`, `phase` (how far along it, 0..1), `lag` (a shift, in path points, of
+ *   where it feels the boundaries between regions), `speed` (its own factor: faster in the
+ *   middle of the lumen), `disk` (where it sits in the cross-section, within the unit disk),
+ *   `ramp` (where along the path its colour goes from blue to red).
+ * - written by the compute shader: `position`, and `surge` (how fast it moves right now).
+ *
+ * @param {object} data from flow.mjs particleData()
+ * @param {{ size?: number }} [options] particle size, in model units (metres)
+ * @returns {{ compute: object, material: THREE.SpriteNodeMaterial, count: number, step: object,
+ *   speeds: object[], scales: object, centres: { atria: object, ventricles: object } }} uniforms
+ */
+export function createBloodFlow(data, { size = 0.0016 } = {}) {
+  const count = data.phase.length;
+  const samples = data.samples;
+  const points = attributeArray(data.points, 'vec3');
+  const normals = attributeArray(data.normals, 'vec3');
+  const binormals = attributeArray(data.binormals, 'vec3');
+  const radius = attributeArray(data.radius, 'float');
+  const rates = attributeArray(data.rates, 'float');
+  const regionOf = attributeArray(data.regions, 'float');
+  const beat = attributeArray(data.beat, 'vec2');
+  const pathOf = instancedArray(data.path, 'float');
+  const phase = instancedArray(data.phase, 'float');
+  const speed = instancedArray(data.speed, 'float');
+  const disk = instancedArray(data.disk, 'vec2');
+  const ramp = instancedArray(data.ramp, 'vec2');
+  const lag = instancedArray(data.lag, 'float');
+  const position = instancedArray(count, 'vec3');
+  const surge = instancedArray(count, 'float');
+  const step = uniform(0); // seconds since the last frame
+  const speeds = Array.from({ length: REGION_COUNT }, () => uniform(1));
+  const scales = uniform(new THREE.Vector2(1, 1)); // atria, ventricles: 1 at rest
+  const centres = {
+    atria: uniform(new THREE.Vector3()),
+    ventricles: uniform(new THREE.Vector3()),
+  };
+
+  const compute = Fn(() => {
+    const t = phase.element(instanceIndex);
+    const first = int(pathOf.element(instanceIndex)).mul(samples);
+    // The point whose region and speed apply: shifted by the particle's own lag, so the blood does
+    // not all stop or start at exactly the same place.
+    const shifted = int(floor(t.mul(samples - 1).add(lag.element(instanceIndex))));
+    const here = first.add(clamp(shifted, int(0), int(samples - 1)));
+    // How fast the blood moves here now: this region at this moment of the beat, times the local
+    // speed (narrow = faster), times the particle's place in the lumen.
+    const region = int(regionOf.element(here));
+    const factor = select(
+      region.equal(0),
+      speeds[0],
+      select(
+        region.equal(1),
+        speeds[1],
+        select(region.equal(2), speeds[2], select(region.equal(3), speeds[3], speeds[4])),
+      ),
+    );
+    surge.element(instanceIndex).assign(factor);
+    const advance = speed.element(instanceIndex).mul(rates.element(here)).mul(factor).mul(step);
+    // Wrap round: a particle that leaves the far end comes back in at the start.
+    t.assign(fract(t.add(advance)));
+    // Between path points k and k + 1: the lumen's centre, its two directions across, its radius.
+    const f = t.mul(samples - 1);
+    const k = first.add(int(floor(f)));
+    const k1 = first.add(min(int(floor(f)).add(1), samples - 1));
+    const w = fract(f);
+    const centre = mix(points.element(k), points.element(k1), w);
+    const across = disk.element(instanceIndex);
+    const lumen = mix(radius.element(k), radius.element(k1), w);
+    const spot = centre.add(
+      mix(normals.element(k), normals.element(k1), w)
+        .mul(across.x)
+        .add(mix(binormals.element(k), binormals.element(k1), w).mul(across.y))
+        .mul(lumen),
+    );
+    // Inside a chamber, move with its wall: scale towards the chamber's centre like the mesh.
+    const follow = mix(beat.element(k), beat.element(k1), w);
+    const squeezed = spot
+      .add(spot.sub(centres.atria).mul(scales.x.sub(1)).mul(follow.x))
+      .add(spot.sub(centres.ventricles).mul(scales.y.sub(1)).mul(follow.y));
+    position.element(instanceIndex).assign(squeezed);
+  })().compute(count);
+
+  const material = new THREE.SpriteNodeMaterial({
+    transparent: true,
+    depthTest: false, // seen through the organ's walls: the flow is drawn over the model
+    depthWrite: false,
+  });
+  material.name = 'blood-flow';
+  material.positionNode = position.toAttribute();
+  material.scaleNode = float(size);
+  // Colour: blue before the ramp, red after it (always blue, always red, or turning red in the
+  // lung capillaries).
+  const oxygen = smoothstep(ramp.toAttribute().x, ramp.toAttribute().y, phase.toAttribute());
+  const tint = mix(uniform(DEOXYGENATED), uniform(OXYGENATED), oxygen);
+  // Each particle is shaded like a small sphere lit from the top left, so the stream has depth:
+  // darker towards its rim, a soft highlight, a little brighter while it surges.
+  const p = uv().sub(0.5).mul(2); // -1..1 across the sprite
+  const r2 = dot(p, p);
+  const bulge = float(1).sub(r2).max(0).sqrt(); // height of the sphere, 1 in the middle
+  const light = vec3(-0.45, 0.55, 0.7).normalize();
+  const lit = dot(vec3(p.x, p.y, bulge), light).max(0);
+  const highlight = pow(lit, 24).mul(0.35);
+  const surgeGlow = clamp(surge.toAttribute().div(3), 0, 1).mul(0.25);
+  material.colorNode = tint.mul(float(0.45).add(lit.mul(0.6)).add(surgeGlow)).add(highlight);
+  material.opacityNode = float(1)
+    .sub(smoothstep(0.7, 1, r2.sqrt()))
+    .mul(0.92);
+  return { compute, material, count, step, speeds, scales, centres };
 }
 
 /** The uniforms createDepthOcclusionMaterial reads (kept here so tests can build the material). */

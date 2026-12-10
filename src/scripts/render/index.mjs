@@ -7,7 +7,7 @@ import { createLayers } from './layers.mjs';
 import { createPicker } from './picking.mjs';
 import { createAR } from './xr.mjs';
 import { createMarkerCanvas } from './xr-marker.mjs';
-import { createFlow } from './flow.mjs';
+import { createFlow, CYCLE, DEFAULT_BPM } from './flow.mjs';
 import { createSlicer } from './slicing.mjs';
 import { createXRay } from './xray.mjs';
 import { createFrameMeter } from './perf.mjs';
@@ -73,6 +73,7 @@ export async function createViewer({
   let flow = null; // blood-flow particles (flow.mjs); null for an organ without them
   let flowOn = false; // what the user asked for; kept across organ switches
   let flowClock = 0; // performance.now() of the last flow step
+  let flowRate = DEFAULT_BPM; // heart rate of the flow, kept across organ switches
   let isolatedId = null; // id passed to isolate(), or null
   /** Builds the per-organ parts for `organ` and puts it on the stage. */
   function attach(organ, organMeta) {
@@ -84,6 +85,7 @@ export async function createViewer({
     xray = createXRay({ model: organ });
     flow = createFlow(organ); // next to the organ, in its clipping group: the cut applies to it
     flow?.attach();
+    flow?.setRate(flowRate);
     flow?.setVisible(flowOn);
     flowClock = performance.now();
   }
@@ -357,15 +359,20 @@ export async function createViewer({
     /** @returns {boolean} whether x-ray mode is on */
     isXRay: () => xray.isEnabled(),
     /**
-     * Blood flow: thousands of particles moved by a WebGPU compute shader along the circulation
-     * through the heart, blue on the right side (to the lungs), red on the left (to the body),
-     * faster at each heartbeat. Drawn over the walls. Stays on across organ switches; organs
-     * without the heart's chambers, valves and great vessels show none.
+     * Blood flow: thousands of particles moved by a WebGPU compute shader, in step with a real
+     * cardiac cycle. Heart: blue on the right side (to the lungs), red on the left (to the body);
+     * blood crosses each valve only while it is open, and the atria then the ventricles contract.
+     * Lungs: blue in from the pulmonary arteries, turning red in each lobe's capillaries, out
+     * through the pulmonary veins, pulsing with each heartbeat. Drawn over the walls. Stays on
+     * across organ switches; organs without a known flow show none.
      * @param {boolean} enabled
+     * @param {{ bpm?: number }} [options] heart rate, 40 to 180 beats per minute (default 70)
      * @returns {boolean} whether the organ on screen has a blood flow
      */
-    setBloodFlow(enabled) {
+    setBloodFlow(enabled, { bpm } = {}) {
       flowOn = Boolean(enabled);
+      if (bpm !== undefined) flowRate = bpm;
+      flow?.setRate(flowRate);
       flow?.setVisible(flowOn && !ar.isActive());
       flowClock = performance.now();
       needsRender = true;
@@ -375,6 +382,22 @@ export async function createViewer({
     isBloodFlow: () => flowOn && flow !== null,
     /** @returns {boolean} whether the organ on screen has a blood flow to show */
     hasBloodFlow: () => flow !== null,
+    /**
+     * The heartbeat driving the flow, for a display such as "70 bpm · systole".
+     * @returns {{ bpm: number, phase: number, stage: string } | null} `phase`: 0..1 through the
+     * beat; `stage`: 'atrial systole', 'ventricular systole' or 'diastole'. null without a flow
+     */
+    heartbeat() {
+      if (!flow) return null;
+      const { phase } = flow.cycle();
+      const stage =
+        phase < CYCLE.atrialSystole[1]
+          ? 'atrial systole'
+          : phase < CYCLE.ventricularSystole[1]
+            ? 'ventricular systole'
+            : 'diastole';
+      return { bpm: flow.rate(), phase, stage };
+    },
     /** Selects an organ or a group (for example 'valves') by id; pass null to clear. */
     select: (id) => picker.selectById(id),
     /**

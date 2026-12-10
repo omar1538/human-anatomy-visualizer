@@ -65,23 +65,6 @@ each other. The shader is explained in [`SHADERS.md`](SHADERS.md).
 - The **X-ray** button in the tools over the 3D view (`src/scripts/ui/toolbar.mjs`) switches it on
   and off.
 
-## Blood flow
-
-Particles following the circulation through the heart, moved by a WebGPU compute shader: blue on
-the right side (to the lungs), red on the left (to the body), faster at each heartbeat. Explained
-in [`SHADERS.md`](SHADERS.md#blood-flow-compute-shader).
-
-| Member                         | Description                                                                         |
-| ------------------------------ | ----------------------------------------------------------------------------------- |
-| `viewer.setBloodFlow(enabled)` | Switch it on or off. Returns `false` if the organ on screen has no flow (the lungs) |
-| `viewer.isBloodFlow()`         | Whether it is on and the organ on screen has one                                    |
-| `viewer.hasBloodFlow()`        | Whether the organ on screen has a flow (to show or hide a button)                   |
-
-- The choice stays across organ switches: back on the heart, the flow shows again.
-- While it is on, every frame is drawn (the particles move), so it uses more battery.
-- It is drawn over the heart walls, so it is visible without x-ray; slicing cuts it too.
-- It is not shown in AR.
-
 ## Isolate
 
 | Member                 | Description                                                                                    |

@@ -6,20 +6,13 @@
 import * as THREE from 'three/webgpu';
 import {
   abs,
-  attributeArray,
   cameraProjectionMatrix,
   clamp,
   dot,
   float,
-  floor,
-  Fn,
   fract,
   fwidth,
-  instancedArray,
-  instanceIndex,
-  int,
   ivec2,
-  length,
   min,
   mix,
   normalView,
@@ -34,7 +27,6 @@ import {
   smoothstep,
   textureLoad,
   uniform,
-  uv,
   vec3,
   vec4,
 } from 'three/tsl';
@@ -204,75 +196,6 @@ export function createScanMeshMaterial() {
   material.colorNode = vec3(1, 0.75, 0.35);
   material.opacityNode = float(0.3);
   return material;
-}
-
-// ---- Blood flow: a compute shader ----
-const PARTICLE_SIZE = 0.0022; // sprite size, in model units (metres: the heart is about 14 cm)
-const DEOXYGENATED = new THREE.Color(0x4a7dff); // right side: body -> lungs
-const OXYGENATED = new THREE.Color(0xff3b3b); // left side: lungs -> body
-
-/**
- * Blood-flow particles, moved by a WebGPU compute shader: every frame, one GPU thread per particle
- * advances it along its path. This is the one shader here that WebGL could not run (WebGL has no
- * compute shaders). The CPU only sends two numbers per frame: the time step and the heartbeat.
- *
- * Data, in GPU storage buffers:
- * - `points`: every path resampled to `samples` evenly spaced points, path after path (vec3).
- * - per particle: `path` (which path), `phase` (how far along it, 0..1), `speed` (paths per
- *   second), `offset` (a small fixed shift, so particles form a stream instead of a line).
- * - `position`: written by the compute shader, read by the sprites' vertex shader.
- *
- * @param {object} data from flow.mjs: `points` (Float32Array, xyz), `samples` (points per path),
- * `path`, `phase`, `speed` (Float32Array, one per particle), `offset` (Float32Array, xyz),
- * `oxygenated` (Set of path indices drawn red)
- * @returns {{ compute: object, material: THREE.SpriteNodeMaterial, count: number,
- *   step: object, beat: object }} `step` (seconds) and `beat` (speed factor) are uniforms
- */
-export function createBloodFlow(data) {
-  const count = data.phase.length;
-  const samples = data.samples;
-  const points = attributeArray(data.points, 'vec3');
-  const pathOf = instancedArray(data.path, 'float');
-  const phase = instancedArray(data.phase, 'float');
-  const speed = instancedArray(data.speed, 'float');
-  const offset = instancedArray(data.offset, 'vec3');
-  const position = instancedArray(count, 'vec3');
-  const red = instancedArray(
-    Float32Array.from(data.path, (p) => (data.oxygenated.has(p) ? 1 : 0)),
-    'float',
-  );
-  const step = uniform(0); // seconds since the last frame
-  const beat = uniform(1); // heartbeat: speed factor, high during systole
-
-  const compute = Fn(() => {
-    const t = phase.element(instanceIndex);
-    // Advance and wrap round: a particle that reaches the end starts again at the beginning.
-    t.assign(fract(t.add(speed.element(instanceIndex).mul(step).mul(beat))));
-    // Position on the path: between sample k and k + 1.
-    const f = t.mul(samples - 1);
-    const k = int(floor(f));
-    const first = int(pathOf.element(instanceIndex)).mul(samples);
-    const a = points.element(first.add(k));
-    const b = points.element(first.add(min(k.add(1), samples - 1)));
-    position.element(instanceIndex).assign(mix(a, b, fract(f)).add(offset.element(instanceIndex)));
-  })().compute(count);
-
-  const material = new THREE.SpriteNodeMaterial({
-    transparent: true,
-    depthTest: false, // seen through the heart walls: the flow is drawn over the model
-    depthWrite: false,
-    blending: THREE.AdditiveBlending, // dense streams glow brighter
-  });
-  material.name = 'blood-flow';
-  material.positionNode = position.toAttribute();
-  material.scaleNode = float(PARTICLE_SIZE);
-  material.colorNode = mix(uniform(DEOXYGENATED), uniform(OXYGENATED), red.toAttribute());
-  // A soft round dot: opaque in the middle, fading to nothing at the sprite's edge.
-  const fromCentre = length(uv().sub(0.5)); // 0 in the middle, 0.5 at the edge
-  material.opacityNode = float(1)
-    .sub(smoothstep(0.15, 0.5, fromCentre))
-    .mul(0.9);
-  return { compute, material, count, step, beat };
 }
 
 /** The uniforms createDepthOcclusionMaterial reads (kept here so tests can build the material). */

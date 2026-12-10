@@ -1,14 +1,15 @@
 # Shaders (Track A)
 
-The app has five custom GPU shaders, all in [`src/scripts/render/shaders.mjs`](../src/scripts/render/shaders.mjs):
+The app has six custom GPU shaders, all in [`src/scripts/render/shaders.mjs`](../src/scripts/render/shaders.mjs):
 
-| Shader              | What it does                                                      | Used by                                |
-| ------------------- | ----------------------------------------------------------------- | -------------------------------------- |
-| **X-ray**           | See-through structures with a bright outline                      | `viewer.setXRay(true)` (`xray.mjs`)    |
-| **Cut surface**     | The structure's colour with fine diagonal hatching on the cut     | slicing (`slicing.mjs`)                |
-| **Depth occlusion** | AR: writes the real world's depth, so real objects hide the organ | depth sensing (`xr-depth.mjs`)         |
-| **Plane grid**      | AR: a 10 cm grid, of constant line width, on detected surfaces    | plane detection (`xr-environment.mjs`) |
-| **Scan wireframe**  | AR: the room's scanned mesh as see-through orange lines           | mesh detection (`xr-environment.mjs`)  |
+| Shader              | What it does                                                          | Used by                                  |
+| ------------------- | --------------------------------------------------------------------- | ---------------------------------------- |
+| **Blood flow**      | A **compute shader**: blood through the real anatomy, heart and lungs | `viewer.setBloodFlow(true)` (`flow.mjs`) |
+| **X-ray**           | See-through structures with a bright outline                          | `viewer.setXRay(true)` (`xray.mjs`)      |
+| **Cut surface**     | The structure's colour with fine diagonal hatching on the cut         | slicing (`slicing.mjs`)                  |
+| **Depth occlusion** | AR: writes the real world's depth, so real objects hide the organ     | depth sensing (`xr-depth.mjs`)           |
+| **Plane grid**      | AR: a 10 cm grid, of constant line width, on detected surfaces        | plane detection (`xr-environment.mjs`)   |
+| **Scan wireframe**  | AR: the room's scanned mesh as see-through orange lines               | mesh detection (`xr-environment.mjs`)    |
 
 Everything else in the scene uses the standard Three.js materials of the organ GLB files.
 
@@ -152,6 +153,128 @@ write depth, so it never hides the organ.
 The room mesh from mesh detection, drawn with `wireframe: true` in orange at 30 % opacity, without
 writing depth. The simplest of the five: it shows what the headset has scanned.
 
-## Not done here
+## Blood-flow compute shader
 
-The flow-particle compute shader (stretch goal) is not started.
+The other five shaders run for each pixel (fragment shaders). This one is a **compute shader**: a GPU
+program that draws nothing and only updates data, one GPU thread per particle. It is the part of
+the app that only WebGPU can do: WebGL 2 has no compute shaders.
+
+**What it shows.** About 12,000 particles, each a small shaded blood cell, follow the blood through
+the organ's real anatomy, in time with a real heartbeat.
+
+- **Heart.** Blue (deoxygenated): superior and inferior venae cavae → right atrium → tricuspid
+  valve → down into the right ventricle towards the apex → up the outflow tract → pulmonary valve →
+  pulmonary trunk → right and left pulmonary arteries. Red (oxygenated): each of the four pulmonary
+  veins → left atrium → mitral valve → down into the left ventricle → up to the aortic valve →
+  ascending aorta → arch → descending aorta. The chambers beat with the particles.
+- **Lungs.** Blue blood enters at each lung's hilum and follows the bronchial tree out to its last
+  branches (the pulmonary arteries run beside the bronchi). It crosses the capillary bed of the
+  lobe, turns **red** there (the gas exchange), and goes back to the hilum through the lobe, away
+  from the bronchi (where the pulmonary veins run). Four routes per lobe, 20 in all. The lungs model
+  has no blood vessels, so these routes follow the bronchi and the lobes; they show where the blood
+  goes, not modelled vessels.
+
+### 1. Paths through the real anatomy (CPU, once, in a Web Worker)
+
+The chambers of `heart.glb` are the **blood volumes** (the cavities), and the great vessels and lung
+lobes are closed meshes. `flow-paths.mjs` and `voxels.mjs` use them directly:
+
+1. **Voxels.** Each structure is turned into a grid of small cubes (120 along the organ's longest
+   side: 1.4 mm for the heart, 2.2 mm for the lungs). A cube is inside when rays through it cross
+   the surface an odd number of times (each axis votes, two votes out of three).
+2. **Valve openings.** The valve meshes are only the leaflets, and in this model the cavities stop
+   up to 2 cm short of the valve ring. So the opening the blood goes through is filled in as a
+   channel: from the chamber before the valve, through the middle of the leaflets, to the chamber
+   or vessel after it, about as wide as a real valve opening.
+3. **Wall distance.** For each cube, how far it is from the nearest wall.
+4. **Routes through the middle.** Shortest-path searches (A\*) where a cube near a wall costs much
+   more than one in the middle of the lumen, so the routes keep to the centre of each vessel and
+   chamber. Each route is forced through: the vein's open end, the inlet valve's opening, a point
+   down towards the ventricle's apex (so inflow and outflow make the loop real blood makes), the
+   outlet valve's opening, and the artery's open end.
+5. **Smoothing** (about ±5 mm, so no corner is cut across a valve) and resampling to 192 evenly
+   spaced points per path. Each point keeps the **lumen radius** there (from the wall distance),
+   its **region** (below) and whether it is inside an atrium or a ventricle.
+
+It takes about 1 s for the heart and 2–4 s for the lungs, the first time the flow is switched on,
+in a Web Worker (`flow.worker.mjs`) so the page does not freeze. The particles appear when it is
+done.
+
+### 2. Timing: a real cardiac cycle (CPU, every frame)
+
+One beat (0.86 s at 70 bpm; the rate can be set from 40 to 180) starts with the P wave:
+
+| Part of the beat | What happens                                                                          |
+| ---------------- | ------------------------------------------------------------------------------------- |
+| 0 – 12 %         | Atrial systole: the atria contract, the last filling of the ventricles (A wave)       |
+| 12 – 18 %        | Isovolumic contraction: the ventricles squeeze, every valve is still closed           |
+| 18 – 45 %        | Ejection: the outlet valves open; the flow rises fast and falls slowly                |
+| 45 – 52 %        | Isovolumic relaxation: every valve closed again                                       |
+| 52 – 72 %        | Rapid filling: the inlet valves open (E wave, 1.5 × the A wave, as in healthy adults) |
+| 72 – 100 %       | Diastasis: slow filling                                                               |
+
+Every point of a path belongs to a **region**, which moves at its own moments:
+
+| Region      | Where                                                    | Moves                                                                                  |
+| ----------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `vein`      | venae cavae, pulmonary veins, most of the atria          | S wave (systole) and D wave (early diastole), a small backflow when the atria contract |
+| `inflow`    | the end of the atrium, the inlet valve, down to the apex | only while the tricuspid / mitral valve is open                                        |
+| `outflow`   | from the apex, through the outlet valve                  | only during ejection, in a jet                                                         |
+| `artery`    | pulmonary arteries, aorta, their branches                | pushed by ejection, a little run-off after                                             |
+| `capillary` | a lung lobe's capillary bed                              | almost steady (pulsing by about a third)                                               |
+
+Each region's speed is scaled to **average 1 over a beat**, so every part of a path carries the same
+blood per beat and particles do not pile up. While the inlet valve is closed, the blood coming in
+collects in the atrium (atrial filling); while the outlet valve is closed, the blood that came in
+fills the ventricle; at ejection it all leaves. Each particle feels these boundaries at a slightly
+different place (± 2 cm), so a filling ventricle fills all through instead of at one point.
+
+**The walls.** The ventricles (with the septum, papillary muscles and coronary vessels on them)
+follow their volume: full at the start of contraction, emptying during ejection, smallest at its
+end, refilling fast, then slowly, topped up by the atria. Fully contracted they are 14 % smaller
+across (about 36 % less volume, a little under a normal ejection fraction); the atria contract by
+8 % at the start of the beat. The particles inside a chamber are moved by exactly the same scale
+about the same centre, on the GPU, so they stay inside the walls.
+
+### 3. The compute shader (GPU, every frame, one thread per particle)
+
+The CPU sends only: the time step (capped at 50 ms, so a hidden tab does not jump), the five region
+speeds, and how contracted the atria and ventricles are. For each particle:
+
+```
+here     = path point at (phase × 191 + lag)        which region, how fast here (lag: ± 12 points)
+advance  = speed[i] × rate[here] × regionSpeed[here] × step
+phase    = fract(phase + advance)                   along the path; at the end, start again
+centre   = between points k and k + 1               the middle of the lumen
+position = centre + (normal × disk.x + binormal × disk.y) × lumenRadius
+position += (position − atriaCentre) × (atriaScale − 1) × inAtrium
+          + (position − ventriclesCentre) × (ventriclesScale − 1) × inVentricle
+```
+
+- `rate`: faster where the lumen is narrow (the same blood through a smaller area: continuity),
+  0.35 to 2.5 × the typical speed of the path. So the blood speeds up through the valves and slows
+  in the chambers. In the lungs, where one path stands for a whole tree of branches, arteries and
+  veins have the same speed and the capillary bed half of it.
+- `speed[i]`: where the particle is in the lumen. Faster in the middle, slower near the wall (a
+  blunted Poiseuille profile, `(1 − 0.8 r²) / 0.6`, averaging 1), plus ± 8 % of variety.
+- `disk`: a fixed place in the cross-section, uniform over 90 % of the lumen, so the particles fill
+  each vessel instead of forming a line.
+
+**Drawing.** One `Sprite` with `count = 12288` draws every particle in one draw call; its position
+comes straight from the `position` buffer, so the positions never go back to the CPU. Each sprite is
+shaded like a small sphere lit from the top left (darker towards its rim, a soft highlight), a
+little brighter while it surges, and drawn over the walls (no depth test) so the flow is visible
+without x-ray. Colour: `mix(blue, red, smoothstep(ramp.x, ramp.y, phase))`: always blue on the
+right heart, always red on the left, turning red in the lung capillaries.
+
+**Checked:** on the real `heart.glb` and `lungs.glb` (`src/scripts/tests/flow.test.mjs`): every
+heart path starts at a vein's end, goes through both valve openings of its side, loops down
+into the ventricle and ends at an artery's end; every point is inside the blood volumes; the lung
+paths start and end at the hilum and reach into each lobe; the cycle's timing (valves, E/A ratio,
+S/D waves, ventricle volume). The same arithmetic as the shader was run on the CPU and drawn to
+check the result frame by frame. Then the app itself, in Chrome on an Intel integrated GPU: heart and
+lungs, x-ray, switching organ, flow on and off, no GPU error, 60 frames per second.
+**Not checked yet on a phone.**
+
+**Buffer limit:** by default WebGPU allows 8 storage buffers per shader. The arrays are therefore
+packed four numbers at a time (`pack` in `shaders.mjs`): the compute shader uses 7 buffers.

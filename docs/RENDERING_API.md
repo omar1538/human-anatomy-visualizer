@@ -80,6 +80,8 @@ blue blood comes in at the hilum, turns red inside the lobes and goes back. Expl
 | `viewer.hasBloodFlow()`                | Whether the organ on screen has a flow: heart and lungs (to show or hide a button)                                                                                                     |
 | `viewer.heartbeat()`                   | `{ bpm, phase, stage }`: `phase` 0–1 through the beat, `stage` `'atrial systole'`, `'ventricular systole'` or `'diastole'`; `null` without a flow. For a live label next to the button |
 
+- Off by default. The **Blood flow** button in the tools over the 3D view
+  (`src/scripts/ui/toolbar.mjs`) switches it on and off; it is hidden for organs without a flow.
 - The choice and the heart rate stay across organ switches.
 - Switched off, the heart's walls go back exactly to their rest shape.
 - While it is on, every frame is drawn (the particles move), so it uses more battery.

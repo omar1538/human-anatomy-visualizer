@@ -67,17 +67,21 @@ each other. The shader is explained in [`SHADERS.md`](SHADERS.md).
 
 ## Blood flow
 
-Particles following the circulation through the heart, moved by a WebGPU compute shader: blue on
-the right side (to the lungs), red on the left (to the body), faster at each heartbeat. Explained
-in [`SHADERS.md`](SHADERS.md#blood-flow-compute-shader).
+Particles following the blood, moved by a WebGPU compute shader in time with a real heartbeat.
+Heart: blue on the right side (to the lungs), red on the left (to the body); blood crosses each
+valve only while it is open, and the heart's walls beat with it (atria, then ventricles). Lungs:
+blue blood comes in at the hilum, turns red inside the lobes and goes back. Explained in
+[`SHADERS.md`](SHADERS.md#blood-flow-compute-shader).
 
-| Member                         | Description                                                                         |
-| ------------------------------ | ----------------------------------------------------------------------------------- |
-| `viewer.setBloodFlow(enabled)` | Switch it on or off. Returns `false` if the organ on screen has no flow (the lungs) |
-| `viewer.isBloodFlow()`         | Whether it is on and the organ on screen has one                                    |
-| `viewer.hasBloodFlow()`        | Whether the organ on screen has a flow (to show or hide a button)                   |
+| Member                                 | Description                                                                                                                                                                            |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `viewer.setBloodFlow(enabled, {bpm}?)` | Switch it on or off; `bpm` sets the heart rate (40–180, default 70). Returns `false` if the organ has none                                                                             |
+| `viewer.isBloodFlow()`                 | Whether it is on and the organ on screen has one                                                                                                                                       |
+| `viewer.hasBloodFlow()`                | Whether the organ on screen has a flow: heart and lungs (to show or hide a button)                                                                                                     |
+| `viewer.heartbeat()`                   | `{ bpm, phase, stage }`: `phase` 0–1 through the beat, `stage` `'atrial systole'`, `'ventricular systole'` or `'diastole'`; `null` without a flow. For a live label next to the button |
 
-- The choice stays across organ switches: back on the heart, the flow shows again.
+- The choice and the heart rate stay across organ switches.
+- Switched off, the heart's walls go back exactly to their rest shape.
 - While it is on, every frame is drawn (the particles move), so it uses more battery.
 - It is drawn over the heart walls, so it is visible without x-ray; slicing cuts it too.
 - It is not shown in AR.

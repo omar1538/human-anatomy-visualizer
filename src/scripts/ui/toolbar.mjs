@@ -32,8 +32,6 @@ const TEXT = {
     sliceFlip: 'Keep the other half',
     xray: 'X-ray',
     xrayTitle: 'See through the structures (outlines only)',
-    flow: 'Blood flow',
-    flowTitle: 'Show the blood flowing with the heartbeat',
     isolate: 'Isolate',
     isolateTitle: 'Show only the selected structure',
     isolateNone: 'Select a structure first, then show it alone',
@@ -59,8 +57,6 @@ const TEXT = {
     sliceFlip: "Garder l'autre moitié",
     xray: 'Rayons X',
     xrayTitle: 'Voir à travers les structures (contours seulement)',
-    flow: 'Flux sanguin',
-    flowTitle: 'Montrer le sang qui circule au rythme du cœur',
     isolate: 'Isoler',
     isolateTitle: 'Afficher seulement la structure sélectionnée',
     isolateNone: "Sélectionnez d'abord une structure pour l'afficher seule",
@@ -117,16 +113,6 @@ export function mountUI(viewer, meta = {}) {
     viewer.setXRay(!viewer.isXRay());
     syncXRay();
   });
-  // Blood flow (Track A's setBloodFlow): off until pressed; only for organs that have one.
-  let flowButton = null;
-  if (typeof viewer.setBloodFlow === 'function') {
-    flowButton = button('ui-pill', '');
-    flowButton.id = 'flow-toggle';
-    flowButton.addEventListener('click', () => {
-      viewer.setBloodFlow(!viewer.isBloodFlow());
-      syncFlow();
-    });
-  }
   // Labels: names on the model (Track A's setLabels), only when the viewer has them.
   let labelsButton = null;
   const labelText = (id) => localized(viewer.organ(id)?.name, getLanguage()) || id;
@@ -155,7 +141,6 @@ export function mountUI(viewer, meta = {}) {
     syncIsolate();
   });
   bar.append(layersToggle, sliceToggle, isolateButton, xrayButton);
-  if (flowButton) bar.append(flowButton);
   if (labelsButton) bar.append(labelsButton);
   bar.append(reset);
 
@@ -356,7 +341,6 @@ export function mountUI(viewer, meta = {}) {
     }
     syncBoxes();
     syncXRay();
-    syncFlow();
     syncIsolate();
   }
 
@@ -379,16 +363,6 @@ export function mountUI(viewer, meta = {}) {
     xrayButton.setAttribute('aria-pressed', String(viewer.isXRay()));
   }
 
-  // Reflects the blood flow; hidden for organs without one.
-  function syncFlow() {
-    if (!flowButton) return;
-    const t = TEXT[getLanguage()];
-    flowButton.hidden = !viewer.hasBloodFlow();
-    flowButton.textContent = t.flow;
-    flowButton.title = t.flowTitle;
-    flowButton.setAttribute('aria-pressed', String(viewer.isBloodFlow()));
-  }
-
   // The viewer has no "visibility changed" event, so refresh the boxes whenever the user comes
   // back to the interface (pointer or keyboard).
   root.addEventListener('pointerenter', syncBoxes);
@@ -397,8 +371,6 @@ export function mountUI(viewer, meta = {}) {
   root.addEventListener('focusin', syncSlice);
   root.addEventListener('pointerenter', syncXRay);
   root.addEventListener('focusin', syncXRay);
-  root.addEventListener('pointerenter', syncFlow);
-  root.addEventListener('focusin', syncFlow);
   root.addEventListener('pointerenter', syncIsolate);
   root.addEventListener('focusin', syncIsolate);
 

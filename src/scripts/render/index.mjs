@@ -7,7 +7,6 @@ import { createLayers } from './layers.mjs';
 import { createPicker } from './picking.mjs';
 import { createAR } from './xr.mjs';
 import { createMarkerCanvas } from './xr-marker.mjs';
-import { createFlow, CYCLE, DEFAULT_BPM } from './flow.mjs';
 import { createSlicer } from './slicing.mjs';
 import { createXRay } from './xray.mjs';
 import { createFrameMeter } from './perf.mjs';
@@ -70,10 +69,6 @@ export async function createViewer({
   controls.addEventListener('start', () => (userMoved = true));
 
   let layers, slicer, xray;
-  let flow = null; // blood-flow particles (flow.mjs); null for an organ without them
-  let flowOn = false; // what the user asked for; kept across organ switches
-  let flowClock = 0; // performance.now() of the last flow step
-  let flowRate = DEFAULT_BPM; // heart rate of the flow, kept across organ switches
   let isolatedId = null; // id passed to isolate(), or null
   /** Builds the per-organ parts for `organ` and puts it on the stage. */
   function attach(organ, organMeta) {
@@ -83,16 +78,9 @@ export async function createViewer({
     layers = createLayers(organ, organMeta);
     slicer = createSlicer({ scene: stage, model: organ }); // moves the organ into its clipping group
     xray = createXRay({ model: organ });
-    flow = createFlow(organ); // next to the organ, in its clipping group: the cut applies to it
-    flow?.attach();
-    flow?.setRate(flowRate);
-    flow?.setVisible(flowOn);
-    flowClock = performance.now();
   }
   /** Removes the current organ and undoes everything attach() changed on it. */
   function detach() {
-    flow?.dispose(); // before the slicer removes the clipping group it is in
-    flow = null;
     xray.dispose(); // puts the normal materials back
     slicer.dispose(); // removes the cut fills and the clipping group
     layers.reset(); // a cached organ must come back with all its layers on
@@ -142,7 +130,6 @@ export async function createViewer({
     },
     onChange(active) {
       controls.enabled = !active; // in AR the camera follows the phone
-      flow?.setVisible(flowOn && !active); // the flow stays with the 3D view, not the AR copy
       labels.setVisible(labelsOn && !active); // HTML labels cannot follow the organ in AR
       needsRender = true;
       arListeners.forEach((cb) => cb(active));
@@ -204,14 +191,6 @@ export async function createViewer({
       controls.target.copy(step.target);
       needsRender = true;
       if (step.done) endFlight(true);
-    }
-    if (flow?.isVisible()) {
-      // The particles move every frame: step the compute shader on the GPU, then draw.
-      const now = performance.now();
-      flow.step((now - flowClock) / 1000);
-      flowClock = now;
-      renderer.compute(flow.computeNode);
-      needsRender = true;
     }
     const moved = controls.update();
     if (moved || needsRender || measuring) {
@@ -358,46 +337,6 @@ export async function createViewer({
     setXRay,
     /** @returns {boolean} whether x-ray mode is on */
     isXRay: () => xray.isEnabled(),
-    /**
-     * Blood flow: thousands of particles moved by a WebGPU compute shader, in step with a real
-     * cardiac cycle. Heart: blue on the right side (to the lungs), red on the left (to the body);
-     * blood crosses each valve only while it is open, and the atria then the ventricles contract.
-     * Lungs: blue in from the pulmonary arteries, turning red in each lobe's capillaries, out
-     * through the pulmonary veins, pulsing with each heartbeat. Drawn over the walls. Stays on
-     * across organ switches; organs without a known flow show none.
-     * @param {boolean} enabled
-     * @param {{ bpm?: number }} [options] heart rate, 40 to 180 beats per minute (default 70)
-     * @returns {boolean} whether the organ on screen has a blood flow
-     */
-    setBloodFlow(enabled, { bpm } = {}) {
-      flowOn = Boolean(enabled);
-      if (bpm !== undefined) flowRate = bpm;
-      flow?.setRate(flowRate);
-      flow?.setVisible(flowOn && !ar.isActive());
-      flowClock = performance.now();
-      needsRender = true;
-      return flow !== null;
-    },
-    /** @returns {boolean} whether blood flow is on (and the organ on screen has one) */
-    isBloodFlow: () => flowOn && flow !== null,
-    /** @returns {boolean} whether the organ on screen has a blood flow to show */
-    hasBloodFlow: () => flow !== null,
-    /**
-     * The heartbeat driving the flow, for a display such as "70 bpm · systole".
-     * @returns {{ bpm: number, phase: number, stage: string } | null} `phase`: 0..1 through the
-     * beat; `stage`: 'atrial systole', 'ventricular systole' or 'diastole'. null without a flow
-     */
-    heartbeat() {
-      if (!flow) return null;
-      const { phase } = flow.cycle();
-      const stage =
-        phase < CYCLE.atrialSystole[1]
-          ? 'atrial systole'
-          : phase < CYCLE.ventricularSystole[1]
-            ? 'ventricular systole'
-            : 'diastole';
-      return { bpm: flow.rate(), phase, stage };
-    },
     /** Selects an organ or a group (for example 'valves') by id; pass null to clear. */
     select: (id) => picker.selectById(id),
     /**

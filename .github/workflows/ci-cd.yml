@@ -22,13 +22,13 @@ concurrency:
 jobs:
   ci:
     name: CI (install, lint, validate, GLB size, build)
-    runs-on: ubuntu-24.04 # fixed LTS version, not "latest" (which changes on its own)
+    runs-on: ubuntu-26.04 # fixed LTS version, not "latest" (which changes on its own)
     steps:
       - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: '26.3'
 
       # The data validator is a standard-library Python script (no pip install needed).
       - uses: actions/setup-python@v7
@@ -81,7 +81,7 @@ jobs:
     name: CD (deploy to GitHub Pages)
     needs: ci
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-24.04 # fixed LTS version, not "latest" (which changes on its own)
+    runs-on: ubuntu-26.04 # fixed LTS version, not "latest" (which changes on its own)
     permissions:
       pages: write
       id-token: write

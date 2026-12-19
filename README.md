@@ -349,6 +349,7 @@ More in `docs/SETUP.md`: deployment, testing the offline mode, developer panel.
 
 ## Docs
 
+- `docs/USER_MANUAL.md`: how to use the app, in English and French, with screenshots
 - `docs/ROADMAP.md`: 7-week plan per track
 - `docs/STATUS.md`: what is done, what is left, decisions needed
 - `docs/SETUP.md`: how to install and run the project

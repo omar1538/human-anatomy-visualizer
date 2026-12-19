@@ -76,12 +76,13 @@ Nothing here has been seen on a real phone yet.
 
 **Before:** update Chrome, open `chrome://flags`, enable **WebXR Projection Layers**, **WebXR/WebGPU
 Bindings** and **WebXR Incubations**, restart Chrome. Open `immersiveweb.dev`: note whether the
-"WebXR/WebGPU Bindings" row says supported. Print the marker card 15 cm wide (in the console:
-`open(viewer.arMarker().toDataURL())`, then print). Open the site with `?dev` and connect the
+"WebXR/WebGPU Bindings" row says supported. Print the marker card (About window > "AR features and
+marker card" > "Print the card") and measure it: it must be 15 cm wide. Open the site with `?dev` and connect the
 phone to a laptop (`chrome://inspect`) to use the console.
 
-1. **Start:** tap "View in AR", allow the camera. In the console, run `viewer.arStatus()` and copy
-   the `features` list (requested / enabled for each feature) into the notes.
+1. **Start:** tap "View in AR", allow the camera. Tap "AR features" and copy which features
+   are in use, ready or not available into the notes. A feature turns to "in use" while it works, so
+   keep the list open for the next steps (or read `viewer.arStatus()` in the console).
 2. **Hit test:** point at a table: the white ring sits on it. Tap: the organ stands on the table.
 3. **Plane detection:** a light blue 10 cm grid appears on the table and the floor.
 4. **Anchors:** walk 2 m away and come back: the organ is still on the same spot of the table.

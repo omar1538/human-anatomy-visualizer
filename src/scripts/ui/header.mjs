@@ -1,5 +1,5 @@
 // Track C: the top bar, as in the design: app name, mode (Explore / Quiz / View in AR), then on the
-// right the organ (Heart / Lungs), search, share and language.
+// right the organ (Heart / Lungs), search, share, About and language.
 // The organ switch and Share use Track A's viewer API (organs, showOrgan, getViewState); each one
 // only appears when the viewer has it, so this bar also works with an older viewer.
 import {
@@ -9,6 +9,7 @@ import {
   onLanguageChange,
   localized,
 } from '../learn/language.mjs';
+import { openAbout } from './about.mjs';
 
 const TEXT = {
   en: {
@@ -23,6 +24,7 @@ const TEXT = {
     share: 'Share this view',
     copied: 'Link copied',
     copyFailed: 'Copy this link:',
+    about: 'About, credits and AR features',
     language: 'Language',
   },
   fr: {
@@ -37,6 +39,7 @@ const TEXT = {
     share: 'Partager cette vue',
     copied: 'Lien copié',
     copyFailed: 'Copiez ce lien :',
+    about: 'À propos, crédits et fonctions de RA',
     language: 'Langue',
   },
 };
@@ -55,15 +58,16 @@ const button = (className, text) => {
 };
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
-function shareIcon() {
+const SHARE_ICON =
+  '<path d="M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/><path d="M12 3v12"/><path d="M7.5 7.5 12 3l4.5 4.5"/>';
+const ABOUT_ICON = '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.5v.01"/>';
+function icon(paths) {
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('width', '19');
   svg.setAttribute('height', '19');
   svg.setAttribute('aria-hidden', 'true');
-  svg.innerHTML =
-    '<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-    '<path d="M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/><path d="M12 3v12"/><path d="M7.5 7.5 12 3l4.5 4.5"/></g>';
+  svg.innerHTML = `<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${paths}</g>`;
   return svg;
 }
 
@@ -134,7 +138,7 @@ export function createHeader(viewer, { searchToggle, onEnterAR, onMode }) {
   if (typeof viewer.getViewState === 'function') {
     share = button('ui-round');
     share.id = 'share-view';
-    share.append(shareIcon());
+    share.append(icon(SHARE_ICON));
     share.addEventListener('click', async () => {
       const t = TEXT[getLanguage()];
       const link = viewLink(viewer.getViewState());
@@ -153,6 +157,12 @@ export function createHeader(viewer, { searchToggle, onEnterAR, onMode }) {
     });
   }
 
+  // ---- About: credits, help and the AR features, from any mode ----
+  const about = button('ui-round');
+  about.id = 'header-about';
+  about.append(icon(ABOUT_ICON));
+  about.addEventListener('click', () => openAbout(viewer));
+
   // ---- Language ----
   const lang = el('div', 'ui-segmented');
   lang.setAttribute('role', 'group');
@@ -167,6 +177,7 @@ export function createHeader(viewer, { searchToggle, onEnterAR, onMode }) {
   const actions = el('div', 'ui-header-actions');
   actions.append(searchToggle);
   if (share) actions.append(share);
+  actions.append(about);
 
   // Short messages (link copied, organ loading), under the bar on the right.
   const status = el('div', 'ui-header-status');
@@ -205,6 +216,8 @@ export function createHeader(viewer, { searchToggle, onEnterAR, onMode }) {
       share.title = t.share;
       share.setAttribute('aria-label', t.share);
     }
+    about.title = t.about;
+    about.setAttribute('aria-label', t.about);
     lang.setAttribute('aria-label', t.language);
     langButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
   }

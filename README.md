@@ -84,7 +84,7 @@ The AR session asks for ten WebXR features, all optional, and uses the ones the 
 | `dom-overlay`      | Keeps the app's buttons over the camera image                       |
 
 During AR, the **AR features** button lists them with their live state: in use, ready, not available.
-On any device, **About > AR features and marker card** shows the same list, says why AR cannot start
+On any device, **About (ⓘ in the top bar) > AR features and marker card** shows the same list, says why AR cannot start
 there, and prints the marker card at its real size (15 cm).
 
 ## Team

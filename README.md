@@ -5,6 +5,9 @@ Rotate the heart or the lungs, show them layer by layer, cut through them, read 
 does, and test yourself with a quiz, in English or French. It installs as an app and works offline.
 No account.
 
+**[Open the app](https://omar1538.github.io/human-anatomy-visualizer/)** ·
+**[How to run it on your computer](#how-to-run-the-project)** · **[Versions used](#versions-used)**
+
 > Educational use only. Not a medical tool.
 
 ## WebGPU only
@@ -239,12 +242,98 @@ Why `sw.mjs` sits next to `index.html`: a service worker only controls pages in 
 below. `index.html` keeps the manifest and icon links unchanged (`vite-ignore`), because the service
 worker precaches them by name.
 
-## Getting started
+## Versions used
 
+| Tool                         | Version                  | Needed for                                                                           |
+| ---------------------------- | ------------------------ | ------------------------------------------------------------------------------------ |
+| **Node.js** (comes with npm) | **22.13 or newer in 22** | Everything. The CI uses Node 22; Node 24 also works                                  |
+| **Git**                      | Any recent version       | Getting the code                                                                     |
+| **Chrome or Edge**           | Recent version           | Seeing the app: the browser must have WebGPU                                         |
+| **Python**                   | **3.13** (as in the CI)  | Optional: `npm run validate` and rebuilding the 3D models. Not needed to run the app |
+
+npm packages, pinned to exact versions in `package.json` and installed by `npm install`:
+
+| Package                      | Version         | Role                                         |
+| ---------------------------- | --------------- | -------------------------------------------- |
+| `three`                      | 0.187.0         | 3D engine (WebGPU renderer, TSL shaders, AR) |
+| `@fontsource-variable/inter` | 5.3.0           | Inter font, bundled with the app             |
+| `vite`                       | 8.3.5           | Dev server and build                         |
+| `eslint`, `@eslint/js`       | 10.14.0, 10.0.1 | Code checks                                  |
+| `globals`                    | 17.14.0         | List of browser and Node names for ESLint    |
+| `prettier`                   | 3.9.10          | Code formatting                              |
+
+Python packages, only to rebuild the models (`data/pipeline/requirements.txt`): `trimesh` 5.2.0,
+`numpy` 2.5.4, `scipy` 1.18.1, `networkx` 3.7, `fast-simplification` 0.2.0, `shapely` 2.2.0,
+`mapbox-earcut` 2.1.0.
+
+## How to run the project
+
+To only use the app, open <https://omar1538.github.io/human-anatomy-visualizer/>: nothing to install.
+To run the code on your computer (Windows, macOS or Linux):
+
+**1. Install the tools.** Node.js 22 from <https://nodejs.org> and Git from <https://git-scm.com>.
+Open a **new** terminal and check them:
+
+```sh
+node --version    # v22.13.0 or newer
+npm --version
+git --version
 ```
-npm install     # install the versions pinned in package.json
-npm run dev     # dev server, open the address it prints
+
+**2. Get the code.**
+
+```sh
+git clone https://github.com/omar1538/human-anatomy-visualizer.git
+cd human-anatomy-visualizer
 ```
+
+**3. Install the packages** (needs internet; creates `node_modules/`).
+
+```sh
+npm install
+```
+
+**4. Start the app.** Keep this terminal open; Ctrl+C stops it.
+
+```sh
+npm run dev
+```
+
+**5. Open the address it prints** in Chrome or Edge, normally <http://localhost:5173/>. The heart
+appears. The page reloads by itself when you change the code. The 3D models are already in the
+repository: there is nothing else to download.
+
+### Check and build
+
+```sh
+npm run lint        # code rules
+npm test            # automated tests
+npm run validate    # texts and quiz against the 3D models (needs Python)
+npm run build       # the final site, in dist/
+npm run preview     # serves dist/, normally at http://localhost:4173/
+```
+
+Offline mode and installing the app only work in the built version (`build`, then `preview`) or on
+the public site, not with `npm run dev`.
+
+### Rebuild the 3D models (optional)
+
+Only to change the models; the app does not need it. Download the raw datasets first
+(`docs/DATA_SOURCES.md`), then follow `data/pipeline/README.md`.
+
+### If something goes wrong
+
+| Problem                                          | What to do                                                                                                           |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| `node` or `npm` is not recognised                | Install Node.js, then open a new terminal                                                                            |
+| PowerShell says running scripts is disabled      | Use `npm.cmd` instead of `npm` (for example `npm.cmd run dev`), or the Command Prompt                                |
+| `vite` is not recognised or a package is missing | Run `npm install` in the project folder (the one with `package.json`)                                                |
+| "WebGPU is required" instead of the heart        | Use a recent Chrome or Edge, turn on graphics acceleration in the browser's settings, and update the graphics driver |
+| The address is not `localhost:5173`              | Another program uses that port: open the address shown in the terminal                                               |
+| `python` is not recognised in `npm run validate` | Install Python 3.13 and make sure the `python` command works. The app runs without it                                |
+| No "View in AR" button                           | Normal on a computer. See "Where AR runs" above                                                                      |
+
+### All the commands
 
 | Command            | What it does                                                     |
 | ------------------ | ---------------------------------------------------------------- |
@@ -256,7 +345,7 @@ npm run dev     # dev server, open the address it prints
 | `npm run build`    | Builds the site into `dist/`                                     |
 | `npm run preview`  | Serves `dist/` locally, as GitHub Pages will                     |
 
-Full instructions are in `docs/SETUP.md` (install, dev server, deployment, testing the PWA).
+More in `docs/SETUP.md`: deployment, testing the offline mode, developer panel.
 
 ## Docs
 

@@ -1,5 +1,6 @@
-// Track A: the app's custom GPU shaders, written in TSL (Three.js Shading Language): x-ray and
-// cut surface for the 3D view, depth occlusion, plane grid and scan wireframe for AR.
+// Track A: the app's custom GPU shaders: x-ray and cut surface for the 3D view, depth occlusion,
+// plane grid and scan wireframe for AR, and the blood flow. The x-ray is written by hand in WGSL,
+// the GPU language of WebGPU; the others in TSL (Three.js Shading Language).
 // TSL describes a shader as a graph of nodes in JavaScript; Three.js compiles that graph to WGSL
 // for WebGPU. Each function returns a node material: a normal Three.js material whose colour and
 // opacity come from our node graph instead of the built-in lighting. See docs/SHADERS.md.
@@ -36,12 +37,33 @@ import {
   uv,
   vec3,
   vec4,
+  wgslFn,
 } from 'three/tsl';
 
 // ---- X-ray ----
-const RIM_POWER = 2.5; // higher = thinner bright edge
-const CENTRE_OPACITY = 0.12; // how much of a structure still shows where it faces the camera
-const RIM_WHITENESS = 0.45; // how far the edge colour goes towards white
+/**
+ * The x-ray shader, in WGSL. It runs on the GPU for every pixel of a structure and returns its
+ * colour (rgb) and opacity (a). `normal` (the surface's) and `toCamera` are unit vectors in camera
+ * space; `tint` is the structure's colour, `glow` the selection highlight.
+ */
+const xrayShader = wgslFn(`
+  fn xray( normal: vec3<f32>, toCamera: vec3<f32>, tint: vec3<f32>, glow: vec3<f32> ) -> vec4<f32> {
+    const RIM_POWER: f32 = 2.5;       // higher = thinner bright edge
+    const CENTRE_OPACITY: f32 = 0.12; // how much still shows where the surface faces the camera
+    const RIM_WHITENESS: f32 = 0.45;  // how far the edge colour goes towards white
+
+    // 1 where the surface looks straight at the camera, 0 where it is seen edge-on: the dot product
+    // of two unit vectors is the cosine of their angle. abs(): the inner faces point away.
+    let facing = abs( dot( normal, toCamera ) );
+    // 0 in the middle, 1 at the outline; pow() keeps it near 0 except close to the edge.
+    // saturate() keeps rounding from giving pow() a negative number, which WGSL leaves undefined.
+    let rim = pow( saturate( 1.0 - facing ), RIM_POWER );
+
+    let colour = mix( tint, vec3<f32>( 1.0 ), rim * RIM_WHITENESS ) + glow;
+    let opacity = mix( CENTRE_OPACITY, 1.0, rim );
+    return vec4<f32>( colour, opacity );
+  }
+`);
 
 /**
  * X-ray material: transparent in the middle of a structure, bright and opaque at its outline
@@ -63,24 +85,21 @@ export function createXRayMaterial(baseColor) {
   material.userData.xray = true;
   material.userData.perMesh = true; // one per mesh already: the picker must not clone it
 
-  // facing = 1 where the surface looks straight at the camera, 0 where it is seen edge-on.
-  // normalView: surface normal in camera space. positionViewDirection: direction from the surface
-  // to the camera. Both are unit vectors, so their dot product is the cosine of the angle between
-  // them. abs() makes it work for the inner (back) faces too, whose normal points away.
-  const facing = abs(dot(normalView, positionViewDirection));
-  // rim = 0 in the middle, 1 at the outline; pow() keeps it near 0 except close to the edge.
-  const rim = pow(float(1).sub(facing), RIM_POWER);
-
   const tint = uniform(baseColor.clone()); // the structure's colour, sent to the GPU once
   // Selection glow: emissive colour x intensity, read from the material each frame.
   const glow = reference('emissive', 'color', material).mul(
     reference('emissiveIntensity', 'float', material),
   );
 
-  // Colour: the tint, lightened towards white on the rim, plus the selection glow.
-  material.colorNode = mix(tint, vec3(1), rim.mul(RIM_WHITENESS)).add(glow);
-  // Opacity: almost transparent in the middle, fully opaque on the rim.
-  material.opacityNode = mix(float(CENTRE_OPACITY), float(1), rim);
+  // normalView: surface normal in camera space. positionViewDirection: from the surface to the camera.
+  const shaded = xrayShader({
+    normal: normalView,
+    toCamera: positionViewDirection,
+    tint,
+    glow,
+  });
+  material.colorNode = shaded.xyz;
+  material.opacityNode = shaded.w;
   return material;
 }
 

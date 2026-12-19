@@ -12,7 +12,7 @@ slicing, isolate, x-ray, labels, animated blood flow, Learn and Quiz modes (FR/E
 the offline PWA, and an AR mode that uses ten WebXR features. It is deployed on GitHub Pages.
 
 What is missing is **proof on real devices and the written deliverables**: nothing has been recorded
-in the test plan yet, **the AR mode has never been seen on a real phone**, and the user manual, the
+in the test plan yet, **the AR mode has never been seen on a real phone**, and the
 design notebook and the demo video are not in the repository.
 
 ## Cahier des charges check
@@ -35,7 +35,7 @@ design notebook and the demo video are not in the repository.
 | §5 Attribution file                                             | Done for assets, libraries and Tracks A and B. **Track C's part still has "À compléter" lines** (`ATTRIBUTIONS.md`) |
 | §5 Design notebook                                              | **Not in `main`**                                                                                                   |
 | §5 Technical documentation (installation and deployment)        | Done: [`SETUP.md`](SETUP.md)                                                                                        |
-| §5 Short user manual                                            | **Not in `main`**                                                                                                   |
+| §5 Short user manual                                            | Done: [`USER_MANUAL.md`](USER_MANUAL.md), EN/FR with screenshots; to be read by the team                            |
 | §5 Demo video (max. 5 minutes, voice-over)                      | **Not started**                                                                                                     |
 
 ## Supervisor feedback (December)
@@ -71,7 +71,7 @@ the credits, the "AR features" list, service worker and manifest, CI/CD, [`SETUP
 | ----------------------------------------------------------------------------------------- | ------------------- |
 | Test AR on an Android phone with ARCore: `TEST_PLAN.md`, section 3b                       | Whoever has a phone |
 | Test the installed app offline on a phone; measure the frame rate on a laptop and a phone | Amine               |
-| User manual, design notebook, demo video                                                  | Amine               |
+| Design notebook, demo video                                                               | Amine               |
 | Review the 45 texts with a medical reader, then mark them `reviewed`                      | Adam                |
 | Fill in Track C's lines in `ATTRIBUTIONS.md` (icons, AI use in Weeks 1 and 2)             | Amine, through Adam |
 | Update `ROADMAP.md`: it still plans two rendering backends                                | Whole team          |

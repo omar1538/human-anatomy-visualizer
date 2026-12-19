@@ -112,6 +112,9 @@ export async function createViewer({
   let labelText = nameOf;
   const listeners = new Set();
   let needsRender = true;
+  // The wheel moves the camera inside its own event, so the loop's controls.update() may see no
+  // movement left: without this, a zoom only shows at the next movement or tap.
+  controls.addEventListener('change', () => (needsRender = true));
 
   const picker = createPicker({
     camera,

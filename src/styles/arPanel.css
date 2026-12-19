@@ -1,0 +1,143 @@
+/* Track C: the "AR features" list, over the camera during AR and in its window outside AR
+   (ui/arPanel.mjs). Same dark theme and colours as the quiz: blue = yes, orange = no, and every
+   state also has its own sign and its name in words. */
+.ar-features {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 !important;
+  padding: 0 !important;
+  list-style: none;
+}
+
+.ar-feature {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+}
+
+.ar-feature + .ar-feature {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ar-mark {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border: 1.5px solid rgba(235, 235, 245, 0.35);
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.ar-feature[data-state='used'] .ar-mark {
+  color: #000;
+  background: #64d2ff;
+  border-color: #64d2ff;
+}
+
+.ar-feature[data-state='ready'] .ar-mark {
+  color: #64d2ff;
+  border-color: #64d2ff;
+  font-size: 8px;
+}
+
+.ar-feature[data-state='refused'] .ar-mark {
+  color: #ff9f0a;
+  border-color: #ff9f0a;
+}
+
+.ar-feature-words {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ar-feature-use,
+.ar-feature-state {
+  font-size: 11px;
+  color: var(--hav-muted);
+}
+
+.ar-feature-state {
+  flex: none;
+  max-width: 84px;
+  text-align: right;
+}
+
+/* ---- During AR ---- */
+.ar-overlay-features {
+  margin-top: 8px;
+}
+
+.ar-live {
+  max-width: 360px;
+  max-height: 55vh;
+  margin-top: 8px;
+  padding: 10px 14px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color-scheme: dark; /* dark scrollbar */
+  touch-action: pan-y; /* the overlay is touch-action: none for the AR gestures */
+  text-shadow: none;
+  font-size: 13px;
+  background: rgba(28, 28, 30, 0.88);
+  border-radius: 19px;
+}
+
+.ar-live[hidden] {
+  display: none;
+}
+
+.ar-live .ar-summary {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ---- Window outside AR ---- */
+.ar-marker {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-top: 6px;
+}
+
+.ar-card {
+  flex: none;
+  width: 110px;
+  height: 110px;
+  border-radius: 6px;
+}
+
+.ar-card-words p {
+  margin: 0 0 8px;
+}
+
+.ar-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.ar-print-frame {
+  position: fixed;
+  width: 0;
+  height: 0;
+  border: 0;
+  visibility: hidden;
+}
+
+@media (max-width: 640px) {
+  .ar-dialog .ui-pill,
+  .ar-overlay-features .ui-pill {
+    min-height: 44px;
+  }
+}

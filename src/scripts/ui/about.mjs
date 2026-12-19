@@ -2,6 +2,7 @@
 // and licence to be credited in the application, and the app to say it is not a medical tool.
 // Keep the credits in sync with ATTRIBUTIONS.md ("Mentions à afficher dans les crédits").
 import { getLanguage, onLanguageChange } from '../learn/language.mjs';
+import { createARDialog } from './arPanel.mjs';
 
 const REPO_URL = 'https://github.com/omar1538/human-anatomy-visualizer';
 
@@ -33,6 +34,12 @@ const MODEL_CREDITS = [
       ],
     ],
   },
+  {
+    parts: { en: 'Lungs: lobes and bronchi', fr: 'Poumons : lobes et bronches' },
+    mention:
+      '“3D Reference Organ for Lung, Male v1.3”, Kristen Browne and Heidi Schlehlein (2024), HuBMAP Human Reference Atlas, CC BY 4.0.',
+    links: [['doi.org/10.48539/HBM532.KLZD.394', 'https://doi.org/10.48539/HBM532.KLZD.394']],
+  },
 ];
 
 const TEXT = {
@@ -40,7 +47,7 @@ const TEXT = {
     title: 'About this app',
     close: 'Close',
     intro:
-      'Human Anatomy Visualizer shows the human heart in 3D, in the browser, without installing anything. Select a structure to read what it does.',
+      'Human Anatomy Visualizer shows the human heart and lungs in 3D, in the browser, without installing anything. Select a structure to read what it does.',
     notice:
       'Educational use only. This is not a medical tool and must not be used for diagnosis or treatment.',
     howTo: 'How to use it',
@@ -51,6 +58,8 @@ const TEXT = {
       'Select a structure: click or tap it. The panel shows its function, location and key facts.',
       'Layers: show or hide each group of structures.',
     ],
+    arTitle: 'Augmented reality',
+    ar: 'AR features and marker card',
     modelsTitle: '3D models',
     modelsNote: 'Modified by the team: aligned, cleaned, simplified and renamed.',
     textsTitle: 'Educational texts',
@@ -65,7 +74,7 @@ const TEXT = {
     title: 'À propos',
     close: 'Fermer',
     intro:
-      'Human Anatomy Visualizer montre le cœur humain en 3D, dans le navigateur, sans rien installer. Sélectionnez une structure pour lire son rôle.',
+      'Human Anatomy Visualizer montre le cœur et les poumons humains en 3D, dans le navigateur, sans rien installer. Sélectionnez une structure pour lire son rôle.',
     notice:
       "Usage pédagogique uniquement. Ce n'est pas un outil médical : il ne doit pas servir au diagnostic ni au traitement.",
     howTo: 'Utilisation',
@@ -76,6 +85,8 @@ const TEXT = {
       'Sélectionner une structure : cliquez ou touchez-la. Le panneau affiche sa fonction, sa localisation et les points à retenir.',
       'Calques : affichez ou masquez chaque groupe de structures.',
     ],
+    arTitle: 'Réalité augmentée',
+    ar: 'Fonctions de RA et carte marqueur',
     modelsTitle: 'Modèles 3D',
     modelsNote: "Modifiés par l'équipe : recalés, nettoyés, simplifiés et renommés.",
     textsTitle: 'Textes pédagogiques',
@@ -103,11 +114,15 @@ const link = (text, href) => {
   return a;
 };
 
-/** Creates the dialog. Returns `open()`, to call from a button. */
-export function createAboutDialog() {
+/**
+ * Creates the dialog. Returns `open()`, to call from a button.
+ * @param {object} [viewer] gives the "AR features" button, when the viewer can report on AR
+ */
+export function createAboutDialog(viewer) {
   const dialog = el('dialog', 'ui-about');
   dialog.id = 'about-dialog';
   document.body.append(dialog);
+  const arDialog = typeof viewer?.arStatus === 'function' ? createARDialog(viewer) : null;
 
   // Clicking the dark backdrop (outside the box) closes the window.
   dialog.addEventListener('click', (e) => {
@@ -128,6 +143,18 @@ export function createAboutDialog() {
 
     const howTo = el('ul');
     t.gestures.forEach((g) => howTo.append(el('li', null, g)));
+
+    const arParts = [];
+    if (arDialog) {
+      const open = el('button', 'ui-pill', t.ar);
+      open.type = 'button';
+      open.id = 'ar-dialog-open';
+      open.addEventListener('click', () => {
+        dialog.close();
+        arDialog.open();
+      });
+      arParts.push(el('h3', null, t.arTitle), open);
+    }
 
     const models = el('ul', 'ui-credits');
     for (const credit of MODEL_CREDITS) {
@@ -154,6 +181,7 @@ export function createAboutDialog() {
       el('p', 'ui-notice', t.notice),
       el('h3', null, t.howTo),
       howTo,
+      ...arParts,
       el('h3', null, t.modelsTitle),
       models,
       el('p', 'ui-muted', t.modelsNote),
@@ -177,7 +205,7 @@ export function createAboutDialog() {
 
 let shared = null;
 /** Opens the one About window of the page (created on first use). Used by the Learn panel. */
-export function openAbout() {
-  shared ??= createAboutDialog();
+export function openAbout(viewer) {
+  shared ??= createAboutDialog(viewer);
   shared.open();
 }

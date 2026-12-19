@@ -6,5 +6,6 @@ export function createControls(camera, domElement) {
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.screenSpacePanning = true;
+  controls.zoomToCursor = true; // zoom towards the pointer, as the README says
   return controls; // zoom limits are set from the model's size in index.mjs
 }

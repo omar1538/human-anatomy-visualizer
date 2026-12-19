@@ -257,8 +257,8 @@ npm packages, pinned to exact versions in `package.json` and installed by `npm i
 | ---------------------------- | --------------- | -------------------------------------------- |
 | `three`                      | 0.187.0         | 3D engine (WebGPU renderer, TSL shaders, AR) |
 | `@fontsource-variable/inter` | 5.3.0           | Inter font, bundled with the app             |
-| `vite`                       | 8.3.5           | Dev server and build                         |
-| `eslint`, `@eslint/js`       | 10.14.0, 10.0.1 | Code checks                                  |
+| `vite`                       | 8.4.4           | Dev server and build                         |
+| `eslint`, `@eslint/js`       | 10.17.0, 10.0.1 | Code checks                                  |
 | `globals`                    | 17.14.0         | List of browser and Node names for ESLint    |
 | `prettier`                   | 3.9.10          | Code formatting                              |
 

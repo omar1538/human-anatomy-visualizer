@@ -135,7 +135,7 @@ human-anatomy-visualizer/
 │   │   │   ├── layers.mjs       Layers (the 5 groups) and isolate mode
 │   │   │   ├── picking.mjs      Click or tap to select a structure, highlight
 │   │   │   ├── slicing.mjs      Cutting plane with a filled cross-section
-│   │   │   ├── shaders.mjs      TSL shaders: x-ray, cut surface, blood flow, AR (docs/SHADERS.md)
+│   │   │   ├── shaders.mjs      Shaders: x-ray (WGSL), cut surface, blood flow, AR (docs/SHADERS.md)
 │   │   │   ├── xray.mjs         X-ray mode: swaps materials and back
 │   │   │   ├── viewstate.mjs    The view as data, for shareable links
 │   │   │   ├── perf.mjs         Frame-rate measurement

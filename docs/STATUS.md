@@ -20,7 +20,7 @@ design notebook and the demo video are not in the repository.
 | Requirement                                                     | State                                                                                                               |
 | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | §3.1 Show one or two organs in 3D in the browser                | Done: heart and lungs                                                                                               |
-| §3.1 Rotate, zoom, move with a mouse or touch                   | Done; one known issue with the mouse wheel (below)                                                                  |
+| §3.1 Rotate, zoom, move with a mouse or touch                   | Done                                                                                                                |
 | §3.1 Identify the organ and its parts (name, short explanation) | Done: Learn mode, FR/EN, texts still drafts                                                                         |
 | §3.1 Simple interface on a laptop and a phone                   | Done (`src/scripts/ui/`)                                                                                            |
 | §3.1 Installable and usable offline                             | Done in a desktop browser, both organs. **Not tested on a phone**                                                   |
@@ -46,7 +46,7 @@ The supervisor compared how the teams use WebXR and WebGPU "in the loop or the i
 | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | Hit test, anchors, light estimation, depth, planes, meshes, hands, image tracking, **layers**, DOM overlay | Written and used by the AR mode (`src/scripts/render/xr*.mjs`); the "AR features" list shows them live. Not yet seen on a real device |
 | Compute shader                                                                                             | Blood flow: runs in the app (`docs/SHADERS.md`)                                                                                       |
-| Hand-written WGSL                                                                                          | Not in `main`: the shaders are written in TSL, which Three.js compiles to WGSL. Proposed to the owner of `render/`                    |
+| Hand-written WGSL                                                                                          | The x-ray shader (`fn xray` in `src/scripts/render/shaders.mjs`). The other shaders are in TSL, which Three.js compiles to WGSL       |
 | Immersive VR, body tracking, secondary views, camera access                                                | Not used, on purpose: this is an AR app for phones, and they would add nothing to learning anatomy                                    |
 
 ## In `main` (by area)
@@ -86,12 +86,10 @@ the credits, the "AR features" list, service worker and manifest, CI/CD, [`SETUP
 
 ## Known issues
 
-| Issue                                                                                                               | Where                             | Owner | State                      |
-| ------------------------------------------------------------------------------------------------------------------- | --------------------------------- | ----- | -------------------------- |
-| Zooming with the wheel or touchpad may only show after the next movement or tap                                     | `src/scripts/render/index.mjs`    | Omar  | Fix proposed               |
-| The zoom goes to the centre, not towards the pointer as the README says                                             | `src/scripts/render/controls.mjs` | Omar  | Fix proposed               |
-| 3 heart structures are not closed meshes (`aortic_valve`, `papillary_muscles`, `right_atrium`): no filled cut there | `heart.glb`                       | Adam  | Open                       |
-| Placeholder app icons                                                                                               | `src/icons/`                      | Amine | Open (needs a real design) |
+| Issue                                                                                                               | Where        | Owner | State                      |
+| ------------------------------------------------------------------------------------------------------------------- | ------------ | ----- | -------------------------- |
+| 3 heart structures are not closed meshes (`aortic_valve`, `papillary_muscles`, `right_atrium`): no filled cut there | `heart.glb`  | Adam  | Open                       |
+| Placeholder app icons                                                                                               | `src/icons/` | Amine | Open (needs a real design) |
 
 ## History
 
@@ -101,5 +99,5 @@ the credits, the "AR features" list, service worker and manifest, CI/CD, [`SETUP
 - **2 to 3 December:** work split by feature with one owner per file. Lungs, search, Quiz mode,
   labels, share links, dark interface, current folder structure.
 - **5 to 10 December:** the WebXR features in AR, then blood flow with a compute shader.
-- **19 December:** "AR features" list and marker card; lungs credited in the About window; this file
+- **19 December:** "AR features" list and marker card; x-ray shader in WGSL; wheel zoom fixed; lungs credited in the About window; this file
   brought up to date.

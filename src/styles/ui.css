@@ -455,6 +455,7 @@
 
 /* ---- About window ---- */
 .ui-about {
+  color-scheme: dark; /* dark scrollbar */
   width: min(476px, calc(100% - 27px));
   max-height: calc(100% - 41px);
   padding: 0 19px 17px;

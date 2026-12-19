@@ -199,7 +199,7 @@ export function mountLearnMode(viewer, meta = {}) {
     const line = el('p', 'learn-notice', `${text} `);
     const about = button('learn-about', t.about);
     about.id = 'about-open';
-    about.addEventListener('click', openAbout);
+    about.addEventListener('click', () => openAbout(viewer));
     line.append(about);
     return line;
   }

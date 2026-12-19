@@ -25,11 +25,18 @@ camera and object transforms, clipping by the slicing plane, transparency sortin
 Both shaders use `MeshBasicNodeMaterial`, the unlit node material: the effect itself replaces the
 lighting.
 
+**One shader is written in WGSL directly: the x-ray.** `wgslFn` takes a WGSL function as text and
+makes it callable from the node graph. The graph gives it its inputs (normal, direction to the
+camera, colours) and uses what it returns as the material's colour and opacity.
+
 All the names used (`MeshBasicNodeMaterial`, `normalView`, `positionViewDirection`,
 `screenCoordinate`, `reference`, `uniform`, `mix`, `pow`, `fract`, `smoothstep`, ...) were checked in
 the installed `three@0.187.0` (`three/tsl` and `three/webgpu`).
 
 ## X-ray shader
+
+Written by hand in **WGSL** (`fn xray` in `shaders.mjs`). It returns a `vec4<f32>`: colour in `rgb`,
+opacity in `a`.
 
 **Inputs**
 

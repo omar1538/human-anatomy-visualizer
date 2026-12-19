@@ -9,6 +9,7 @@ import { createHeader } from './header.mjs';
 import { createSearch } from './search.mjs';
 import { toggleIsolation, onIsolationChange } from './isolate.mjs';
 import { createQuiz } from '../quiz/quizMode.mjs';
+import { createARFeaturesOverlay } from './arPanel.mjs';
 // Last, so its button styles win over ui.css, learnMode.css and quiz.css.
 import './liquidGlass.mjs';
 
@@ -287,6 +288,10 @@ export function mountUI(viewer, meta = {}) {
     arExit.addEventListener('beforexrselect', (e) => e.preventDefault());
     arExit.addEventListener('click', () => viewer.exitAR());
     overlay.append(arHint, arExit);
+    // The live list of WebXR features (Track A's viewer.arStatus).
+    if (typeof viewer.arStatus === 'function') {
+      overlay.append(createARFeaturesOverlay(viewer).element);
+    }
     document.body.append(overlay);
     startAR = () => {
       arStatus.textContent = '';

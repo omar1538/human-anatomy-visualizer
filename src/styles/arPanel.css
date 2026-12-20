@@ -141,3 +141,52 @@
     min-height: 44px;
   }
 }
+
+/* ---- During AR: the tapped part's card, at the bottom (ui/arCard.mjs) ---- */
+.ar-info {
+  position: fixed;
+  left: 10px;
+  right: 10px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  max-width: 420px;
+  max-height: 38vh;
+  margin: 0 auto;
+  padding: 10px 16px 14px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color-scheme: dark;
+  touch-action: pan-y;
+  text-shadow: none;
+  color: var(--hav-text);
+  background: rgba(28, 28, 30, 0.9);
+  border-radius: 19px;
+}
+
+.ar-info[hidden] {
+  display: none;
+}
+
+.ar-info-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ar-info-name {
+  margin: 0;
+  font-size: 18px;
+}
+
+.ui-ar-overlay .ar-info-other {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: var(--hav-muted);
+}
+
+.ui-ar-overlay .ar-info-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+}

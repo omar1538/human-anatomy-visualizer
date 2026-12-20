@@ -25,7 +25,7 @@ import {
   createPlaneGridMaterial,
   createScanMeshMaterial,
 } from '../render/shaders.mjs';
-import { createAR } from '../render/xr.mjs';
+import { createAR, structureOnRay } from '../render/xr.mjs';
 import { createPicker } from '../render/picking.mjs';
 
 const ALL_IDS = AR_FEATURES.map((f) => f.id);
@@ -254,6 +254,28 @@ describe('AR shaders', () => {
   });
 });
 
+describe('AR tap ray', () => {
+  test('finds the nearest shown structure on the ray, never a hidden one', () => {
+    const box = (name, z) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.1), new THREE.MeshBasicMaterial());
+      m.name = name;
+      m.position.z = z;
+      return m;
+    };
+    const organ = new THREE.Group();
+    const front = box('front', -1);
+    organ.add(front, box('back', -2));
+    const ray = (x) => ({
+      transform: { matrix: new THREE.Matrix4().makeTranslation(x, 0, 0).toArray() },
+    });
+    assert.equal(structureOnRay(ray(0), organ), 'front', 'the nearest along -Z');
+    front.visible = false; // its layer is switched off
+    assert.equal(structureOnRay(ray(0), organ), 'back');
+    assert.equal(structureOnRay(ray(5), organ), null, 'a ray that misses');
+    assert.equal(structureOnRay(null, organ), null, 'no pose this frame');
+  });
+});
+
 describe('AR session with every feature', () => {
   /** A fake WebXR session and frame that grant everything. */
   async function start({ enabled = ['webgpu', ...ALL_IDS] } = {}) {
@@ -300,6 +322,11 @@ describe('AR session with every feature', () => {
         if (space.anchor)
           return { transform: { position: anchorPose, matrix: new THREE.Matrix4().toArray() } };
         if (space.image) return { transform: { position: { x: 1, y: 0.8, z: -0.5 } } };
+        // A tap's input ray: from `space.from`, straight ahead (-Z).
+        if (space.from) {
+          const [x, y, z] = space.from;
+          return { transform: { matrix: new THREE.Matrix4().makeTranslation(x, y, z).toArray() } };
+        }
         return {
           transform: { matrix: new THREE.Matrix4().makeTranslation(0, 0.75, -1).toArray() },
         };
@@ -359,7 +386,7 @@ describe('AR session with every feature', () => {
       camera: new THREE.PerspectiveCamera(),
       domElement: { addEventListener() {}, removeEventListener() {} },
       root: heart,
-      onChange() {},
+      onChange: () => ar.selectionChanged(), // as the viewer does (index.mjs)
     });
     const ar = createAR({
       renderer,
@@ -390,7 +417,16 @@ describe('AR session with every feature', () => {
       anchorPose,
       planes,
       setImages: (r) => (imageResults = r),
+      picker,
       select: () => session.dispatchEvent(Object.assign(new Event('select'), { frame })),
+      // A screen tap whose ray starts at `from` and goes straight ahead.
+      tap: (from) =>
+        session.dispatchEvent(
+          Object.assign(new Event('select'), {
+            frame,
+            inputSource: { targetRayMode: 'screen', targetRaySpace: { from } },
+          }),
+        ),
       restore,
     };
   }
@@ -414,6 +450,38 @@ describe('AR session with every feature', () => {
       await s.restore();
     }
     assert.equal(s.anchors[1].deleted, true, 'the anchor is released when the session ends');
+  });
+
+  test('a tap on the placed organ selects the part under the finger and leaves the organ in place', async () => {
+    const s = await start();
+    try {
+      s.select(); // place the whole heart
+      await tick();
+      s.ar.update(s.frame); // on its anchor: 0.3, 0.7, -1, about 0.4 m high
+      const organ = s.ar.placedObject();
+      const where = organ.position.toArray();
+      const copyOf = (name) => organ.getObjectByName(name);
+
+      s.tap([0.3, 0.9, 0]); // a ray straight at the middle of the organ
+      await tick();
+      assert.equal(s.picker.selected()?.name, 'left_ventricle', 'the tapped part is selected');
+      assert.equal(s.ar.placedObject(), organ, 'the same copy stays in the room');
+      assert.deepEqual(organ.position.toArray(), where, 'and does not move');
+      assert.equal(s.anchors.length, 1, 'no new anchor');
+      const material = copyOf('left_ventricle').material;
+      assert.equal(material.emissive.getHex(), 0xffb703, 'the part lights up on the copy');
+
+      s.picker.selectById(null); // the card's Close button
+      assert.equal(material.emissive.getHex(), 0x000000, 'the light goes off');
+      assert.equal(s.ar.placedObject(), organ);
+
+      s.tap([3, 0.9, 0]); // a ray that misses the organ: the tap moves it, as before
+      await tick();
+      assert.equal(s.picker.selected(), null);
+      assert.equal(s.anchors.length, 2, 'moved and anchored again');
+    } finally {
+      await s.restore();
+    }
   });
 
   test('the room light replaces the app lights during AR, and they come back after', async () => {

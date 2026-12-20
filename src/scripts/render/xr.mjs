@@ -1,6 +1,8 @@
 // Track A: WebXR augmented reality. Places the selected organ (or the whole model)
 // in the user's real space, on a detected surface or floating in front of the phone.
 // With an overlay, touch gestures turn and resize the placed organ (gestures.mjs).
+// A tap on the placed organ selects the part under the finger (the tap's WebXR input ray); a tap
+// anywhere else places or moves the organ.
 // The session asks for every WebXR feature the AR mode uses (xr-features.mjs); each one is
 // switched on only if the browser grants it: anchors (here), light estimation (xr-lighting.mjs),
 // depth occlusion (xr-depth.mjs), plane and mesh detection (xr-environment.mjs), hand tracking
@@ -21,6 +23,41 @@ const SUPPORT_CHECK_TIMEOUT_MS = 3000;
 // Pinch limits, relative to the size it was placed at (0.4 m by default: from 10 cm to 1.6 m).
 export const MIN_AR_SCALE = 0.25;
 export const MAX_AR_SCALE = 4;
+const HIGHLIGHT = new THREE.Color(0xffb703); // the same orange as the 3D view's selection
+const HIGHLIGHT_INTENSITY = 0.6;
+
+/** Whether `object` is `ancestor` or inside it. */
+function isInside(object, ancestor) {
+  for (let o = object; o; o = o.parent) if (o === ancestor) return true;
+  return false;
+}
+
+/** Whether `object` and its parents up to `root` are all visible (hidden layers are not hit). */
+function isShownIn(object, root) {
+  for (let o = object; o && o !== root; o = o.parent) if (!o.visible) return false;
+  return root.visible;
+}
+
+/**
+ * The name of the structure a WebXR input ray hits on the placed copy, or null.
+ * The ray comes from the input source's target ray pose: on a phone, a line from the screen
+ * through the point the finger touched; with a headset controller or a hand, where it points.
+ * @param {{ transform: { matrix: ArrayLike<number> } } | null} rayPose
+ * @param {THREE.Object3D} object the placed copy
+ * @param {THREE.Raycaster} [raycaster]
+ * @returns {string | null}
+ */
+export function structureOnRay(rayPose, object, raycaster = new THREE.Raycaster()) {
+  if (!rayPose || !object) return null;
+  const matrix = new THREE.Matrix4().fromArray(rayPose.transform.matrix);
+  raycaster.ray.origin.setFromMatrixPosition(matrix);
+  raycaster.ray.direction.set(0, 0, -1).transformDirection(matrix); // a ray points along its -Z
+  object.updateMatrixWorld(true);
+  const hit = raycaster
+    .intersectObject(object, true)
+    .find((h) => h.object.isMesh && isShownIn(h.object, object));
+  return hit?.object.name || null;
+}
 
 /**
  * Some browsers never answer the support check. The app waits for this result before it
@@ -109,6 +146,7 @@ function createReticle() {
  * @param {ReturnType<typeof import('./picking.mjs').createPicker>} options.picker
  * @param {(active: boolean) => void} options.onChange called when a session starts or ends
  * @param {() => string | null} [options.labelText] the name shown above the placed organ
+ * @param {(id: string) => void} [options.onPick] a tap on the placed organ hit this structure
  */
 export function createAR({
   renderer,
@@ -125,11 +163,16 @@ export function createAR({
   markerImages = markerTrackedImages,
   // The label's 2D canvas (replaced in tests); undefined keeps the module's default.
   makeLabelCanvas,
+  // A tap on a part of the placed organ selects it, like a click in the 3D view.
+  onPick = (id) => picker.selectById(id),
 }) {
   const reticle = createReticle();
   const target = new THREE.Vector3();
   const cameraPosition = new THREE.Vector3();
   const cameraDirection = new THREE.Vector3();
+  const raycaster = new THREE.Raycaster();
+  // The copy's materials lit up for the selected part: material -> its emissive before.
+  let marked = new Map();
 
   let session = null;
   let hitTestSource = null;
@@ -268,8 +311,33 @@ export function createAR({
     placed.object.position.set(position.x, position.y, position.z);
   }
 
+  function unmark() {
+    marked.forEach(({ color, intensity }, material) => {
+      material.emissive.copy(color);
+      material.emissiveIntensity = intensity;
+    });
+    marked = new Map();
+  }
+
+  /** Lights up `selection` on the placed copy, which has its own materials (buildPlacement). */
+  function mark(selection) {
+    unmark();
+    if (!placed || !selection || selection === placedSource) return;
+    placed.object.getObjectByName(selection.name)?.traverse((o) => {
+      const material = o.isMesh ? o.material : null;
+      if (!material?.emissive || marked.has(material)) return;
+      marked.set(material, {
+        color: material.emissive.clone(),
+        intensity: material.emissiveIntensity,
+      });
+      material.emissive.copy(HIGHLIGHT);
+      material.emissiveIntensity = HIGHLIGHT_INTENSITY;
+    });
+  }
+
   function removePlaced() {
     if (!placed) return;
+    unmark();
     dropAnchor();
     scene.remove(placed.object);
     placed.dispose();
@@ -288,13 +356,17 @@ export function createAR({
   }
 
   /**
-   * After the selection changed: replaces the placed copy with the new selection, at the same
-   * place, angle and size. Nothing happens before the first tap.
+   * After the selection changed. A part of what is already placed (a tap on it), or no selection,
+   * is lit up on the copy, which stays. Anything else replaces the copy, at the same place, angle
+   * and size. Nothing happens before the first tap.
    */
   function syncPlacement() {
     if (!placed) return;
     const current = currentSource();
-    if (current.source === placedSource) return;
+    if (!current.selection || isInside(current.selection, placedSource)) {
+      mark(current.selection);
+      return;
+    }
     const old = placed.object;
     const next = buildCopy(current);
     next.object.position.copy(old.position);
@@ -312,6 +384,19 @@ export function createAR({
     // A hand's pinch also sends "select": once the organ is placed, hands grab it instead.
     if (event?.inputSource?.hand && placed) return;
     if (hands.isGrabbing()) return;
+    // A tap on the placed organ: learn about the part under the finger, the organ stays put.
+    const space = event?.inputSource?.targetRaySpace;
+    if (placed && space && event.frame && referenceSpace) {
+      const id = structureOnRay(
+        event.frame.getPose(space, referenceSpace),
+        placed.object,
+        raycaster,
+      );
+      if (id) {
+        onPick(id);
+        return;
+      }
+    }
     onMarker = false; // a tap takes the organ off the marker card
     const first = !placed;
     if (first) {

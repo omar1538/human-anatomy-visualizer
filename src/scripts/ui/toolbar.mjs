@@ -10,6 +10,7 @@ import { createSearch } from './search.mjs';
 import { toggleIsolation, onIsolationChange } from './isolate.mjs';
 import { createQuiz } from '../quiz/quizMode.mjs';
 import { createARFeaturesOverlay } from './arPanel.mjs';
+import { createARCard } from './arCard.mjs';
 // Last, so its button styles win over ui.css, learnMode.css and quiz.css.
 import './liquidGlass.mjs';
 
@@ -22,7 +23,8 @@ const TEXT = {
     reset: 'Reset view',
     labels: 'Labels',
     labelsTitle: 'Show the names on the model',
-    arHint: 'Point at a surface and tap to place. Tap again to move.',
+    arHint:
+      'Point at a surface and tap to place. Tap the organ to learn about a part; tap elsewhere to move it.',
     arExit: 'Exit AR',
     arFailed: 'AR could not start:',
     notice: 'Educational use only, not a medical tool.',
@@ -49,7 +51,8 @@ const TEXT = {
     reset: 'Réinitialiser la vue',
     labels: 'Étiquettes',
     labelsTitle: 'Afficher les noms sur le modèle',
-    arHint: 'Visez une surface et touchez pour placer. Touchez encore pour déplacer.',
+    arHint:
+      "Visez une surface et touchez pour placer. Touchez l'organe pour découvrir une partie ; touchez ailleurs pour le déplacer.",
     arExit: 'Quitter la RA',
     arFailed: "La RA n'a pas pu démarrer :",
     notice: 'Usage pédagogique uniquement, pas un outil médical.',
@@ -292,6 +295,8 @@ export function mountUI(viewer, meta = {}) {
     if (typeof viewer.arStatus === 'function') {
       overlay.append(createARFeaturesOverlay(viewer).element);
     }
+    // The tapped part's name and role (render/xr.mjs selects it).
+    overlay.append(createARCard(viewer, meta).element);
     document.body.append(overlay);
     startAR = () => {
       arStatus.textContent = '';

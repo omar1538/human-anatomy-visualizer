@@ -1,5 +1,5 @@
 // Track A: the app's custom GPU shaders: x-ray and cut surface for the 3D view, depth occlusion,
-// plane grid and scan wireframe for AR, and the blood flow. The x-ray is written by hand in WGSL,
+// plane grid, scan wireframe, contact shadow and room occluder for AR, and the blood flow. The x-ray is written by hand in WGSL,
 // the GPU language of WebGPU; the others in TSL (Three.js Shading Language).
 // TSL describes a shader as a graph of nodes in JavaScript; Three.js compiles that graph to WGSL
 // for WebGPU. Each function returns a node material: a normal Three.js material whose colour and
@@ -190,8 +190,10 @@ const GRID_LINE_PX = 1.2; // grid line width in screen pixels, at any distance
  * Grid drawn on a surface detected by WebXR plane detection (a floor, a table, a wall), so the user
  * sees what the phone has understood of the room. The plane's geometry lies in its local XZ
  * plane, in metres.
+ * @param {{ colour?: [number, number, number] }} [options] the grid's colour (linear RGB): the
+ * plane understanding (xr-planes.mjs) gives floors, tables and walls their own colour
  */
-export function createPlaneGridMaterial() {
+export function createPlaneGridMaterial({ colour = [0.45, 0.85, 1] } = {}) {
   const material = new THREE.MeshBasicNodeMaterial({
     transparent: true,
     depthWrite: false,
@@ -206,7 +208,7 @@ export function createPlaneGridMaterial() {
   const toLine = abs(fract(cell.sub(0.5)).sub(0.5)).div(fwidth(cell));
   const line = float(1).sub(min(min(toLine.x, toLine.y).div(GRID_LINE_PX), 1));
 
-  material.colorNode = vec3(0.45, 0.85, 1);
+  material.colorNode = vec3(...colour);
   material.opacityNode = mix(float(0.06), float(0.55), line); // faint fill, brighter lines
   return material;
 }
@@ -375,6 +377,51 @@ export function pack(n, ...parts) {
     }
   }
   return out;
+}
+
+// ---- AR: contact shadow (xr-light-analysis.mjs) ----
+/**
+ * A soft dark disc under the placed organ: opaque in the middle, fading to nothing at the edge of
+ * its square. The square is stretched and turned away from the estimated main light by its mesh;
+ * the shader only draws the falloff. `opacity` is a uniform the light analysis changes.
+ * @returns {{ material: THREE.MeshBasicNodeMaterial, opacity: object }}
+ */
+export function createContactShadowMaterial() {
+  const opacity = uniform(0.35);
+  const material = new THREE.MeshBasicNodeMaterial({
+    transparent: true,
+    depthWrite: false, // the organ standing on it must never be hidden by its own shadow
+  });
+  material.name = 'ar-contact-shadow';
+  // Distance from the middle of the square, 0 at the centre and 0.5 at the middle of an edge.
+  const distance = uv().sub(0.5).length();
+  // A smooth falloff, squared so most of the darkness stays close under the organ.
+  const fade = float(1).sub(smoothstep(0.08, 0.5, distance));
+  material.colorNode = vec3(0, 0, 0);
+  material.opacityNode = opacity.mul(fade).mul(fade);
+  return { material, opacity };
+}
+
+// ---- AR: room mesh occluder (xr-room-mesh.mjs) ----
+/**
+ * Draws a detected room mesh into the depth buffer only: the room stays invisible (the camera
+ * image shows through), but a real wall or table between the user and the organ hides the organ.
+ * Used where the device gives a room mesh but no depth image (headsets such as the Quest).
+ */
+export function createOccluderMaterial() {
+  const material = new THREE.MeshBasicNodeMaterial({
+    colorWrite: false,
+    depthWrite: true,
+    depthTest: true,
+    side: THREE.DoubleSide,
+  });
+  material.name = 'ar-room-occluder';
+  // Pushed back a few millimetres in depth: an organ standing on a scanned table must not have
+  // its base cut off by the table's own (noisy) surface.
+  material.polygonOffset = true;
+  material.polygonOffsetFactor = 2;
+  material.polygonOffsetUnits = 2;
+  return material;
 }
 
 /** The uniforms createDepthOcclusionMaterial reads (kept here so tests can build the material). */

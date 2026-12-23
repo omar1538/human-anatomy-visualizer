@@ -252,11 +252,35 @@ image tracking, plane and mesh detection, then with only hit test and DOM overla
 Not used, and why: `camera-access` gives the camera image only to WebGL (`XRWebGLBinding`), and the
 reflection cube map of light estimation is WebGL-only too.
 
+Each feature is also used further than the table says: hit tests at the finger and along
+controllers, persistent anchors and pins, smoothed light with a contact shadow, a depth ruler,
+floors / tables / walls, room-mesh occlusion, a turntable card, two-hand pinch, poke and hand menu,
+controllers with squeeze, thumbstick and haptics, and the session's visibility and frame rate.
+[`WEBXR.md`](WEBXR.md) describes them one by one, with the API calls each one makes.
+
 | Member                                          | Description                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `viewer.arStatus()`                             | `{ active, features, live }`. `features`: for each feature, `{ id, use, requested, enabled }` (`enabled` is `null` when the browser does not say). `live`: `surfaceUnderReticle`, `anchored`, `lightEstimate`, `depthOcclusion`, `planes`, `meshes`, `handsTracked`, `marker` (`'off'`, `'untrackable'`, `'searching'`, `'tracked'`, `'emulated'`), `label` (`'layer'`: WebXR quad layer, `'in-scene'`: fallback panel, `'off'`) |
 | `viewer.setARDebug({ depthView, environment })` | `depthView: true` draws the depth image as grey levels (black near, white 4 m), to check that occlusion lines up. `environment: false` hides the plane grid and room wireframe                                                                                                                                                                                                                                                   |
 | `viewer.arMarker()`                             | The marker card as a canvas: show it, print it **15 cm wide**, or download it with `toDataURL()`                                                                                                                                                                                                                                                                                                                                 |
+| `viewer.arCard(id)`                             | One AR card as a canvas: `'stand'` (same as `arMarker()`) or `'turntable'` (turning it turns the placed organ). Both print 15 cm wide                                                                                                                                                                                                                                                                                            |
+| `viewer.arPin()`                                | Leaves the placed organ in the room on its own anchor; the next tap places a new copy. `false` when nothing is placed                                                                                                                                                                                                                                                                                                            |
+| `viewer.arClearPins()`                          | Removes the pinned organs                                                                                                                                                                                                                                                                                                                                                                                                        |
+| `viewer.arAutoPlace()`                          | Places the organ on the nearest detected table (else the floor). `false` while no table or floor is known                                                                                                                                                                                                                                                                                                                        |
+| `viewer.arRememberSpot()`                       | Promise of `'saved'`, `'nothing-placed'`, `'no-anchor'`, `'unsupported'` or `'failed'`: makes the organ's anchor persistent, so the next session in this room shows it there again                                                                                                                                                                                                                                               |
+| `viewer.arForgetSpots()`                        | Forgets the remembered spots, in `localStorage` and in the browser                                                                                                                                                                                                                                                                                                                                                               |
+
+`arStatus().live` also has, for the deeper features: `hitTest` (`viewer`, `atFinger`, `pointers`,
+`surface`: `'floor'`, `'wall'`, `'ceiling'`, `'slope'` or `null`, `from`), `anchors` (`pins`,
+`lost`, `saved`, `restored`, `canPersist`), `light` (`level`: `'dark'`, `'dim'`, `'bright'`;
+`kelvin`, `primary`, `ambient`, `direction`; `null` before the first estimate), `shadow`, `depth`
+(`distance`, `tooClose`, `coverage`, `nearest`, `median`), `room` (`floorArea`, `ceilingHeight`,
+`tables`, `walls`, `seats`, `biggestTable`), `surface` (what the reticle is on: `kind`, `area`,
+`height`, or `null`), `roomMesh` (`occluding`, `meshes`, `labels`), `cards` (`stand`, `turntable`,
+`printScale`, `turned`), `gestures` (`twoHanded`, `menu`, `pokes`, `presses`, `pointing`),
+`controllers`, `inputs` (`handedness`, `mode`, `profile`, `kind`) and `session` (`visibility`,
+`device`, `blendMode`, `interactionMode`, `overlay`, `frameRate`, `targetRate`, `fps`, `resets`).
+The **AR tools** panel of the overlay turns them into sentences (`ui/arInsights.mjs`).
 
 For an "AR features" panel in the overlay, call `viewer.arStatus()` about once a second during AR
 and show a ✓ or ✗ per feature. The label language follows `viewer.setLabels(…, { text })`.

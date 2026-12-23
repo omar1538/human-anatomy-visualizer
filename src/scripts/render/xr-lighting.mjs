@@ -20,8 +20,12 @@ export function applyLightEstimate(estimate, probe, sun) {
   sun.position.set(d.x, d.y, d.z);
 }
 
-/** @param {THREE.Scene} scene */
-export function createARLighting(scene) {
+/**
+ * @param {THREE.Scene} scene
+ * @param {{ analysis?: { next: (estimate: object) => object | null, reset: () => void } }}
+ * [options] `analysis` (xr-light-analysis.mjs) smooths each estimate before it is applied
+ */
+export function createARLighting(scene, { analysis = null } = {}) {
   const probe = new THREE.LightProbe();
   probe.name = 'ar-light-probe';
   const sun = new THREE.DirectionalLight(0xffffff, 0);
@@ -58,11 +62,12 @@ export function createARLighting(scene) {
       const estimate = frame.getLightEstimate(xrProbe);
       if (!estimate) return;
       if (!saved) useEstimateLights();
-      applyLightEstimate(estimate, probe, sun);
+      applyLightEstimate(analysis?.next(estimate) ?? estimate, probe, sun);
     },
     isActive: () => saved !== null,
     stop() {
       xrProbe = null;
+      analysis?.reset();
       if (!saved) return;
       saved.forEach(([light, intensity]) => (light.intensity = intensity));
       saved = null;

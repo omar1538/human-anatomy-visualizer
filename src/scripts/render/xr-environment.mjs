@@ -3,6 +3,7 @@
 // triangles. Both are redrawn only when the browser says they changed.
 import * as THREE from 'three/webgpu';
 import { createPlaneGridMaterial, createScanMeshMaterial } from './shaders.mjs';
+import { PLANE_COLOURS } from './xr-planes.mjs';
 
 /**
  * Geometry of a detected plane. WebXR gives its outline in the plane's own space, on the XZ
@@ -32,9 +33,11 @@ export function scanGeometry(vertices, indices) {
  * Keeps one Three.js mesh per tracked item (plane or mesh) in step with the browser's set.
  * @param {Set<object> | undefined} items this frame's detected planes or meshes
  * @param {Map<object, { mesh: THREE.Mesh, changed: number }>} shown
- * @param {object} options
+ * @param {object} options `material`: one material, or a function giving each item its own
+ * (planes are tinted by kind); also used for the room occluders (xr-room-mesh.mjs)
  */
-function sync(items, shown, { group, material, build, space, frame, referenceSpace }) {
+export function sync(items, shown, { group, material, build, space, frame, referenceSpace }) {
+  const pick = typeof material === 'function' ? material : () => material;
   const current = items ?? new Set();
   for (const [item, entry] of shown) {
     if (current.has(item)) continue;
@@ -45,7 +48,7 @@ function sync(items, shown, { group, material, build, space, frame, referenceSpa
   for (const item of current) {
     let entry = shown.get(item);
     if (!entry) {
-      entry = { mesh: new THREE.Mesh(new THREE.BufferGeometry(), material), changed: -1 };
+      entry = { mesh: new THREE.Mesh(new THREE.BufferGeometry(), pick(item)), changed: -1 };
       entry.mesh.matrixAutoUpdate = false; // set from the item's pose
       entry.mesh.renderOrder = -500;
       shown.set(item, entry);
@@ -56,16 +59,30 @@ function sync(items, shown, { group, material, build, space, frame, referenceSpa
       entry.mesh.geometry = build(item);
       entry.changed = item.lastChangedTime;
     }
+    entry.mesh.material = pick(item); // a plane's kind can change as the room is understood
     const pose = frame.getPose(space(item), referenceSpace);
     entry.mesh.visible = Boolean(pose);
     if (pose) entry.mesh.matrix.fromArray(pose.transform.matrix);
   }
 }
 
-export function createEnvironmentView() {
+/**
+ * @param {{ kindOf?: (plane: object) => string }} [options] `kindOf` (xr-planes.mjs) gives each
+ * plane its kind, drawn in that kind's colour (PLANE_COLOURS)
+ */
+export function createEnvironmentView({ kindOf = null } = {}) {
   const group = new THREE.Group();
   group.name = 'ar-environment';
   const planeMaterial = createPlaneGridMaterial();
+  const kindMaterials = new Map(
+    Object.entries(PLANE_COLOURS).map(([kind, colour]) => [
+      kind,
+      createPlaneGridMaterial({ colour }),
+    ]),
+  );
+  const planeMaterialFor = kindOf
+    ? (plane) => kindMaterials.get(kindOf(plane)) ?? planeMaterial
+    : planeMaterial;
   const scanMaterial = createScanMeshMaterial();
   const planes = new Map();
   const meshes = new Map();
@@ -86,7 +103,7 @@ export function createEnvironmentView() {
       try {
         sync(frame.detectedPlanes, planes, {
           group,
-          material: planeMaterial,
+          material: planeMaterialFor,
           build: (p) => planeGeometry(p.polygon),
           space: (p) => p.planeSpace,
           frame,
@@ -116,6 +133,7 @@ export function createEnvironmentView() {
     dispose() {
       this.stop();
       planeMaterial.dispose();
+      kindMaterials.forEach((m) => m.dispose());
       scanMaterial.dispose();
     },
   };

@@ -7,6 +7,7 @@ import { createLayers } from './layers.mjs';
 import { createPicker } from './picking.mjs';
 import { createAR } from './xr.mjs';
 import { createMarkerCanvas } from './xr-marker.mjs';
+import { createCardCanvas } from './xr-markers.mjs';
 import { createFlow, CYCLE, DEFAULT_BPM } from './flow.mjs';
 import { createSlicer } from './slicing.mjs';
 import { createXRay } from './xray.mjs';
@@ -319,6 +320,33 @@ export async function createViewer({
      * @returns {HTMLCanvasElement}
      */
     arMarker: () => createMarkerCanvas(),
+    /**
+     * One of the AR cards as a canvas: 'stand' (the organ stands on it, same as arMarker) or
+     * 'turntable' (turning it turns the placed organ). Both print 15 cm wide.
+     * @param {'stand' | 'turntable'} id
+     * @returns {HTMLCanvasElement}
+     */
+    arCard: (id) => createCardCanvas(id),
+    /**
+     * Leaves the placed organ in the room on its own anchor; the next tap places a new copy.
+     * @returns {boolean} false when nothing is placed
+     */
+    arPin: () => ar.pin(),
+    /** Removes the organs pinned with arPin. */
+    arClearPins: () => ar.clearPins(),
+    /**
+     * Places the organ by itself on the nearest detected table (else the floor).
+     * @returns {boolean} false while no table or floor has been detected
+     */
+    arAutoPlace: () => ar.autoPlace(),
+    /**
+     * Remembers where the placed organ stands (WebXR persistent anchor): the next AR session in
+     * this room shows it there again.
+     * @returns {Promise<'saved' | 'nothing-placed' | 'no-anchor' | 'unsupported' | 'failed'>}
+     */
+    arRememberSpot: () => ar.rememberSpot(),
+    /** Forgets the spots remembered with arRememberSpot. */
+    arForgetSpots: () => ar.forgetSpots(),
     /** Called with true or false when AR starts or ends. Returns an unsubscribe function. */
     onARChange(cb) {
       arListeners.add(cb);

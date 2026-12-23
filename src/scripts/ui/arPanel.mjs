@@ -35,6 +35,9 @@ const TEXT = {
     print: 'Print the card',
     download: 'Download it',
     markerAlt: 'Marker card: a black frame around coloured blocks and circles',
+    turntableTitle: 'Turntable card',
+    turntable: `Print it ${MARKER_WIDTH_CM} cm wide too. In AR, turn it on the table: the placed organ turns with it.`,
+    turntableAlt: 'Turntable card: another pattern of coloured blocks in a black frame',
   },
   fr: {
     title: 'Fonctions de RA',
@@ -63,6 +66,9 @@ const TEXT = {
     print: 'Imprimer la carte',
     download: 'La télécharger',
     markerAlt: 'Carte marqueur : un cadre noir autour de blocs et de cercles colorés',
+    turntableTitle: 'Carte plateau tournant',
+    turntable: `Imprimez-la aussi en ${MARKER_WIDTH_CM} cm de large. En RA, tournez-la sur la table : l'organe placé tourne avec elle.`,
+    turntableAlt: 'Carte plateau tournant : un autre motif de blocs colorés dans un cadre noir',
   },
 };
 
@@ -184,7 +190,8 @@ function printMarker(canvas) {
 
 /**
  * The window shown outside AR. `open()` shows it.
- * @param {{ arSupported: boolean, arStatus(): object, arMarker?(): HTMLCanvasElement }} viewer
+ * @param {{ arSupported: boolean, arStatus(): object, arMarker?(): HTMLCanvasElement,
+ *   arCard?(id: string): HTMLCanvasElement }} viewer
  */
 export function createARDialog(viewer) {
   const dialog = el('dialog', 'ui-about ar-dialog');
@@ -195,6 +202,7 @@ export function createARDialog(viewer) {
   });
   const list = createFeatureList();
   let card = null; // drawn the first time the window opens
+  let turntable = null;
 
   function render() {
     const t = TEXT[getLanguage()];
@@ -243,6 +251,31 @@ export function createARDialog(viewer) {
       const marker = el('div', 'ar-marker');
       marker.append(card, words);
       parts.push(el('h3', null, t.markerTitle), marker);
+    }
+    // The second card (render/xr-markers.mjs): turning it turns the placed organ.
+    if (typeof viewer.arCard === 'function') {
+      turntable ??= viewer.arCard('turntable');
+      turntable.className = 'ar-card';
+      turntable.setAttribute('role', 'img');
+      turntable.setAttribute('aria-label', t.turntableAlt);
+      const print = button('ui-pill', t.print);
+      print.id = 'ar-turntable-print';
+      print.addEventListener('click', () => printMarker(turntable));
+      const download = button('ui-pill', t.download);
+      download.id = 'ar-turntable-download';
+      download.addEventListener('click', () => {
+        const a = el('a');
+        a.href = turntable.toDataURL('image/png');
+        a.download = 'ar-turntable-card.png';
+        a.click();
+      });
+      const actions = el('div', 'ar-card-actions');
+      actions.append(print, download);
+      const words = el('div', 'ar-card-words');
+      words.append(el('p', null, t.turntable), actions);
+      const block = el('div', 'ar-marker');
+      block.append(turntable, words);
+      parts.push(el('h3', null, t.turntableTitle), block);
     }
     dialog.replaceChildren(...parts);
   }

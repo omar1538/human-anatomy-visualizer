@@ -1,0 +1,88 @@
+/* Track C: the "AR tools" panel over the camera during AR (ui/arTools.mjs). Same dark theme as
+   the "AR features" list (arPanel.css): blue = found, orange = needs the user's attention. */
+.ar-tools {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.ar-tools-panel {
+  box-sizing: border-box;
+  width: min(360px, calc(100vw - 32px));
+  max-height: 45vh;
+  overflow-y: auto;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: rgba(15, 21, 32, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--hav-text, #fff);
+  font-size: 13px;
+}
+
+.ar-tools-panel[hidden] {
+  display: none;
+}
+
+.ar-tools-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ar-tools-actions .ui-pill {
+  font-size: 12px;
+}
+
+.ar-tools-note {
+  min-height: 1.3em;
+  margin: 8px 0 0;
+  color: #64d2ff;
+}
+
+.ar-tools-note:empty {
+  min-height: 0;
+  margin: 0;
+}
+
+.ar-tools-heading {
+  margin: 12px 0 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(235, 235, 245, 0.6);
+}
+
+.ar-insights {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 10px;
+  margin: 0;
+}
+
+.ar-insight-label {
+  font-weight: 600;
+  color: rgba(235, 235, 245, 0.75);
+}
+
+.ar-insight-text {
+  margin: 0;
+}
+
+.ar-insight-label[data-tone='ok'] {
+  color: #64d2ff;
+}
+
+.ar-insight-label[data-tone='warn'],
+.ar-insight-text[data-tone='warn'] {
+  color: #ff9f0a;
+}
+
+.ar-insight-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: rgba(235, 235, 245, 0.6);
+}

@@ -19,9 +19,10 @@ function seededRandom(seed) {
  * is a thick frame around a random mosaic of dark and coloured blocks and circles.
  * @param {CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D} ctx
  * @param {number} [size] in pixels
+ * @param {number} [seed] another seed draws another marker (xr-markers.mjs: the turntable card)
  */
-export function drawMarker(ctx, size = MARKER_PIXELS) {
-  const random = seededRandom(20261205);
+export function drawMarker(ctx, size = MARKER_PIXELS, seed = 20261205) {
+  const random = seededRandom(seed);
   const colours = ['#111111', '#c0392b', '#1f5fa8', '#111111', '#2e8b57'];
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, size, size);

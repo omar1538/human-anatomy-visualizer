@@ -108,6 +108,45 @@ it).
 | ---- | ------ | ----- | -------- | ---------------------------------------- | --------------------------- | -------- | ------ | ------ | ----- | ----- | ---------------------- | ------ | -------- | ----- |
 |      |        |       |          |                                          |                             |          |        |        |       |       |                        |        |          |       |
 
+## 3c. Deeper WebXR features
+
+The deeper use of each feature ([`WEBXR.md`](WEBXR.md)). During AR, open **AR tools**: its "In the
+room" list says what each feature finds; copy it into the notes.
+
+Phone (Android, ARCore):
+
+1. **Tap at the finger:** point the ring at one end of a table, tap the other end with the finger:
+   the organ goes under the finger. `live.hitTest.atFinger` is `true`.
+2. **Surface kind:** point at a wall: the ring turns orange; tap: the organ floats in front of the
+   wall, facing the room.
+3. **Planes:** after scanning, the floor grid is blue and the table grid green. "In the room" says
+   "table · 0.8 m² · 74 cm above the floor" (your numbers) while the ring is on the table.
+4. **Place on the table:** tap **AR tools > Place on the table**: the organ goes onto the table.
+5. **Pin:** tap **Pin here**, then tap elsewhere: a second organ appears, the first one stays.
+6. **Light:** the organ has a soft shadow on the table; next to a window it moves away from the
+   window. "Room light" says warm or cool and how bright; switch the light off: "dark room".
+7. **Depth:** "Distance" changes as you move; hold the phone 15 cm from the table: "Too close".
+8. **Turntable card:** print the second card from the "AR features" window, put the organ on the
+   table, put the card next to it and turn the card: the organ turns with it. Print the card at the
+   wrong size: "printed at … %".
+
+Headset only (Quest 3), if one is available:
+
+9. **Controllers:** squeeze the grip near the organ: a short vibration, the organ follows the hand.
+   Thumbstick left-right turns it, forward-back resizes it; A pins it.
+10. **Hands:** pinch near the organ with both hands and pull apart: it grows. Touch a part with the
+    index tip: its card opens. Show the open palm: four buttons appear; press "+" with the other
+    index.
+11. **Room mesh:** walk so a real sofa or table is between you and the organ: it hides the organ.
+12. **Persistent anchor:** **AR tools > Remember this spot**, exit AR, start AR again: the organ is
+    back on the same spot before any tap.
+13. **Session:** open the system menu during a grab, close it: the organ has not moved. "Device"
+    says headset and 72 Hz.
+
+| Date | Tester | Device | At finger | Wall | Plane kinds | Place on table | Pin | Shadow / light | Depth ruler | Turntable | Controllers | Hands | Room mesh | Persistent | Notes |
+| ---- | ------ | ------ | --------- | ---- | ----------- | -------------- | --- | -------------- | ----------- | --------- | ----------- | ----- | --------- | ---------- | ----- |
+|      |        |        |           |      |             |                |     |                |             |           |             |       |           |            |       |
+
 ## 4. iPhone (Safari)
 
 1. Open the site in Safari, portrait. The whole heart is visible.

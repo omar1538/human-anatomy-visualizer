@@ -11,6 +11,7 @@ import { toggleIsolation, onIsolationChange } from './isolate.mjs';
 import { createQuiz } from '../quiz/quizMode.mjs';
 import { createARFeaturesOverlay } from './arPanel.mjs';
 import { createARCard } from './arCard.mjs';
+import { createARTools } from './arTools.mjs';
 // Last, so its button styles win over ui.css, learnMode.css and quiz.css.
 import './liquidGlass.mjs';
 
@@ -295,6 +296,8 @@ export function mountUI(viewer, meta = {}) {
     if (typeof viewer.arStatus === 'function') {
       overlay.append(createARFeaturesOverlay(viewer).element);
     }
+    // Place on the table, pin, remember the spot, and what the room says (Track A's AR tools).
+    if (typeof viewer.arPin === 'function') overlay.append(createARTools(viewer).element);
     // The tapped part's name and role (render/xr.mjs selects it).
     overlay.append(createARCard(viewer, meta).element);
     document.body.append(overlay);

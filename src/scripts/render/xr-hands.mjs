@@ -35,8 +35,16 @@ export function canGrab(point, object) {
  * @param {THREE.Scene} options.scene
  * @param {() => THREE.Object3D | null} options.getPlaced the placed organ
  * @param {(grabbing: boolean) => void} [options.onGrab] when a grab starts or ends
+ * @param {() => boolean} [options.paused] true while another gesture moves the organ (the
+ * two-hand pinch of xr-hand-gestures.mjs): the grab then holds still
  */
-export function createHands({ renderer, scene, getPlaced, onGrab = () => {} }) {
+export function createHands({
+  renderer,
+  scene,
+  getPlaced,
+  onGrab = () => {},
+  paused = () => false,
+}) {
   const available = typeof renderer.xr?.getHand === 'function';
   const hands = available ? [0, 1].map((i) => renderer.xr.getHand(i)) : [];
   const material = new THREE.MeshBasicMaterial({ color: 0x9fd8ff });
@@ -89,7 +97,16 @@ export function createHands({ renderer, scene, getPlaced, onGrab = () => {} }) {
       });
       const placed = getPlaced();
       const point = grab && pinchPoint(grab.hand);
-      if (placed && point) placed.position.copy(point).add(grab.offset);
+      if (placed && point && !paused()) placed.position.copy(point).add(grab.offset);
+    },
+    /**
+     * After another gesture moved the organ during a grab: the grabbing hand holds it from where
+     * it is now, so it does not jump back.
+     */
+    rebase() {
+      const placed = getPlaced();
+      const point = grab && pinchPoint(grab.hand);
+      if (placed && point) grab.offset = placed.position.clone().sub(point);
     },
     isGrabbing: () => grab !== null,
     /** How many hands are tracked right now. */
